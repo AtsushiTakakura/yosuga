@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>掌の間 — 橋の下の手相見（試作）</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Old+Mincho:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/base.css">
+<style>
+/* 橋の下：冷たい夜の青と、行灯の橙。語りは古い木札のような枠 */
+:root{--font:"Zen Old Mincho","Hiragino Mincho ProN","Yu Mincho",serif;--shade:linear-gradient(rgba(4,10,18,.15),rgba(4,10,18,.55) 45%,rgba(4,10,18,.78))}
+#msg{padding:12px 14px 14px;border-radius:6px;background:linear-gradient(rgba(14,22,32,.92),rgba(8,14,22,.94));border:1px solid rgba(240,160,80,.55);box-shadow:0 0 30px rgba(240,140,60,.12);color:#efe6d4}
+#msg h2{color:#ffd29a}
+button.main,button.opt{border-radius:6px;border:1px solid #e9a25a;background:linear-gradient(#3a2412,#1d1209);color:#ffe2b8}
+button.opt small{display:block;font-weight:400;font-size:11.5px;color:#d9b98f;margin-top:2px}
+button.sub{color:#d9b98f}
+.back{border:1px solid rgba(240,160,80,.5);background:rgba(8,14,22,.7);color:#ffd9a8}
+#handbox{position:absolute;left:50%;top:38%;width:64%;translate:-50% 0;z-index:5;display:none;touch-action:none}
+#handbox.in{display:block;animation:handIn 1.3s cubic-bezier(.2,.8,.2,1) both}
+@keyframes handIn{from{transform:perspective(700px) rotateX(70deg) translateY(30%);opacity:0}to{transform:none;opacity:1}}
+#hand{width:100%;height:auto;display:block;overflow:visible;filter:drop-shadow(0 10px 18px rgba(0,0,0,.55))}
+#handbox::before{content:"";position:absolute;inset:-6% -8% -4%;background:#ece1c8;border-radius:4px;box-shadow:0 12px 30px rgba(0,0,0,.6);background-image:radial-gradient(rgba(120,90,50,.10) 1px,transparent 1px);background-size:5px 5px;z-index:-1}
+.outline{fill:#f6eedb;stroke:#3a2a1a;stroke-width:2;stroke-linejoin:round}
+.drawin .outline{stroke-dasharray:1400;stroke-dashoffset:1400;animation:draw 2s .3s ease forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.guide{fill:none;stroke:rgba(120,80,40,.75);stroke-width:3;stroke-linecap:round;stroke-dasharray:6 9;animation:march 1s linear infinite}
+@keyframes march{to{stroke-dashoffset:-30}}
+.trail{fill:none;stroke:#b3261e;stroke-width:4;opacity:.85;stroke-linecap:round;stroke-linejoin:round}
+.lit{fill:none;stroke-width:4;stroke-linecap:round}
+.lbl{font:700 15px var(--font);fill:#7a1f14;paint-order:stroke;stroke:#f6eedb;stroke-width:3px;opacity:0;transition:opacity .6s}.lbl.on{opacity:1}
+/* 天眼鏡：指の位置を拡大して見せる */
+#lens{position:absolute;width:34%;aspect-ratio:1;border-radius:50%;z-index:6;pointer-events:none;display:none;overflow:hidden;translate:-50% -115%;
+  border:7px solid #6b4423;box-shadow:0 0 0 2px #c98d4b,0 8px 22px rgba(0,0,0,.7),inset 0 0 22px rgba(255,255,255,.25);background:rgba(30,22,14,.4)}
+#lens::after{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 32% 28%,rgba(255,255,255,.35),transparent 38%)}
+#lens::before{content:"";position:absolute;left:50%;top:100%;width:14%;height:60%;background:#6b4423}
+#lens svg{position:absolute;overflow:visible}
+#photo{position:absolute;left:12%;right:12%;top:12%;height:52%;z-index:5;display:none;border-radius:6px;overflow:hidden;border:6px solid #ece1c8;box-shadow:0 12px 30px rgba(0,0,0,.7);background:#111}
+#photo.in{display:block;animation:rise .5s both}#photo img{width:100%;height:100%;object-fit:contain}
+#photo .scan{position:absolute;width:38%;aspect-ratio:1;border-radius:50%;border:6px solid #6b4423;box-shadow:0 0 0 2px #c98d4b,inset 0 0 22px rgba(255,255,255,.35);animation:scan 3.2s ease-in-out infinite}
+@keyframes scan{0%{left:8%;top:50%}25%{left:52%;top:30%}50%{left:30%;top:10%}75%{left:55%;top:55%}100%{left:8%;top:50%}}
+label.cam{display:inline-flex;align-items:center;justify-content:center;min-width:70%;min-height:50px;margin-top:10px;padding:10px 18px;border-radius:6px;border:1px solid #e9a25a;background:linear-gradient(#3a2412,#1d1209);color:#ffe2b8;font-size:17px;font-weight:700;cursor:pointer}
+#read{background:#efe6d2;color:#2a2118}
+#read h1,#read h2{color:#3a2414}#read .subt{color:#6b5a44}
+.ul li{border-bottom:1px dashed #b9a585}.ul li b{color:#7a2e12}
+.seal{display:block;margin:0 auto 6px;width:46px;height:46px;border:2px solid #b3262a;border-radius:6px;color:#b3262a;font-weight:700;font-size:15px;line-height:1.1;display:grid;place-items:center;transform:rotate(-6deg)}
+.lucky{background:#f7efdc;border:1px solid #c9b48c}.lucky .t{color:#7a5d3a}.lucky .n{color:#7a2e12}
+.fine{color:#7a6a52}
+#read .back{position:static;display:inline-flex;border-color:#7a5d3a;background:#fff8e8;color:#3a2414}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="shade"></div>
+  <div id="handbox">
+    <svg id="hand" viewBox="0 0 300 420" role="img" aria-label="手のひらの絵">
+      <g id="handg"><g class="shape">
+        <rect class="outline" x="80" y="42" width="40" height="170" rx="20"/><rect class="outline" x="126" y="14" width="42" height="190" rx="21"/>
+        <rect class="outline" x="174" y="30" width="40" height="175" rx="20"/><rect class="outline" x="220" y="88" width="34" height="125" rx="17"/>
+        <rect class="outline" x="14" y="228" width="44" height="132" rx="22" transform="rotate(-30 58 356)"/><rect class="outline" x="68" y="186" width="190" height="226" rx="64"/>
+      </g><g id="lines"></g><polyline class="trail" points=""/></g>
+    </svg>
+  </div>
+  <div id="lens"></div>
+  <div id="photo"></div>
+  <canvas id="fx"></canvas>
+  <a class="back" href="index.html">← 館の入口</a>
+  <div id="msg" class="hide"></div>
+  <div id="read"></div>
+</div>
+<script>window.ROOM={still:'assets/palm.jpg',idle:'assets/palm_idle_pp.mp4',clips:{look:'assets/palm_act.mp4'},fx:'ember',ambient:.06};</script>
+<script src="assets/stage.js"></script>
+<script src="assets/consult.js"></script>
+<script src="assets/config.js"></script>
+<script src="assets/ai.js"></script>
+<script>
+{
+const NS='http://www.w3.org/2000/svg';
+const LINES=[{k:'life',name:'生命線',d:'M112 214 C 68 262, 70 332, 124 398',color:'#2a1d12',lx:40,ly:300},
+ {k:'head',name:'頭脳線',d:'M114 218 C 152 246, 196 256, 244 262',color:'#2a1d12',lx:192,ly:288},
+ {k:'heart',name:'感情線',d:'M250 226 C 212 214, 172 214, 130 200',color:'#b3261e',lx:192,ly:194}];
+const TYPES={
+ life:[{t:'大きく弧を描いて手首まで',m:'体力と回復力に恵まれた人',d:'大きく張り出した生命線は、エネルギーの器が大きいしるしだ。忙しい時期も、ひと晩眠れば立ち直れる。'},
+  {t:'手のひらの中ほどをまっすぐ',m:'自分の調子を守る、慎重な人',d:'無理を重ねるより、調子を守るほど力が出る。休む日を先に決めておくと、全部うまく回り出す。'},
+  {t:'短め、途中で切れている',m:'変わり目で力を伸ばす人',d:'生命線の短さは寿命じゃない。暮らしの変化が多いってことだ。場所が変わるたびに新しい力が出る人だよ。'}],
+ head:[{t:'長く、まっすぐ横へ',m:'筋道を立てて考える人',d:'物事を順に組み立てるのが得意だ。迷ったら紙に書き出してごらん。答えがすっと見えてくる。'},
+  {t:'ゆるやかに手首へ下がる',m:'想像力が豊かな人',d:'頭の中で物語を描ける人だ。思いつきを書き留めておくと、それがそのうち宝になる。'},
+  {t:'短め',m:'決めるのが早い、動いて考える人',d:'考え込むより、まず動くほうがうまくいく。小さく試して、すぐ直すやり方が合ってる。'}],
+ heart:[{t:'長く、人差し指の方へ上がる',m:'情の深い人',d:'好きな人には惜しまず心を注ぐ人だね。ときどきは自分を大事にする時間も入れなさい。'},
+  {t:'中指の下あたりで止まる',m:'落ち着いた愛情の人',d:'気持ちを外に出しすぎない分、言葉にしたときの重みがある。「ありがとう」のひと言がよく届く。'},
+  {t:'短めで、まっすぐ',m:'さっぱりした付き合いを好む人',d:'べったりより、ほどよい距離を大事にする人だ。自分の時間を守るのが、長く続くこつだよ。'}]};
+/* 手の形：手のひらの縦横と指の長さで4つ（地・火・風・水） */
+const SHAPE={地:['地の手','手のひらが四角く、指が短め。地に足のついた働き者で、約束を守る人。'],火:['火の手','手のひらが縦長で、指が短め。思い立ったらすぐ動く情熱家。'],
+ 風:['風の手','手のひらが四角く、指が長め。頭の回転が速く、話すこと・伝えることが得意。'],水:['水の手','手のひらが縦長で、指も長め。感受性が細やかで、芸術や人の気持ちに敏感。']};
+const hand=$('#hand'),box=$('#handbox'),lens=$('#lens'),linesG=$('#lines'),trail=hand.querySelector('.trail');let lensSvg=null,lensTrail=null;
+const res={};
+function toSvg(e){const pt=hand.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;return pt.matrixTransform(hand.getScreenCTM().inverse());}
+function lensOn(){lens.innerHTML='';lensSvg=hand.cloneNode(true);lensSvg.removeAttribute('id');lens.appendChild(lensSvg);lensTrail=lensSvg.querySelector('.trail');lens.style.display='block';}
+function lensMove(e){const s=$('#stage').getBoundingClientRect(),hr=hand.getBoundingClientRect(),Z=2.2,lw=lens.clientWidth;
+  lens.style.left=(e.clientX-s.left)+'px';lens.style.top=(e.clientY-s.top)+'px';
+  lensSvg.style.width=hr.width*Z+'px';lensSvg.style.left=(lw/2-(e.clientX-hr.left)*Z)+'px';lensSvg.style.top=(lw/2-(e.clientY-hr.top)*Z)+'px';}
+function trace(L){return new Promise(done=>{
+  const g=document.createElementNS(NS,'path');g.setAttribute('d',L.d);g.setAttribute('class','guide');linesG.appendChild(g);const gl=g.getTotalLength();
+  let pts=[],down=false;trail.setAttribute('points','');lensOn();
+  const off=()=>{box.onpointerdown=box.onpointermove=box.onpointerup=null;lens.style.display='none';g.remove();};
+  box.onpointerdown=e=>{down=true;pts=[];box.setPointerCapture(e.pointerId);add(e);};
+  box.onpointermove=e=>{if(down)add(e);};
+  box.onpointerup=()=>{if(!down)return;down=false;lens.style.display='none';if(pts.length>4){off();done(measure(pts,gl));}};
+  function add(e){const p=toSvg(e);pts.push([p.x,p.y]);const s=pts.map(q=>q.join(',')).join(' ');trail.setAttribute('points',s);lensTrail.setAttribute('points',s);
+    lens.style.display='block';lensMove(e);if(pts.length%3===0)emitAt(e.clientX,e.clientY,1);}
+  $('#skip').onclick=()=>{off();done(null);};});}
+function measure(pts,gl){let len=0;for(let i=1;i<pts.length;i++)len+=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);
+  const a=pts[0],b=pts[pts.length-1],ch=Math.hypot(b[0]-a[0],b[1]-a[1])||1;let dev=0;
+  for(const p of pts)dev=Math.max(dev,Math.abs((b[0]-a[0])*(a[1]-p[1])-(a[0]-p[0])*(b[1]-a[1]))/ch);return{ratio:len/gl,curv:dev/ch,dy:(b[1]-a[1])/ch};}
+function guess(k,m){if(!m)return -1;if(m.ratio<.6)return 2;if(k==='life')return m.curv>.16?0:1;if(k==='head')return m.dy>.22?1:0;return m.dy<-.12?0:1;}
+/* 手のひらの写真から、手の形と三大線の形を読む（読めなければ撮り直し。3回目からは手で選ぶ道も出す） */
+const PALM_PROMPT=`あなたは手相を見るための画像チェック係です。添付の写真を見て、次のJSONだけを返してください（説明文は不要）。
+{"ok": true/false（片方の手のひらが、指先から手首まで、ピントが合って明るく写っていれば true。手の甲・両手が重なる・暗い・ぼやける・一部が切れているときは false）,
+ "retake": "ok=false のとき、撮り直しのお願いを1文で（例：手のひら側を、カメラに向けて撮ってください）",
+ "palm": "square"（手のひらの幅と縦がほぼ同じ）か "long"（縦が長い）,
+ "fingers": "short"（中指が手のひらの縦より短い）か "long",
+ "life": 0（親指の付け根を大きく弧を描いて手首近くまで）/1（弧が小さく手のひらの中ほどをまっすぐ下る）/2（短い・途中で切れる）,
+ "head": 0（ほぼまっすぐ横へ長い）/1（手首の方へゆるやかに下がる）/2（短い・手のひらの半分程度まで）,
+ "heart": 0（長く人差し指の付け根の方へ上がる）/1（中指の下あたりで止まる）/2（短くまっすぐ）,
+ "conf": {"life":0〜1,"head":0〜1,"heart":0〜1}（それぞれの判定の自信）}`;
+function pickPhoto(h,p,n){return new Promise(res=>{say(h,p,`<label class="cam">📷 手のひらを撮る<input type="file" accept="image/*" capture="environment" hidden></label>
+  ${n>=3?'<button class="sub" id="manual">写真を使わずに、自分で選ぶ</button>':'<button class="sub" id="manual">写真は使わない</button>'}`);
+  msg.querySelector('input[type=file]').onchange=e=>res(e.target.files[0]||null);$('#manual').onclick=()=>res(null);});}
+async function photoStep(hd){
+  try{if(fast()){const s=sessionStorage.getItem('palm_ai');return s?JSON.parse(s):null;}sessionStorage.removeItem('palm_ai');}catch(e){}
+  if(!(await AI.available()))return null;
+  let h=`その${hd===0?'右':'左'}手、写真で見せておくれ`,p='手のひらを上に向けて、指先から手首まで入るように。明るいところで、ピントを合わせてね';
+  for(let n=1;n<=10;n++){const f=await pickPhoto(h,p,n);if(!f)return null;
+    const ph=$('#photo');ph.innerHTML='';const im=new Image();im.src=URL.createObjectURL(f);ph.appendChild(im);const ln=document.createElement('div');ln.className='scan';ph.appendChild(ln);ph.classList.add('in');
+    say('どれどれ……','天眼鏡で、線を一本ずつ見ていくよ',null);let j=null;
+    try{j=AI.json(await AI.vision(PALM_PROMPT,await AI.shrink(f)));}catch(e){j=null;}
+    ph.classList.remove('in');
+    const cf=j&&j.conf?Math.min(j.conf.life??0,j.conf.head??0,j.conf.heart??0):0;
+    if(j&&j.ok&&cf>=.6&&[0,1,2].includes(j.life)&&[0,1,2].includes(j.head)&&[0,1,2].includes(j.heart)){try{sessionStorage.setItem('palm_ai',JSON.stringify(j));}catch(e){}return j;}
+    h=n>=3?'うーん、まだ線がよく見えないな':'もう一枚、撮っておくれ';p=(j&&j.retake)||'手のひら全体が入るように、明るいところでもう一度。影が入らないようにね';}
+  return null;}
+async function run(){
+  await wait(1200);
+  await btn('おう、いらっしゃい','冷えるだろう、まあ座んな。手相、見ていくかい','お願いします');
+  const worry=await YOSUGA.askWorry('今夜は、何が気になってるんだい','手はうそをつかない。気になってることに合わせて読むよ');
+  const hd=await ask('まずは手を出してごらん','利き手には自分で育てた今の運、反対の手には生まれ持ったものが出るといわれてる',['右手<small>利き手・今の運</small>','左手<small>生まれ持った運</small>']);
+  const mir=hd===1;if(mir){const tf='translate(300,0) scale(-1,1)';hand.querySelector('.shape').setAttribute('transform',tf);linesG.setAttribute('transform',tf);}
+  shade(true);
+  const AIr=await photoStep(hd);
+  box.classList.add('in','drawin');await wait(1300);
+  let sq,lf;
+  if(AIr){sq=AIr.palm==='square'?0:1;lf=AIr.fingers==='short'?0:1;LINES.forEach(L=>res[L.k]=AIr[L.k]);
+    const sh0=lf===0?(sq===0?'地':'火'):(sq===0?'風':'水');
+    const ok=await ask('写真から、こう読んだよ',`手の形は「${SHAPE[sh0][0]}」。生命線は「${TYPES.life[res.life].t}」、頭脳線は「${TYPES.head[res.head].t}」、感情線は「${TYPES.heart[res.heart].t}」。合ってるかい？`,['この通りでいい','自分の目で直す']);
+    if(ok===1)for(const L of LINES)res[L.k]=await ask(`${L.name}は、どれに近い？`,'写真から読んだのに印をつけといた',TYPES[L.k].map((o,i)=>o.t+(i===AIr[L.k]?'<small>写真から読んだ形</small>':'')));}
+  else{
+  sq=await ask('ほう……まずは手の形からだ','手のひらは、四角に近いかい？ それとも縦に長いかい？',['四角に近い','縦に長い']);
+  lf=await ask('指はどうだい','手のひらの縦の長さと比べてごらん',['手のひらより短め','手のひらと同じか長め']);
+  for(const L of LINES){
+    say(`${L.name}を、指でなぞってごらん`,'自分の手を見ながら、点線を目安に一筆で。天眼鏡で追っていくからね','<button class="sub" id="skip">なぞらずに形を選ぶ</button>');
+    const m=await trace(L),gi=guess(L.k,m);
+    res[L.k]=await ask(`${L.name}は、どれに近い？`,gi>=0?'なぞった形から、近いのに印をつけといた':'近いのを選んでくれ',TYPES[L.k].map((o,i)=>o.t+(i===gi?'<small>なぞった形に近い</small>':'')));
+    trail.setAttribute('points','');
+  }}
+  const sh=lf===0?(sq===0?'地':'火'):(sq===0?'風':'水');
+  /* 天眼鏡でのぞき込む（動画） */
+  hideMsg();box.style.transition='opacity .6s';box.style.opacity=.15;shade(false);
+  await playClip('look');
+  box.style.opacity=1;shade(true);
+  say('……なるほどな','',null);
+  for(const L of LINES){await wait(600);const p=document.createElementNS(NS,'path');p.setAttribute('d',L.d);p.setAttribute('class','lit');p.setAttribute('stroke',L.color);
+    linesG.appendChild(p);const tl=p.getTotalLength();p.style.strokeDasharray=tl;
+    p.animate([{strokeDashoffset:tl},{strokeDashoffset:0}],{duration:1100,easing:'ease-out',fill:'forwards'});
+    const t=document.createElementNS(NS,'text');t.setAttribute('x',mir?300-L.lx-50:L.lx);t.setAttribute('y',L.ly);t.setAttribute('class','lbl');t.textContent=L.name;hand.appendChild(t);
+    setTimeout(()=>{t.classList.add('on');},500);}
+  await wait(1700);
+  await btn('あんたの手、なかなかいい手だよ','書き付けにしておいたから、持って帰りな','書き付けを受け取る');
+  const lucky=LUCKY[(res.life*9+res.head*3+res.heart+sq*2+lf)%LUCKY.length];
+  const ctx={room:'手相',face:'palm',title:'書き付け',sys:'west',el:sh,worry,voice:{cat:{self:'今夜決めたことは、あんたの手で動かせるよ。',help:'一人で抱え込むな。先に誰かを頼ってごらん。',give:'人に使った時間は、ちゃんとあんたに返ってくる。',take:'迷ってたことに、一歩だけ踏み出してみな。',press:'今夜は守りだ。大事な返事は、明日の朝でいい。'},pre:'さて、ここからはあんたの「{w}」の話だ。手の形と線から見ると、こうだね。',close:'まあ、そう気張りなさんな。手は正直だ。あんたは、ちゃんとやれる手をしてるよ。'},
+   basis:[`見た手：${hd===0?'右手（利き手）':'左手'}`,`手の形：手のひらが${sq===0?'四角に近い':'縦に長い'}／指が${lf===0?'短め':'長め'} → ${SHAPE[sh][0]}（西洋手相の四分類）`,`${AIr?'手のひらの写真をAIが読み取り、ご自身で確認した結果':'ご自身で選んだ結果'}。線の形：生命線「${TYPES.life[res.life].t}」・頭脳線「${TYPES.head[res.head].t}」・感情線「${TYPES.heart[res.heart].t}」`]};
+  showRead(`<span class="seal">手相<br>見料</span><h1>手相の書き付け</h1><p class="subt">${hd===0?'右手（利き手・今の運）':'左手（生まれ持った運）'}を拝見</p>${YOSUGA.top(ctx)}
+   <ul class="ul"><li><b>手の形　${SHAPE[sh][0]}</b>${esc(SHAPE[sh][1])}</li>${LINES.map(L=>{const o=TYPES[L.k][res[L.k]];return`<li><b>${L.name}　${esc(o.m)}</b>${esc(o.d)}</li>`;}).join('')}</ul>
+   <h2>帰り道に、ひと言</h2><p class="msgp">${esc(SHAPE[sh][0])}で、${esc(TYPES.life[res.life].m)}。今日は、${esc(TYPES.heart[res.heart].m.replace(/人$/,''))}ところを、身近な人に少し見せてごらん。それで十分、流れは良くなる。</p>
+   ${YOSUGA.body(ctx)}
+   <div class="lucky"><div class="t">お守りがわりに（買わなくていい、身の回りのもの）</div><div class="n">${esc(lucky)}</div><p>ポケットに入れて、深呼吸をひとつ</p></div>
+   <p class="fine">手相は性格や傾向を楽しむ占いです。寿命や病気を占うものではありません。手の写真は、線の形を読むためだけに使い、保存していません。</p>
+   <div style="text-align:center"><a class="back" href="index.html">館の入口へ戻る</a></div>`);YOSUGA.wire(ctx);
+}
+run();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>名の間 — 路地裏の姓名鑑定所（試作）</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Yuji+Boku&family=Zen+Old+Mincho:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/base.css">
+<style>
+/* 路地裏の鑑定所：裸電球の黄、半紙の白、墨の黒、朱鉛筆の赤。語りは半紙そのもの */
+:root{--font:"Zen Old Mincho","Hiragino Mincho ProN","Yu Mincho",serif;--brush:"Yuji Boku","Zen Old Mincho",serif;--shade:linear-gradient(rgba(30,20,6,.05),rgba(30,20,6,.42) 45%,rgba(20,14,4,.7));--shu:#c8321f}
+#msg{padding:12px 14px 14px;border-radius:2px;background:#f5f1e6;color:#2a241c;box-shadow:0 8px 24px rgba(0,0,0,.55);background-image:radial-gradient(rgba(120,100,60,.06) 1px,transparent 1px);background-size:5px 5px}
+#msg h2{font-family:var(--brush);font-weight:400;font-size:clamp(19px,5.2vw,23px);color:#141008}
+#msg p{color:#4a4032}
+button.main,button.opt{border-radius:3px;border:1.5px solid #2a241c;background:#2a241c;color:#f5f1e6}
+button.opt{background:#fff;color:#2a241c}
+button.sub{color:#4a4032}
+.form label{color:#4a4032}.form input{border:1px solid #8a7c64;background:#fff;color:#141008}
+.back{border:1px solid rgba(245,241,230,.6);background:rgba(20,14,4,.6);color:#f5f1e6}
+#desk{position:absolute;left:4%;right:4%;top:41%;bottom:19%;z-index:5;display:none}
+#desk.in{display:block}
+.sheet{position:absolute;background:#e6d8b4;background-image:radial-gradient(rgba(120,90,50,.08) 1px,transparent 1px);background-size:4px 4px;box-shadow:0 14px 26px rgba(0,0,0,.7),0 2px 0 rgba(0,0,0,.3);border:1px solid #c9b78f;animation:slide .6s cubic-bezier(.2,.8,.2,1) both}
+@keyframes slide{from{transform:translateY(40%) rotate(-4deg);opacity:0}to{transform:none;opacity:1}}
+.name{position:absolute;display:flex;flex-direction:column;align-items:center}
+.name.h{flex-direction:row;gap:2px}
+.chw{position:relative}
+.ch{display:block;font-family:var(--brush);font-size:clamp(40px,12vw,58px);line-height:1.12;color:#111;clip-path:inset(0 0 100% 0)}
+.name.h .ch{clip-path:inset(0 100% 0 0)}
+.ch.on{animation:brushv 1s cubic-bezier(.45,.05,.3,1) forwards}
+.name.h .ch.on{animation:brushh 1s cubic-bezier(.45,.05,.3,1) forwards}
+@keyframes brushv{to{clip-path:inset(0 0 0 0)}}@keyframes brushh{to{clip-path:inset(0 0 0 0)}}
+.sm .ch{font-size:clamp(30px,9vw,40px)}
+.dot{position:absolute;width:5px;height:5px;border-radius:50%;background:var(--shu);opacity:0;animation:pop .25s forwards}
+.cnt{position:absolute;right:-1.6em;top:50%;translate:0 -50%;font-size:15px;font-weight:700;color:var(--shu);opacity:0;transition:opacity .3s}
+.name.h .cnt{right:auto;left:50%;top:auto;bottom:-1.3em;translate:-50% 0}
+.cnt.on{opacity:1}
+#jiten{position:absolute;right:-2%;top:2%;width:38%;padding:6px 8px;background:#e9dfc7;border:1px solid #9c8a64;box-shadow:0 6px 16px rgba(0,0,0,.5);font-size:12px;color:#3a2e1c;opacity:0;transform:translateX(30%);transition:all .35s;z-index:3}
+#jiten.on{opacity:1;transform:none}#jiten b{font-family:var(--brush);font-size:30px;font-weight:400;display:block;text-align:center;color:#111}
+#lines{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+#lines path{fill:none;stroke:#222;stroke-width:1.4}
+#lines path.ito{stroke:var(--shu);stroke-width:2.2;filter:drop-shadow(0 0 3px rgba(200,50,30,.6))}
+.box{position:absolute;text-align:center;opacity:0;transition:opacity .4s;white-space:nowrap}.box.on{opacity:1}
+.box .t{font-size:12px;color:#5a4e3c;letter-spacing:.1em}
+.box .v{display:inline-block;min-width:2.1em;padding:1px 5px;border:1.5px solid #222;font-size:21px;font-weight:700;background:#fff;color:#111}
+.han{display:inline-grid;place-items:center;vertical-align:middle;margin-left:4px;width:2.3em;height:2.3em;border-radius:50%;border:2px solid var(--shu);color:var(--shu);font-size:12px;font-weight:700;opacity:0;transform:rotate(-8deg);background:rgba(255,255,255,.6)}
+.han.k0{background:var(--shu);color:#fff}.han.k3{border-color:#3d4a66;color:#3d4a66}
+.han.on{animation:pop .45s cubic-bezier(.2,.9,.3,1.3) forwards,shake .25s .4s}
+#score{position:absolute;left:0;right:0;top:66%;text-align:center;font-size:clamp(40px,13vw,58px);font-weight:700;color:var(--shu);opacity:0}
+#score small{display:block;font-size:13px;color:#5a4e3c;font-weight:400}
+#read{background:#f8f5ec;color:#241e16}
+#read h1{font-family:var(--brush);font-weight:400;font-size:28px;color:#111}#read h2{color:#2a241c}#read .subt{color:#6b5e48}
+.ul li{border-bottom:1px solid #ddd2bc}.ul li b{color:#111}.ul li b em{font-style:normal;color:var(--shu)}
+.note{border:1px solid #c9bda4;padding:8px 10px;font-size:13.5px;line-height:1.7;margin:0 0 14px;background:#fff}
+.lucky{background:#fff;border:1px solid #c9bda4}.lucky .t{color:#6b5e48}.lucky .n{color:var(--shu)}
+.fine{color:#7a6e58}#read .back{position:static;display:inline-flex;border-color:#2a241c;background:#fff;color:#2a241c}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="shade"></div>
+  <div id="desk"><svg id="lines"></svg><div id="jiten"></div><div id="score"></div></div>
+  <canvas id="fx"></canvas>
+  <a class="back" href="index.html">← 館の入口</a>
+  <div id="msg" class="hide"></div>
+  <div id="read"></div>
+</div>
+<script>window.ROOM={still:'assets/seimei.jpg',idle:null,clips:{},fx:'ink',ambient:0};</script>
+<script src="assets/stage.js"></script>
+<script src="assets/consult.js"></script>
+<script src="assets/seimei_core.js"></script>
+<script>
+{
+const desk=$('#desk'),svg=$('#lines');
+function rel(el){const s=desk.getBoundingClientRect(),r=el.getBoundingClientRect();return{x:r.left-s.left,y:r.top-s.top,w:r.width,h:r.height,cx:r.left-s.left+r.width/2,cy:r.top-s.top+r.height/2};}
+function line(d,cls,ms){const p=document.createElementNS('http://www.w3.org/2000/svg','path');p.setAttribute('d',d);if(cls)p.setAttribute('class',cls);svg.appendChild(p);const l=p.getTotalLength();
+  p.style.strokeDasharray=l;p.animate([{strokeDashoffset:l},{strokeDashoffset:0}],{duration:ms||600,fill:'forwards',easing:'ease-out'});}
+function sheet(x,y,w,h){const s=document.createElement('div');s.className='sheet';Object.assign(s.style,{left:x,top:y,width:w,height:h});desk.appendChild(s);return s;}
+/* 筆で書き、朱鉛筆で一画ずつ点を打って数え、字典で確かめる */
+async function writeName(holder,chars,horiz){const els=[];for(const c of chars){const w=document.createElement('div');w.className='chw';w.innerHTML=`<span class="ch">${esc(c)}</span><span class="cnt"></span>`;holder.appendChild(w);els.push(w);}
+  for(const w of els){w.querySelector('.ch').classList.add('on');await wait(260);emitAt(...center(w),3,'ink');await wait(600);}
+  for(const w of els){const c=w.querySelector('.ch').textContent,n=strokes(c),b=w.getBoundingClientRect(),cnt=w.querySelector('.cnt');
+    for(let i=0;i<Math.min(n,30);i++){const d=document.createElement('span');d.className='dot';const a=i/Math.max(1,n)*Math.PI*2-Math.PI/2;
+      d.style.left=`calc(50% + ${Math.cos(a)*b.width*.55}px)`;d.style.top=`calc(50% + ${Math.sin(a)*b.height*.5}px)`;w.appendChild(d);cnt.textContent=i+1;cnt.classList.add('on');await wait(Math.max(40,420/n));}
+    cnt.textContent=n?n:'？';
+    const j=$('#jiten');j.innerHTML=`字典にて<b>${esc(c)}</b>${n?`${n}画`:'見つかりません'}`;j.classList.add('on');await wait(650);j.classList.remove('on');await wait(150);}
+  return els;}
+const center=el=>{const r=el.getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2];};
+function box(label,v,x,y){const b=document.createElement('div');b.className='box';b.style.left=x+'px';b.style.top=y+'px';
+  b.innerHTML=`<div class="t">${label}</div><span class="v">0</span><span class="han k${tier(v)}">${TN[tier(v)]}</span>`;desk.appendChild(b);return b;}
+async function stamp(b,v){b.classList.add('on');await countUp(b.querySelector('.v'),v,450);const s=b.querySelector('.han');s.classList.add('on');await wait(420);emitAt(...center(s),6,'ink');}
+async function single(sei,mei){const r=calc(sei,mei);desk.classList.add('in');sheet('22%','0','56%','100%');await wait(500);
+  const col=document.createElement('div');col.className='name';col.style.left='40%';col.style.top='3%';desk.appendChild(col);
+  const A=await writeName(col,[...sei]);const g=document.createElement('div');g.style.height='4px';col.appendChild(g);const Bc=await writeName(col,[...mei]);
+  const W=desk.clientWidth,ra=A.map(rel),rb=Bc.map(rel),xr=Math.max(...ra.concat(rb).map(q=>q.x+q.w))+26,bx=xr+20;
+  const yA1=ra[0].y+8,yA2=ra.at(-1).y+ra.at(-1).h-8,yB1=rb[0].y+8,yB2=rb.at(-1).y+rb.at(-1).h-8;
+  const br=(y1,y2,x)=>`M${x-8} ${y1}H${x}V${y2}H${x-8}M${x} ${(y1+y2)/2}H${x+18}`;
+  say('五つの格を、出していきます','',null);
+  for(const [k,v,d,cy] of [['天格',r.ten,br(yA1,yA2,xr),(yA1+yA2)/2],['人格',r.jin,br(ra.at(-1).cy,rb[0].cy,xr+10),(ra.at(-1).cy+rb[0].cy)/2],['地格',r.chi,br(yB1,yB2,xr),(yB1+yB2)/2]]){
+    line(d);const b=box(k,v,bx+(k==='人格'?10:0),cy-28);await wait(400);await stamp(b,v);}
+  const xl=ra[0].x-30;line(`M${xl+8} ${yA1}H${xl}V${yB2}H${xl+8}M${xl} ${(yA1+yB2)/2}H${xl-16}`);const g2=box('外格',r.gai,Math.max(0,xl-16-W*.30),(yA1+yB2)/2-28);await wait(400);await stamp(g2,r.gai);
+  const yb=Math.max(yA2,yB2)+30;line(`M${ra[0].cx} ${yb-16}V${yb+4}`);const s=box('総格',r.sou,ra[0].cx-W*.15,yb+4);await wait(300);await stamp(s,r.sou);return r;}
+async function pair(p1,p2){desk.classList.add('in');desk.classList.add('sm');const rs=[];
+  for(const [i,p] of [p1,p2].entries()){sheet(i?'56%':'6%','0','38%','62%');await wait(350);const col=document.createElement('div');col.className='name';col.style.left=i?'70%':'20%';col.style.top='3%';desk.appendChild(col);
+    await writeName(col,[...p[0]+p[1]]);rs.push(calc(p[0],p[1]));}
+  const cs=[...desk.querySelectorAll('.name')].map(rel),y=Math.max(...cs.map(c=>c.y+c.h))*.5;
+  line(`M${cs[0].x+cs[0].w+26} ${y}C${desk.clientWidth*.42} ${y+120},${desk.clientWidth*.58} ${y-120},${cs[1].x-26} ${y}`,'ito',1600);await wait(1500);
+  const e=x=>['水','木','木','火','火','土','土','金','金','水'][x%10],E=['木','火','土','金','水'],a=E.indexOf(e(rs[0].jin)),b=E.indexOf(e(rs[1].jin));
+  const kind=a===b?1:((a+1)%5===b||(b+1)%5===a)?0:2,score=Math.min(99,[88,78,62][kind]+((rs[0].sou+rs[1].sou)%9));
+  const sc=$('#score');sc.style.opacity=1;sc.innerHTML=`<span>0</span>%<small>ふたりのお名前の相性</small>`;await countUp(sc.querySelector('span'),score,1300);return{rs,kind,score};}
+async function company(name){desk.classList.add('in');const clean=name.replace(/株式会社|有限会社|合同会社|\(株\)|（株）/g,'').trim()||name;
+  sheet('4%','6%','92%','52%');await wait(450);const row=document.createElement('div');row.className='name h';row.style.cssText='left:0;right:0;top:14%;justify-content:center;flex-wrap:wrap';desk.appendChild(row);
+  await writeName(row,[...clean],true);const tot=[...clean].reduce((s,c)=>s+strokes(c),0);
+  const b=box('総画',tot,desk.clientWidth*.34,desk.clientHeight*.64);await stamp(b,tot);return{clean,tot};}
+function nameForm(tag,id){return`<div class="two"><label>${tag}の姓<input id="${id}s" maxlength="4" autocomplete="off"></label><label>${tag}の名<input id="${id}m" maxlength="4" autocomplete="off"></label></div>`;}
+function getForm(h,p,inner,ids){return new Promise(res=>{say(h,p,`<div class="form">${inner}</div><button class="main" id="go">筆をとっていただく</button>`);
+  $('#go').onclick=()=>{const v=ids.map(i=>$('#'+i).value.trim()),bad=ids.find((i,k)=>!v[k]);if(bad){$('#'+bad).focus();return;}res(v);};});}
+const KT={天格:['家の運が後押ししてくれる名。受け継いだものを素直に活かすと良い。','家の土台が堅い名。親や先祖の縁を大事にすると安定する。','家の運には波がある名。自分の代で整えていく気持ちで十分。','家からの重荷を感じやすい名。ただ天格は変えられぬ運ゆえ、気に病むことはない。'],
+ 人格:['芯が強く、人の上に立つ力がある。迷ったら自分の判断を信じなさい。','誠実さで信頼を集める人。こつこつ続けたことが、そのまま実になる。','才はあるが、気分の波が出やすい。調子の良い時期に貯えておくこと。','苦労を力に変える人。一人で背負わず、相談相手を一人決めておくと道が開ける。'],
+ 地格:['若いころから才が出やすい名。得意なことを早めに磨くと伸びる。','基礎がしっかりした名。学んだことが後でよく効く。','器用で多才だが、目移りしやすい。一つを決めて続けると化ける。','若いころは遠回りしやすい名。そのぶん、後から地力が出る。'],
+ 外格:['人に恵まれる名。紹介や縁から良い話が来る。','付き合いに堅さがあり、長い縁が続く名。','人との縁に波がある。合う人を見極めると楽になる。','人間関係で気苦労をしやすい名。距離のとり方を覚えると、ぐっと楽になる。'],
+ 総格:['晩年に向けて運が太くなる名。続けてきたことが大きく実る。','穏やかに実りを重ねる名。暮らしを整えるほど安定する。','後半生に変化が多い名。変わり目を怖がらずに乗ると良い。','後半生に試練が来やすい名。早めの備えと、頼れる人のつながりが守りになる。']};
+function mk(title,n,w,basis){return{room:'姓名判断',face:'seimei',title:title.replace('姓名','').replace('相性',''),sys:'east',el:E10(n),worry:w,voice:{cat:{self:'決めたことは、自分の力で動かせる時期です。',help:'一人で考えこまず、まず人に相談してみなさい。',give:'人のために使った時間は、名の徳として返ってくる。',take:'迷っていたことに、一歩踏み出してよい時期です。',press:'今は守りの時期。大事な返事は、ひと晩おいてから。'},pre:'お尋ねの「{w}」について、名の数から読み解こう。この名の五行は「'+E10(n)+'」です。',close:'名は一生呼ばれ続けるもの。呼ばれるたびに、少しずつ運は整っていく。焦ることはない。'},basis};}
+const E10=x=>['水','木','木','火','火','土','土','金','金','水'][x%10];
+async function run(){
+  await wait(1200);
+  const mode=await ask('よう来られた。お名前を拝見しよう','名には、その人の運の筋が出る。どなたの名を見ましょうか',['ご自分のお名前','おふたりの相性','会社・お店の名前']);
+  let r=null,html='',worry=null,ctx=null;const lucky=LUCKY[rnd(LUCKY.length)];
+  if(mode===0)worry=await YOSUGA.askWorry('いま、何に心を砕いておられる','それに沿って、名の数を読み解こう');
+  if(mode===0){const [s,m]=await getForm('お名前を、書いてくだされ','戸籍のとおりの字でお願いしたい',nameForm('あなた','a'),['as','am']);
+    hideMsg();await playClip('write');shade(true);say('お名前を写して、画数を数えます','',null);r=await single(s,m);
+    await btn(`人格は${r.jin}画、${TN[tier(r.jin)]}`,'五つの格から、お名前の運を読みます','鑑定書を受け取る');
+    html=`<h1>姓名鑑定書</h1><p class="subt">${esc(s)} ${esc(m)}（${[...s+m].map(strokes).join('・')}画）</p>
+     <ul class="ul">${[['天格',r.ten],['人格',r.jin],['地格',r.chi],['外格',r.gai],['総格',r.sou]].map(([k,v])=>`<li><b>${k}　${v}画　<em>${TN[tier(v)]}</em></b>${esc(KAKU[k])}${esc(KT[k][tier(v)])}</li>`).join('')}</ul>
+     ${(ctx=mk('姓名鑑定書',r.jin,worry,[`お名前の画数：${[...s].map(c=>c+strokes(c)).join('・')}／${[...m].map(c=>c+strokes(c)).join('・')}`,`五格：天格${r.ten}・人格${r.jin}・地格${r.chi}・外格${r.gai}・総格${r.sou}（姓・名が一字のときは霊数1を加える）`,`あなたの五行：人格${r.jin}画の一の位から「${E10(r.jin)}」`]),'')}
+     <h2>今日のあなたへ</h2><p class="msgp">大事なのは、中心を表す人格と、人生全体を表す総格です。${tier(r.jin)<=1?'人格が力強い数ですから、今日はご自分から一歩を踏み出してみてください。':'人格は試練で磨かれる数。今日は、信頼できる方に相談すると道が開けます。'}</p>`;}
+  else if(mode===1){const v=await getForm('おふたりのお名前を','',nameForm('あなた','a')+nameForm('お相手','b'),['as','am','bs','bm']);
+    hideMsg();await playClip('write');shade(true);say('おふたりのお名前を、並べて写します','',null);const p=await pair([v[0],v[1]],[v[2],v[3]]);r=p.rs[0];
+    await btn(`おふたりの相性は${p.score}%`,['お名前の気が、互いを育てあう間柄です','同じ気をもつ、似た者どうしです','違いが刺激になる、学びあう間柄です'][p.kind],'鑑定書を受け取る');
+    html=`<h1>相性鑑定書</h1><p class="subt">${esc(v[0]+v[1])} と ${esc(v[2]+v[3])}</p>
+     <div class="lucky"><div class="t">相性</div><div class="n">${p.score}%</div><p>${['育てあう間柄','似た者どうし','学びあう間柄'][p.kind]}</p></div>
+     <ul class="ul"><li><b>あなたの人格　${p.rs[0].jin}画　<em>${TN[tier(p.rs[0].jin)]}</em></b>${esc(KT.人格[tier(p.rs[0].jin)])}</li><li><b>お相手の人格　${p.rs[1].jin}画　<em>${TN[tier(p.rs[1].jin)]}</em></b>${esc(KT.人格[tier(p.rs[1].jin)])}</li></ul>
+     ${(ctx=mk('相性鑑定書',p.rs[0].jin,'恋愛・結婚',[`あなたの人格${p.rs[0].jin}画（${E10(p.rs[0].jin)}）・お相手の人格${p.rs[1].jin}画（${E10(p.rs[1].jin)}）`,'相性：人格の五行が相生（育てあう）・比和（同じ）・相剋（学びあう）のどれかで見ています。%の数字は目安です']),'')}
+     <h2>おふたりへ</h2><p class="msgp">${['相手のよさを言葉にして伝えるほど、ご縁が深まります。','似ているからこそ、譲りあう順番を決めておくとうまくいきます。','違いを責めずに面白がると、お互い大きく伸びる組み合わせです。'][p.kind]}</p>`;}
+  else{const [c]=await getForm('会社・お店の名前を','「株式会社」などは外して数えます',`<label>名前<input id="cn" maxlength="16" autocomplete="off"></label>`,['cn']);
+    hideMsg();await playClip('write');shade(true);say('看板の字を写して、総画を数えます','',null);const k=await company(c);
+    await btn(`総画は${k.tot}画、${TN[tier(k.tot)]}`,'この名に宿る、商いの運です','鑑定書を受け取る');
+    html=`<h1>社名・店名 鑑定書</h1><p class="subt">${esc(k.clean)}（${[...k.clean].map(strokes).join('・')}画）</p>
+     <ul class="ul"><li><b>総画　${k.tot}画　<em>${TN[tier(k.tot)]}</em></b>${esc(['人とお金が集まりやすい、伸びる名です。','堅実に信用を積み上げていく名です。','波はあっても、工夫しだいで大きく育つ名です。','逆風を跳ね返すほど強くなる名。看板やロゴの工夫で印象を補うのがおすすめです。'][tier(k.tot)])}</li></ul>
+     ${(ctx=mk('社名鑑定書',k.tot,'仕事・転職',[`画数：${[...k.clean].map(c=>c+strokes(c)).join('・')}　総画${k.tot}`,`この名の五行：総画の一の位から「${E10(k.tot)}」`]),'')}
+     <h2>商いへのひと言</h2><p class="msgp">名は呼ばれるほど力を持ちます。名刺や看板で、名をはっきり見せることから始めてください。</p>`;}
+  const miss=r?r.miss:[];
+  html=html.replace(/(<p class="subt">.*?<\/p>)/,'$1'+YOSUGA.top(ctx));
+  showRead(html+(miss.length?`<div class="note">「${esc(miss.join(''))}」の画数が字典に見つからなかったため、0画として数えています。</div>`:'')+
+   YOSUGA.body(ctx)+`<div class="lucky"><div class="t">開運のお品（お手元のもので）</div><div class="n">${esc(lucky)}</div><p>名を書くときに、そばに置いて</p></div>
+    <p class="fine">漢字は新字体の画数（字典 KANJIDIC）で数えています。旧字体（康熙字典の字形）で数える流派とは、結果が変わることがあります。</p>
+    <div style="text-align:center"><a class="back" href="index.html">館の入口へ戻る</a></div>`);YOSUGA.wire(ctx);
+}
+run();
+}
+</script>
+</body>
+</html>

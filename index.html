@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>占い処 よすが（試作）</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+/* 入口：和にも洋にも寄せすぎない「大正の和洋折衷の館」。扉に触れると中へ入り、占いの部屋が縦に並ぶ */
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#0b0907;font-family:"Shippori Mincho","Hiragino Mincho ProN","Yu Mincho",serif;color:#f1e6cc}
+/* パソコンで見たときの左右の余白は、入口の絵をぼかして埋める */
+#bg{position:fixed;inset:-40px;background:url(assets/gate.jpg) center/cover,radial-gradient(#3a2a18,#0b0907);filter:blur(28px) brightness(.45);transform:scale(1.1)}
+#stage{position:relative;height:100dvh;aspect-ratio:9/16;max-width:100vw;margin:0 auto;overflow:hidden;background:#120d09}
+#gate{position:absolute;inset:0;cursor:pointer;transition:opacity .9s}
+#gate img,#gate video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#gimg{background:radial-gradient(ellipse at 50% 62%,#7a4e22 0,#2a1a0e 40%,#0e0a07 75%)}
+#gate .ttl{position:absolute;left:0;right:0;top:6%;text-align:center;text-shadow:0 2px 12px #000,0 0 30px rgba(0,0,0,.8)}
+#gate .ttl small{display:block;font-size:14.5px;letter-spacing:.3em;color:#fbe7bd}
+#gate .ttl b{display:block;font-size:clamp(34px,11vw,48px);letter-spacing:.2em;font-weight:800;margin-top:4px}
+#gate .ttl span{display:block;font-size:15px;color:#f4e6c8;margin-top:6px;letter-spacing:.1em}
+#touch{position:absolute;left:50%;top:70%;translate:-50% 0;padding:12px 24px;border-radius:999px;border:1px solid rgba(240,210,150,.7);background:rgba(20,12,6,.55);
+  font-size:15px;letter-spacing:.15em;color:#ffe9b8;animation:breathe 2.4s ease-in-out infinite;white-space:nowrap}
+@keyframes breathe{0%,100%{box-shadow:0 0 0 0 rgba(255,210,140,.0);opacity:.85}50%{box-shadow:0 0 26px 6px rgba(255,210,140,.35);opacity:1}}
+/* 扉が開く：中心へ吸い込まれ、光があふれる */
+#gate.open #gimg,#gate.open #gvid{transition:transform 1.8s cubic-bezier(.6,0,.3,1),filter 1.8s;transform:scale(2.6);transform-origin:50% 58%;filter:brightness(1.6)}
+#flash{position:absolute;inset:0;background:radial-gradient(circle at 50% 58%,#fff3d0,rgba(255,220,160,.6) 30%,transparent 65%);opacity:0;pointer-events:none;transition:opacity .9s}
+#gate.open #flash{opacity:1;transition-delay:.9s}
+#gate.open .ttl,#gate.open #touch{opacity:0;transition:opacity .4s}
+#fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}
+/* 部屋の一覧：電話占いサイトの占い師一覧と同じく「顔の丸窓＋名前」の横長カード。1画面に全部収める */
+#hall{position:absolute;inset:0;overflow:auto;padding:max(16px,3.2vh) 14px 16px;opacity:0;pointer-events:none;transition:opacity .9s;
+  background:radial-gradient(ellipse at 50% -10%,rgba(255,214,150,.22),transparent 55%),linear-gradient(#1b130c,#0c0907)}
+#hall.on{opacity:1;pointer-events:auto}
+#hall h1{margin:0;text-align:center;font-size:clamp(18px,5.4vw,22px);letter-spacing:.25em;color:#f0d9a6}
+#hall .lead{display:block;width:100%;font-family:inherit;background:none;border-left:0;border-right:0;cursor:pointer;margin:6px 0 clamp(10px,1.8vh,14px);padding:8px 12px;text-align:center;font-size:14px;line-height:1.6;color:#f3e3bf;border-top:1px solid rgba(232,196,120,.35);border-bottom:1px solid rgba(232,196,120,.35)}
+#hall .lead em{display:block;font-style:normal;font-size:12px;color:#f0c97a;margin-top:2px;letter-spacing:.1em}#hall .lead span{text-wrap:balance;word-break:keep-all;overflow-wrap:anywhere}#hall .lead small{display:block;font-size:11px;letter-spacing:.3em;color:#cdb688}
+#bookbtn{position:absolute;top:max(12px,2.4vh);right:12px;min-height:36px;padding:4px 12px;border-radius:999px;border:1px solid rgba(232,196,120,.6);background:rgba(30,20,10,.7);color:#f0d49a;font:13px "Shippori Mincho",serif}
+#book{position:absolute;inset:0;z-index:5;display:none;overflow:auto;padding:16px 16px 30px;background:#1b1712;color:#e9dfcb;font-size:15px;line-height:1.85}
+#book.on{display:block}#book h2{text-align:center;color:#f0d9a6;letter-spacing:.2em;margin:6px 0 12px}
+#book .it{display:block;width:100%;text-align:left;margin:0 0 8px;padding:10px 12px;border-radius:10px;border:1px solid rgba(232,196,120,.4);background:#26201a;color:#e9dfcb;font:15px "Shippori Mincho",serif}
+#book .it small{display:block;color:#cdb688;font-size:12px}
+#book .x{display:block;margin:12px auto;min-height:44px;padding:6px 20px;border-radius:999px;border:1px solid rgba(232,196,120,.6);background:none;color:#f0d49a;font:15px "Shippori Mincho",serif}
+#book .rd h1,#book .rd h2{color:#f0d9a6;text-align:center}#book .rd b,#book .rd em{color:#f0d9a6}#book .rd ul{list-style:none;padding:0}#book .rd li{padding:8px 0;border-bottom:1px dashed #4a3e2e}
+#book .rd .tonight{border:1px solid #f0d9a6;border-radius:10px;padding:10px;text-align:center}#book .rd table{margin:0 auto}#book .rd .when{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:center}
+#book .rd .seal,#book .rd .lucky .t{color:#cdb688}#book .rd li b{display:block}#book a{color:#f0d9a6}#book .rd .jump{display:none}#book .rd .voice{display:flex;gap:10px;align-items:center;border:1px solid #4a3e2e;border-radius:10px;padding:10px}#book .rd .voice img{width:52px;height:52px;border-radius:50%}#book .rd .seal{display:none}#book .rd .tonight p{margin:4px 0 0;font-weight:700}
+.room{position:relative;display:flex;align-items:center;gap:16px;height:clamp(78px,12.4vh,100px);margin-bottom:clamp(7px,1.3vh,10px);padding:0 16px 0 12px;border-radius:14px;
+  text-decoration:none;color:#fff3dc;overflow:hidden;
+  background:linear-gradient(100deg,rgba(74,50,24,.95),rgba(36,24,12,.95) 55%,rgba(22,15,8,.95));
+  border:1px solid rgba(232,196,120,.55);box-shadow:inset 0 1px 0 rgba(255,230,170,.25),0 8px 18px rgba(0,0,0,.45);opacity:0;transform:translateY(20px)}
+.room::before{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,226,160,.16) 45%,transparent 60%);transform:translateX(-100%);transition:transform .8s}
+.room:hover::before,.room:active::before{transform:translateX(100%)}
+#hall.on .room{animation:in .7s cubic-bezier(.2,.8,.2,1) forwards}
+@keyframes in{to{opacity:1;transform:none}}
+.room .face{position:relative;flex:none;width:clamp(60px,10vh,78px);aspect-ratio:1;border-radius:50%;padding:3px;
+  background:conic-gradient(from 200deg,#8a6420,#f6dc9a,#b8862e,#f6dc9a,#8a6420);box-shadow:0 0 0 1px rgba(0,0,0,.6),0 4px 12px rgba(0,0,0,.6)}
+.room .face img{display:block;width:100%;height:100%;border-radius:50%;object-fit:cover;border:2px solid #1a120a}
+.room b{flex:1;font-size:clamp(21px,6.2vw,27px);letter-spacing:.14em;font-weight:800;text-shadow:0 2px 8px rgba(0,0,0,.8)}
+.room .go{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;border:1px solid rgba(232,196,120,.6);color:#f0d49a;font-size:15px}
+.room.soon{background:repeating-linear-gradient(135deg,#17110b 0 12px,#1d150d 12px 24px);color:#a8987a;border-style:dashed;border-color:rgba(232,196,120,.3)}
+.room.soon .face{background:rgba(232,196,120,.25)}
+.room.soon .face span{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;background:#1a120a;font-size:22px;color:#7d6c50}
+.room.soon b{font-size:16px;letter-spacing:.25em;font-weight:500}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<div id="bg"></div>
+<div id="stage">
+  <div id="gate" role="button" tabindex="0" aria-label="扉を開けて中へ入る">
+    <img id="gimg" src="assets/gate.jpg" alt="" onerror="this.style.visibility='hidden'">
+    <div class="ttl"><small>東と西の占い、ひとつ屋根の下</small><b>よすが</b><span>占い処</span></div>
+    <div id="flash"></div>
+    <div id="touch">扉に、そっと触れて</div>
+  </div>
+  <div id="hall" aria-live="polite">
+    <h1 id="greet">ようこそ</h1>
+    <button id="bookbtn">鑑定帖</button>
+    <button class="lead" id="daily"><small>今宵のよすが</small><span></span><em>今日のあなたを見る ›</em></button>
+    <a class="room" href="palm.html" style="animation-delay:0.05s"><span class="face"><img src="assets/face_palm.jpg" alt=""></span><b>手相</b><span class="go" aria-hidden="true">›</span></a>
+    <a class="room" href="shichu.html" style="animation-delay:0.15s"><span class="face"><img src="assets/face_shichu.jpg" alt=""></span><b>四柱推命</b><span class="go" aria-hidden="true">›</span></a>
+    <a class="room" href="seimei.html" style="animation-delay:0.25s"><span class="face"><img src="assets/face_seimei.jpg" alt=""></span><b>姓名判断</b><span class="go" aria-hidden="true">›</span></a>
+    <a class="room" href="astro.html" style="animation-delay:0.35s"><span class="face"><img src="assets/face_astro.jpg" alt=""></span><b>西洋占星術</b><span class="go" aria-hidden="true">›</span></a>
+    <a class="room" href="https://claude.ai/artifact/LjAkUjJkv3TSbVwze4ffTW" style="animation-delay:0.45s"><span class="face"><img src="assets/face_tarot.jpg" alt=""></span><b>タロット占い</b><span class="go" aria-hidden="true">›</span></a>
+    <div class="room soon" style="animation-delay:.55s"><span class="face"><span>？</span></span><b>次の部屋を 支度中</b></div>
+  </div>
+  <div id="book"></div>
+  <canvas id="fx"></canvas>
+</div>
+<script src="assets/bazi.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s),gate=$('#gate'),hall=$('#hall');
+/* 時刻に合わせた挨拶 */
+const h=new Date().getHours();$('#greet').textContent=h<5?'ようこそ、夜更けに':h<11?'おはようございます':h<17?'ようこそ':'ようこそ、今宵';
+/* 今宵のよすが：日替わりのひと言（日付で決まる。同じ日なら同じ言葉） */
+const DAILY=['答えを急がなくていい夜です。明日の自分に、少し余白を残しましょう。','今日うまくいかなかったことは、今日のうちに手放して大丈夫。','あなたが気にかけている人も、きっとあなたを気にかけています。','小さな「できた」を一つ思い出してから、目を閉じてみて。',
+ '迷っているのは、どちらも大切だから。今夜は決めなくていいのです。','誰かに優しくできた日は、それだけで十分な一日です。','明日は、いつもより五分だけ早く起きて、窓を開けてみて。','言えなかった言葉は、手紙のつもりで書き留めておきましょう。',
+ '疲れているときに見える景色は、本当より少し暗く見えるもの。','今のあなたに必要なのは、正解より、温かい飲み物かもしれません。','変わらない毎日も、少しずつ根を張っている時間です。','一人で抱えてきたものを、誰か一人にだけ話してみて。',
+ '今夜の月は、あなたが思うより、ずっと近くにあります。','好きなことを一つ、明日の予定に書き足してみましょう。','頑張りすぎた日は、早く眠ることがいちばんの開運です。'];
+{const d=new Date(),k=(d.getFullYear()*372+d.getMonth()*31+d.getDate())%DAILY.length;$('#daily span').textContent=DAILY[k];}
+/* 今日のあなた：各部屋で出た「あなたの要素」と、今日の日の気（日干支）・今日の月の星座から、毎日変わるひと言を出す */
+const GEN=['木','火','土','金','水'],relE=(me,mo)=>{const a=GEN.indexOf(me),b=GEN.indexOf(mo);if(a===b)return'self';if((b+1)%5===a)return'help';if((a+1)%5===b)return'give';if((a+2)%5===b)return'take';return'press';};
+const relW=(me,mo)=>{if(me===mo)return'self';const ok={火:'風',風:'火',地:'水',水:'地'},sq={火:'水',水:'火',地:'風',風:'地'};if(ok[me]===mo)return'help';if(sq[me]===mo)return'press';return me==='火'||me==='風'?'take':'give';};
+const KN={self:'自力',help:'追い風',give:'与える',take:'攻め',press:'守り'};
+const DK={self:['自分で決めたことが、そのまま通りやすい日。迷ったら、自分の気持ちを優先して。','いつもの段取りを、自分のペースで。ひとりの時間が力になる日です。'],
+ help:['人の助けが入りやすい日。困りごとは、朝のうちに一言相談を。','うれしい知らせが届きやすい日。受け取った親切には、その日のうちにお礼を。'],
+ give:['人のために使った時間が、あとで返ってくる日。聞き役に回ると吉。','誰かを手伝うと、自分の気持ちも軽くなる日。疲れたら早めに休んで。'],
+ take:['動いた分だけ結果が出る日。先延ばしの用事を一つ片づけて。','気になっていた人や場所に、自分から一歩近づいてよい日。'],
+ press:['外からの用事が増えやすい日。大事な返事は一晩おいてから。','守りの日。予定を詰めず、温かいものを飲んで早めに眠って。']};
+const SG=['牡羊座','牡牛座','双子座','蟹座','獅子座','乙女座','天秤座','蠍座','射手座','山羊座','水瓶座','魚座'];
+function moonLon(jd){const R=Math.PI/180,d=jd-2451545,L=218.316+13.176396*d,M=(134.963+13.064993*d)*R,F=(93.272+13.22935*d)*R,D=(297.85+12.190749*d)*R,Ms=(357.529+.98560028*d)*R;
+  return((L+6.289*Math.sin(M)+1.274*Math.sin(2*D-M)+.658*Math.sin(2*D)+.214*Math.sin(2*M)-.186*Math.sin(Ms)-.114*Math.sin(2*F))%360+360)%360;}
+function todayHtml(){const now=new Date(),y=now.getFullYear(),m=now.getMonth()+1,d=now.getDate(),dp=pillar(((jdn(y,m,d)+49)%60+60)%60),tEl=STEM_EL[dp.s];
+  const ms=Math.floor(moonLon(jdFromJst(y,m,d,now.getHours()+now.getMinutes()/60))/30),mEl=['火','地','風','水'][ms%4],v=d%2;
+  let L={};try{L=JSON.parse(localStorage.getItem('yosuga_last')||'{}');}catch(e){}
+  const rows=[];
+  if(L.shichu){const k=relE(L.shichu.el,tEl);rows.push(['四柱推命',`今日は「${dp.text}」の日。日の気「${tEl}」と、あなたの「${L.shichu.el}」は【${KN[k]}】`,DK[k][v]]);}
+  if(L.astro){const k=relW(L.astro.el,mEl);rows.push(['西洋占星術',`今日の月は${SG[ms]}（${mEl}）。あなたの「${L.astro.el}」とは【${KN[k]}】`,DK[k][1-v]]);}
+  if(L.seimei){const k=relE(L.seimei.el,tEl);rows.push(['姓名判断',`今日の日の気「${tEl}」と、あなたの名の五行「${L.seimei.el}」は【${KN[k]}】`,DK[k][v]]);}
+  if(L.palm){const k=relW(L.palm.el,mEl);rows.push(['手相',`今日の月は${SG[ms]}（${mEl}）。${L.palm.el}の手のあなたとは【${KN[k]}】`,DK[k][v]]);}
+  let visits=1;try{const vv=JSON.parse(localStorage.getItem('yosuga_visit')||'{}');visits=vv.n||1;}catch(e){}
+  return `<h2>今日のあなた</h2><p style="text-align:center;font-size:13px;color:#cdb688">${m}月${d}日・今日の日の干支「${dp.text}」・月は${SG[ms]}<br>この館に来てくださった日：${visits}日目</p>`+
+   (rows.length?rows.map(r=>`<div class="it" style="cursor:default"><small>${r[0]}</small>${r[1]}<br>${r[2]}</div>`).join('')+
+    `<p style="font-size:12.5px;text-align:center;color:#b9a985">あなたの要素は、各部屋の鑑定で出たものを使っています。ひと言は毎日かわります。<br>まだ受けていない部屋で鑑定すると、ここに増えていきます。</p>`
+   :'<p style="text-align:center">どれか一つの部屋で鑑定を受けると、<br>ここに毎日「今日のあなた」が届くようになります。</p>')+'<button class="x">閉じる</button>';}
+try{const vv=JSON.parse(localStorage.getItem('yosuga_visit')||'{}'),td=new Date().toDateString();if(vv.d!==td)localStorage.setItem('yosuga_visit',JSON.stringify({d:td,n:(vv.n||0)+1}));}catch(e){}
+$('#daily').onclick=()=>{book.innerHTML=todayHtml();book.classList.add('on');book.scrollTop=0;book.querySelector('.x').onclick=()=>book.classList.remove('on');};
+/* 鑑定帖：この端末にしまった鑑定書を読み返す */
+const book=$('#book');
+function bookList(){let a=[];try{a=JSON.parse(localStorage.getItem('yosuga_book')||'[]');}catch(e){}
+  book.innerHTML='<h2>鑑定帖</h2>'+(a.length?a.map((x,i)=>{const d=new Date(x.t);return`<button class="it" data-i="${i}"><small>${d.getMonth()+1}月${d.getDate()}日　${x.room}</small>${x.title}</button>`;}).join(''):'<p style="text-align:center">まだ、しまった鑑定書はありません。<br>各部屋の鑑定書の下にある「鑑定帖にしまう」から残せます。</p>')+'<p style="font-size:12px;text-align:center;color:#b9a985">鑑定帖は、この端末のこのブラウザの中だけに保存されます。</p><button class="x">閉じる</button>';
+  book.querySelectorAll('.it').forEach(b=>b.onclick=()=>{const x=a[+b.dataset.i];book.innerHTML=`<div class="rd">${x.html}</div><button class="x">一覧へ戻る</button>`;book.scrollTop=0;book.querySelector('.x').onclick=bookList;
+    book.querySelectorAll('details').forEach(dd=>dd.open=false);});
+  book.querySelector('.x').onclick=()=>book.classList.remove('on');}
+$('#bookbtn').onclick=()=>{bookList();book.classList.add('on');book.scrollTop=0;};
+/* 扉の動画があれば使う（なければ写真に寄っていく演出） */
+const v=document.createElement('video');Object.assign(v,{muted:true,playsInline:true,preload:'auto'});v.setAttribute('playsinline','');v.id='gvid';
+v.src='assets/gate_open.mp4';v.style.opacity=0;let hasVid=false;v.oncanplay=()=>{hasVid=true;};$('#gimg').after(v);
+/* 舞う光の粒 */
+const cv=$('#fx'),cx=cv.getContext('2d'),D=devicePixelRatio||1;let P=[];const fit=()=>{const r=cv.getBoundingClientRect();cv.width=r.width*D;cv.height=r.height*D;};addEventListener('resize',fit);fit();
+const add=(n,x,y,sp)=>{for(let i=0;i<n;i++)P.push({x:(x??Math.random())*cv.width,y:(y??1.02)*cv.height,vx:(Math.random()-.5)*(sp||.5),vy:-(.3+Math.random()*(sp?sp*2:1)),l:1,s:(1+Math.random()*2)*D});};
+(function loop(){cx.clearRect(0,0,cv.width,cv.height);if(Math.random()<.08)add(1);cx.globalCompositeOperation='lighter';P=P.filter(p=>(p.l-=.009)>0);
+  for(const p of P){p.x+=p.vx*D;p.y+=p.vy*D;const g=cx.createRadialGradient(p.x,p.y,0,p.x,p.y,p.s*4);g.addColorStop(0,`hsla(40,100%,85%,${p.l})`);g.addColorStop(1,'hsla(40,100%,60%,0)');cx.fillStyle=g;cx.beginPath();cx.arc(p.x,p.y,p.s*4,0,7);cx.fill();}
+  requestAnimationFrame(loop);})();
+let opened=false;
+async function open(){if(opened)return;opened=true;add(40,.5,.6,2.5);
+  if(hasVid){v.style.transition='opacity .3s';v.style.opacity=1;v.play().catch(()=>{});await new Promise(r=>{v.onended=r;setTimeout(r,9000);});gate.classList.add('open');await new Promise(r=>setTimeout(r,900));}
+  else{gate.classList.add('open');await new Promise(r=>setTimeout(r,2100));}
+  hall.classList.add('on');gate.style.opacity=0;gate.style.pointerEvents='none';try{sessionStorage.setItem('yosuga_in','1');}catch(e){}}
+gate.onclick=open;gate.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open();}};
+/* 同じ訪問のあいだに戻ってきたら、扉はもう開いている */
+try{if(sessionStorage.getItem('yosuga_in')){gate.style.display='none';hall.classList.add('on');opened=true;}}catch(e){}
+}
+</script>
+</body>
+</html>

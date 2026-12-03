@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>先生とお話し — 占い処 よすが（試作）</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Old+Mincho:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* お話しモード：声だけで先生と話す。画面は先生の顔と字幕だけ。入力欄はない */
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:#000;overflow:hidden;font-family:"Zen Old Mincho","Hiragino Mincho ProN","Yu Mincho",serif;color:#f1e6cc}
+#bg{position:fixed;inset:-40px;background-size:cover;background-position:center;filter:blur(28px) brightness(.35);transform:scale(1.1)}
+#stage{position:relative;height:100dvh;aspect-ratio:9/16;max-width:100vw;margin:0 auto;overflow:hidden;background:#0d0a07}
+#who{position:absolute;inset:0}
+#who>video,#who>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#who::after{content:"";position:absolute;inset:auto 0 0 0;height:45%;background:linear-gradient(transparent,rgba(8,6,4,.92));pointer-events:none}
+.pp{position:absolute;overflow:hidden;animation:ppbreath 4.2s ease-in-out infinite;transform-origin:50% 60%}
+.pp img{position:absolute;display:block}.pp-base{inset:0;width:100%;height:100%}
+.pp-part{opacity:0;-webkit-mask-image:radial-gradient(ellipse 50% 50% at 50% 50%,#000 55%,transparent 100%);mask-image:radial-gradient(ellipse 50% 50% at 50% 50%,#000 55%,transparent 100%)}
+@keyframes ppbreath{50%{transform:scale(1.006) translateY(-.15%)}}
+.nav{position:absolute;top:12px;z-index:5;min-height:38px;padding:6px 14px;border-radius:999px;border:1px solid rgba(240,217,166,.55);background:rgba(10,7,4,.7);color:#f0d9a6;font:13px inherit;text-decoration:none;display:flex;align-items:center;cursor:pointer}
+#back{left:12px}#home{right:12px}
+#cap{position:absolute;left:6%;right:6%;bottom:21%;z-index:4;text-align:center;font-size:17px;line-height:1.8;text-shadow:0 2px 8px #000,0 0 2px #000;min-height:3.6em}
+#cap .you{display:block;font-size:13.5px;color:#cdb688;margin-bottom:6px}
+#state{position:absolute;left:0;right:0;bottom:15%;z-index:4;text-align:center;font-size:13px;letter-spacing:.15em;color:#e8d3a2}
+#orb{position:absolute;left:50%;bottom:4.5%;z-index:5;width:76px;height:76px;margin-left:-38px;border-radius:50%;border:2px solid #f0d9a6;background:radial-gradient(circle,#5a1d14,#1d0f0a);color:#fff3dc;font:700 14px inherit;display:grid;place-items:center;cursor:pointer;box-shadow:0 0 0 0 rgba(240,180,110,.5)}
+#orb.listen{animation:ring 1.6s infinite}@keyframes ring{0%{box-shadow:0 0 0 0 rgba(240,180,110,.55)}100%{box-shadow:0 0 0 22px rgba(240,180,110,0)}}
+#orb.off{background:#2a2118}
+#start{position:absolute;inset:0;z-index:8;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:0 24px 13%;background:linear-gradient(transparent 40%,rgba(8,6,4,.92));text-align:center}
+#start h1{margin:0 0 6px;font-size:22px;letter-spacing:.2em;color:#f0d9a6}#start p{margin:0 0 16px;font-size:14px;line-height:1.8;color:#e9dfcb}
+#start button{min-width:72%;min-height:54px;border-radius:999px;border:1px solid #f0d9a6;background:#8e231c;color:#fff3dc;font:700 18px inherit;cursor:pointer}
+#start small{display:block;margin-top:12px;font-size:12px;line-height:1.7;color:#b9a985}
+#timer{position:absolute;right:12px;top:58px;z-index:5;font-size:12px;padding:3px 10px;border-radius:999px;background:rgba(0,0,0,.55);border:1px solid rgba(240,217,166,.5);display:none}
+</style>
+</head>
+<body>
+<div id="bg"></div>
+<div id="stage">
+  <div id="who"></div>
+  <button class="nav" id="back">← 前へ</button><a class="nav" id="home" href="index.html">部屋の一覧</a><div id="timer"></div>
+  <div id="cap"></div><div id="state"></div>
+  <button id="orb" class="off" aria-label="話すのをやめる" style="display:none">終える</button>
+  <div id="start"><h1 id="sname"></h1><p>画面に話しかけるだけで、先生と声でお話しできます。<br>文字を打つ必要はありません。</p>
+    <button id="go">先生とお話しする</button>
+    <small>はじめにマイクの使用の確認が出たら「許可」を押してください。<br>お話しの声と内容は、お返事を作るためだけに使い、保存しません。</small></div>
+</div>
+<script src="assets/config.js"></script>
+<script src="assets/puppet.js"></script>
+<script src="assets/faces.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+/* 先生ごとの見た目（声と人柄は、APIキーと一緒に中継サーバー側で決める） */
+const P={palm:{n:'橋の下の手相見',still:'assets/palm.jpg',idle:'assets/palm_idle_pp.mp4'},
+ shichu:{n:'四柱推命の鑑定士',still:'assets/shichu.jpg',idle:'assets/shichu_idle_pp.mp4'},
+ seimei:{n:'姓名判断の先生',still:'assets/seimei.jpg',idle:''},
+ astro:{n:'星読みの婦人',still:'assets/astro.jpg',idle:'assets/astro_idle_pp.mp4'},
+ tarot:{n:'タロットの魔女',still:'assets/tarot.jpg',idle:''}};
+const room=new URLSearchParams(location.search).get('room')||'shichu',C=P[room]||P.shichu;
+$('#bg').style.backgroundImage=`url(${C.still})`;$('#sname').textContent=C.n;
+let pup=null;
+if(window.FACES&&FACES[room])pup=PUPPET.mount($('#who'),FACES[room]);
+else{const im=new Image();im.src=C.still;$('#who').appendChild(im);if(C.idle){const v=document.createElement('video');Object.assign(v,{muted:true,loop:true,autoplay:true,playsInline:true,src:C.idle});v.setAttribute('playsinline','');v.oncanplay=()=>v.play().catch(()=>{});$('#who').appendChild(v);}}
+$('#back').onclick=()=>history.length>1?history.back():location.href='index.html';
+const cap=$('#cap'),st=$('#state');const setState=t=>st.textContent=t;
+let last=null;try{const all=JSON.parse(localStorage.getItem('yosuga_last')||'{}');last=all[room]||Object.values(all).sort((a,b)=>b.t-a.t)[0]||null;}catch(e){}
+let name='';try{name=localStorage.getItem('yosuga_name')||'';}catch(e){}
+
+/* ===== 音声のやりとり（Gemini Live API を WebSocket で直接つなぐ。キーは中継サーバーが一時トークンに替えて渡す） ===== */
+let ws=null,ac=null,micNode=null,stream=null,playT=0,srcs=[],timerId=0,ended=false;
+const b64=buf=>{let s='';const u=new Uint8Array(buf);for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s);};
+const unb64=s=>{const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u.buffer;};
+/* マイク → 16kHz・16bit PCM に変換して100msごとに送る */
+const WORKLET=`class M extends AudioWorkletProcessor{constructor(){super();this.buf=[];this.r=sampleRate/16000;this.acc=0}
+ process(i){const ch=i[0]&&i[0][0];if(!ch)return true;for(let k=0;k<ch.length;k++){this.acc+=1;if(this.acc>=this.r){this.acc-=this.r;this.buf.push(Math.max(-1,Math.min(1,ch[k])));}}
+ if(this.buf.length>=1600){const p=new Int16Array(this.buf.length);for(let k=0;k<p.length;k++)p[k]=this.buf[k]*32767;this.port.postMessage(p.buffer,[p.buffer]);this.buf=[];}return true}}
+ registerProcessor('m',M);`;
+async function startMic(){stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
+  await ac.audioWorklet.addModule(URL.createObjectURL(new Blob([WORKLET],{type:'text/javascript'})));
+  const src=ac.createMediaStreamSource(stream);micNode=new AudioWorkletNode(ac,'m');src.connect(micNode);
+  micNode.port.onmessage=e=>{if(ws&&ws.readyState===1)ws.send(JSON.stringify({realtimeInput:{audio:{data:b64(e.data),mimeType:'audio/pcm;rate=16000'}}}));};}
+/* 先生の声（24kHz PCM）を順に鳴らし、音の大きさで口を動かす */
+const an=()=>{const a=ac.createAnalyser();a.fftSize=512;a.connect(ac.destination);return a;};let analyser=null;
+function play(buf){const i16=new Int16Array(buf),f=new Float32Array(i16.length);for(let k=0;k<f.length;k++)f[k]=i16[k]/32768;
+  const ab=ac.createBuffer(1,f.length,24000);ab.copyToChannel(f,0);const s=ac.createBufferSource();s.buffer=ab;s.connect(analyser);
+  playT=Math.max(playT,ac.currentTime+.05);s.start(playT);playT+=ab.duration;srcs.push(s);s.onended=()=>{srcs=srcs.filter(x=>x!==s);};}
+function stopPlay(){srcs.forEach(s=>{try{s.stop();}catch(e){}});srcs=[];playT=0;}
+(function lips(){requestAnimationFrame(lips);if(!analyser||!pup)return;const d=new Uint8Array(analyser.fftSize);analyser.getByteTimeDomainData(d);
+  let e=0;for(const v of d)e+=(v-128)*(v-128);pup.talk(Math.sqrt(e/d.length)>6);})();
+async function begin(){
+  $('#start').style.display='none';$('#orb').style.display='';setState('先生を呼んでいます……');
+  if(!window.YOSUGA_API){cap.textContent='（試作：声のお話しは、AIのつなぎ先を設定すると動きます。いまは文字のチャットをお使いください）';setState('');
+    const a=document.createElement('a');a.href='chat.html?room='+room;a.className='nav';a.style.cssText='position:absolute;left:50%;transform:translateX(-50%);top:auto;bottom:14%;z-index:6;font-size:15px;padding:10px 22px';a.textContent='文字でお話しする';$('#stage').appendChild(a);$('#orb').style.display='none';return;}
+  ac=new (window.AudioContext||window.webkitAudioContext)();await ac.resume();analyser=an();
+  let tk;try{const r=await fetch(window.YOSUGA_API,{method:'POST',body:JSON.stringify({kind:'live_token',tag:window.YOSUGA_TAG||'',room,name,context:last?`部屋：${last.room}／ご相談：${last.worry}／要素：${last.el}／要点：${last.text}`.slice(0,900):''})});tk=await r.json();}catch(e){tk={error:'net'};}
+  if(tk&&tk.error==='net'&&/claude/.test(location.hostname+document.referrer)){setState('');cap.textContent='この確認用の画面（claude.ai の中）では、声のお話しは動きません。公開先のページで動きます。いまは文字のチャットをお使いください。';return;}
+  if(!tk||tk.error){setState('');cap.textContent=tk&&tk.error==='daily_limit'?'今日はたくさんの方がいらしていて、先生が休んでいます。また明日お越しください。':'先生につながりませんでした。少し時間をおいてお試しください。';return;}
+  try{await startMic();}catch(e){setState('');cap.textContent='マイクが使えませんでした。設定でマイクを許可するか、文字のチャットをお使いください。';return;}
+  ws=new WebSocket('wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContentConstrained?access_token='+encodeURIComponent(tk.token));
+  ws.onopen=()=>ws.send(JSON.stringify({setup:{model:tk.model}}));
+  let say='',heard='';
+  ws.onmessage=async ev=>{const t=typeof ev.data==='string'?ev.data:await ev.data.text();let m;try{m=JSON.parse(t);}catch(e){return;}
+    if(m.setupComplete){setState('お話しください');$('#orb').classList.remove('off');$('#orb').classList.add('listen');startTimer(tk.minutes||10);
+      /* 先生から話しはじめる（名前を聞く） */
+      ws.send(JSON.stringify({clientContent:{turns:[{role:'user',parts:[{text:name?`（相談者の${name}さんが、また来ました。名前で迎えて、今日の相談を聞いてください）`:'（相談者が席に着きました。まず何とお呼びすればよいかを尋ねてください）'}]}],turnComplete:true}}));return;}
+    const sc=m.serverContent;if(!sc)return;
+    if(sc.interrupted){stopPlay();}
+    if(sc.inputTranscription&&sc.inputTranscription.text){heard+=sc.inputTranscription.text;}
+    if(sc.modelTurn)for(const p of sc.modelTurn.parts||[]){if(p.inlineData&&/audio/.test(p.inlineData.mimeType||''))play(unb64(p.inlineData.data));}
+    if(sc.outputTranscription&&sc.outputTranscription.text){say+=sc.outputTranscription.text;cap.innerHTML='';if(heard){const y=document.createElement('span');y.className='you';y.textContent='あなた：'+heard.slice(-40);cap.appendChild(y);}cap.appendChild(document.createTextNode(say.slice(-90)));}
+    if(sc.turnComplete){say='';heard='';}};
+  ws.onclose=e=>{if(!ended)finish(e.code===1000?'':'つながりが切れました。');};}
+function startTimer(min){const end=Date.now()+min*60000;$('#timer').style.display='block';timerId=setInterval(()=>{const s=Math.max(0,Math.round((end-Date.now())/1000));
+  $('#timer').textContent=`のこり ${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;if(!s)finish('今日のお話しの時間が終わりました。また明日、お待ちしています。');},1000);}
+function finish(msg){ended=true;clearInterval(timerId);try{ws&&ws.close();}catch(e){}stopPlay();if(stream)stream.getTracks().forEach(t=>t.stop());
+  $('#orb').classList.remove('listen');$('#orb').classList.add('off');setState('');if(msg)cap.textContent=msg;if(pup)pup.talk(false);}
+$('#go').onclick=begin;$('#orb').onclick=()=>finish('お話しを終えました。またいつでもどうぞ。');
+}
+</script>
+</body>
+</html>

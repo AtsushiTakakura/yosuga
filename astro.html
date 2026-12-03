@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>星の間 — 星読みの書斎（試作）</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,500&family=Shippori+Mincho:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/base.css">
+<style>
+/* 星読みの書斎：紫紺と真鍮の金、羊皮紙。語りは夜空を閉じこめた硝子のような枠 */
+:root{--font:"Shippori Mincho","Cormorant Garamond","Hiragino Mincho ProN",serif;--shade:linear-gradient(rgba(8,6,28,.1),rgba(8,6,28,.5) 45%,rgba(6,4,22,.78));--brass:#d8b76e}
+#still{animation:kb 24s ease-in-out infinite alternate}
+@keyframes kb{from{transform:scale(1)}to{transform:scale(1.06) translateY(-1%)}}
+#msg{padding:13px 14px 14px;border-radius:18px;background:radial-gradient(ellipse at 50% 0,rgba(90,70,170,.35),transparent 60%),linear-gradient(rgba(20,14,52,.9),rgba(10,8,30,.93));
+  border:1px solid rgba(216,183,110,.6);color:#d9d3ee;box-shadow:0 0 34px rgba(120,100,255,.18)}
+#msg h2{color:#f2dfae;font-weight:700}
+button.main,button.opt{border-radius:999px;border:1px solid var(--brass);background:linear-gradient(#2c2264,#17113c);color:#f6e8c0}
+.form label{color:#cfc4ec}.form input,.form select{border:1px solid rgba(216,183,110,.55);background:#140f34;color:#f1e9ff}
+.back{border:1px solid rgba(216,183,110,.55);background:rgba(10,8,30,.7);color:#f2dfae}
+.zone{position:absolute;left:5%;right:5%;top:34%;z-index:5;display:none}.zone.in{display:block;animation:rise .7s both}
+/* 天体暦 */
+#eph{background:#efe4c8;color:#3a2c18;border-radius:4px;padding:8px 8px 10px;box-shadow:0 10px 26px rgba(0,0,0,.6);font-family:"Cormorant Garamond",var(--font);position:relative}
+#eph .hd{display:grid;grid-template-columns:1.3fr 1fr 1fr;font-weight:700;border-bottom:1px solid #a88e5e;padding:2px 4px;font-size:13px}
+#eph .rw{display:grid;grid-template-columns:1.3fr 1fr 1fr;padding:3px 4px;font-size:14px;border-radius:3px;transition:background .3s}
+#eph .rw.hit{background:rgba(90,60,180,.18);box-shadow:inset 0 0 0 1px #5a3cb4}
+#eph .tt{text-align:center;font-style:italic;font-size:16px;margin-bottom:4px}
+#ephcap{text-align:center;color:#f2dfae;font-size:14px;margin-top:8px;min-height:1.6em;text-shadow:0 1px 3px #000}
+/* 手描きの星図 */
+#chartbox{position:relative;width:88%;margin:0 auto;aspect-ratio:1}
+#parch{position:absolute;inset:-4%;border-radius:8px;background:radial-gradient(circle,#f3e8cc 55%,#dcc79b);box-shadow:0 10px 26px rgba(0,0,0,.6)}
+#chart{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#chart .ink{fill:none;stroke:#2b2112;stroke-width:1.4}
+#chart .zt{font:700 13px var(--font);fill:#3a2c18}
+#compass{position:absolute;left:50%;top:50%;width:0;height:0;z-index:2;pointer-events:none;opacity:0;transition:opacity .3s}
+#compass i{position:absolute;left:-2px;bottom:0;width:4px;height:var(--r);background:linear-gradient(#e7cf8c,#8a6a2a);transform-origin:50% 100%;border-radius:2px}
+#compass i.b{transform:rotate(18deg)}
+#compass b{position:absolute;left:-7px;top:calc(-1 * var(--r) - 8px);width:14px;height:14px;border-radius:50%;background:#c9a24a;box-shadow:0 0 6px #ffe08a}
+.pl{font:700 12px var(--font)}
+.blot{opacity:0}
+#meds{position:absolute;left:0;right:0;top:44%;display:none;justify-content:center;gap:4%;z-index:5}
+#meds.in{display:flex}
+.md{width:27%;aspect-ratio:1;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;border:none;
+  background:radial-gradient(circle at 40% 35%,#3c2d86,#160f3e 70%);box-shadow:0 0 0 2px var(--brass),0 0 24px rgba(160,140,255,.45);color:#f6e8c0;animation:float 1.2s cubic-bezier(.2,.8,.2,1) both}
+@keyframes float{from{transform:translateY(80px) scale(.4);opacity:0}to{transform:none;opacity:1}}
+.md small{font-size:11px;color:#cfc4ec}.md span{font-size:clamp(16px,4.6vw,20px);font-weight:700}
+.md.sel{box-shadow:0 0 0 3px #9fd0ff,0 0 28px rgba(160,140,255,.7)}
+#read{background:radial-gradient(ellipse at 50% 0,#2a1f66,#0b0824 70%);color:#ded8f2}
+#read h1{font-family:"Cormorant Garamond",var(--font);font-style:italic;font-size:30px;color:#f2dfae}#read h2{color:#f2dfae}#read .subt{color:#b9b0dc}
+.ul li{border-bottom:1px solid rgba(216,183,110,.25)}.ul li b{color:#f6e8c0}
+.note{border:1px solid rgba(216,183,110,.4);border-radius:10px;padding:8px 10px;font-size:13.5px;line-height:1.7;margin:0 0 14px}
+.lucky{background:rgba(255,255,255,.04);border:1px solid rgba(216,183,110,.5)}.lucky .t{color:#cfc4ec}.lucky .n{color:#f6e3a8}
+.fine{color:#a69ccc}#read .back{position:static;display:inline-flex;border-color:var(--brass);background:transparent;color:#f2dfae}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="shade"></div>
+  <div class="zone" id="z1"><div id="eph"></div><div id="ephcap"></div></div>
+  <div class="zone" id="z2" style="top:30%"><div id="chartbox"><div id="parch"></div><svg id="chart" viewBox="-160 -160 320 320" role="img" aria-label="手描きのホロスコープ"></svg><div id="compass"><i></i><i class="b"></i><b></b></div></div></div>
+  <div id="meds"></div>
+  <canvas id="fx"></canvas>
+  <a class="back" href="index.html">← 館の入口</a>
+  <div id="msg" class="hide"></div>
+  <div id="read"></div>
+</div>
+<script>window.ROOM={still:'assets/astro.jpg',idle:'assets/astro_idle_pp.mp4',clips:{draw:'assets/astro_act.mp4'},fx:'star',ambient:.05};</script>
+<script src="assets/stage.js"></script>
+<script src="assets/consult.js"></script>
+<script src="assets/bazi.js"></script>
+<script>
+{
+const SG=['牡羊座','牡牛座','双子座','蟹座','獅子座','乙女座','天秤座','蠍座','射手座','山羊座','水瓶座','魚座'];
+const TR=['真っ先に飛び出す勇気','確かなものを育てる根気','軽やかな好奇心','身近な人を守る温かさ','堂々とした華やかさ','細やかな気配り','調和を生むバランス感覚','深く一途な集中力','遠くを目指す冒険心','着実に登っていく責任感','枠にとらわれない発想','人の痛みに寄り添う優しさ'];
+const CITY={東京:[35.68,139.77],札幌:[43.06,141.35],仙台:[38.27,140.87],名古屋:[35.18,136.91],大阪:[34.69,135.5],広島:[34.39,132.46],福岡:[33.59,130.4],那覇:[26.21,127.68]};
+const R=Math.PI/180,n360=x=>((x%360)+360)%360,sign=l=>Math.floor(n360(l)/30),deg=l=>`${Math.floor(n360(l)%30)}°${SG[sign(l)].slice(0,2)}`;
+function moonLon(jd){const d=jd-2451545,L=218.316+13.176396*d,M=(134.963+13.064993*d)*R,F=(93.272+13.22935*d)*R,D=(297.85+12.190749*d)*R,Ms=(357.529+.98560028*d)*R;
+  return n360(L+6.289*Math.sin(M)+1.274*Math.sin(2*D-M)+.658*Math.sin(2*D)+.214*Math.sin(2*M)-.186*Math.sin(Ms)-.114*Math.sin(2*F));}
+function ascLon(jd,lat,lon){const lst=n360(280.46061837+360.98564736629*(jd-2451545)+lon)*R,e=23.4393*R;return n360(Math.atan2(Math.cos(lst),-(Math.sin(lst)*Math.cos(e)+Math.tan(lat*R)*Math.sin(e)))/R);}
+const show=id=>document.querySelectorAll('.zone').forEach(z=>z.classList.toggle('in',z.id===id));
+function form(){return new Promise(res=>{const hs=['<option value="">わからない</option>'].concat([...Array(24).keys()].map(h=>`<option value="${h}">${h}時台</option>`)).join('');
+  say('あなたが生まれた夜の空を、もう一度描きましょう','生まれた日・時刻・場所を教えてくださいね。この書斎の外へは出しません',
+   `<div class="form"><label>生年月日<input type="date" id="bd" value="1990-06-14" min="1900-01-01" max="2100-12-31"></label>
+    <div class="two"><label>生まれた時刻<select id="bh">${hs}</select></label><label>生まれた場所<select id="bp">${Object.keys(CITY).map(c=>`<option>${c}</option>`).join('')}<option value="東京">その他（東京で計算）</option></select></label></div></div>
+    <button class="main" id="go">星図を描いてもらう</button>`);
+  $('#go').onclick=()=>{const v=$('#bd').value.split('-').map(Number);if(v.length!==3||!validDate(v[0],v[1],v[2])){$('#bd').focus();return;}res({y:v[0],m:v[1],d:v[2],h:$('#bh').value===''?null:+$('#bh').value,city:$('#bp').value});};});}
+/* 天体暦（エフェメリス）を引く：生まれた日の前後の行から、太陽と月の位置を読む */
+async function ephemeris(inp,hr){show('z1');const E=$('#eph');
+  const rows=[-3,-2,-1,0,1,2,3].map(k=>{const t=new Date(inp.y,inp.m-1,inp.d+k),jd=jdFromJst(t.getFullYear(),t.getMonth()+1,t.getDate(),hr);return[`${t.getMonth()+1}月${t.getDate()}日`,deg(sunLon(jd)),deg(moonLon(jd))];});
+  E.innerHTML=`<div class="tt">Ephemeris ${inp.y}</div><div class="hd"><span>日付</span><span>太陽 ☉</span><span>月 ☽</span></div>`+rows.map(r=>`<div class="rw"><span>${r[0]}</span><span>${r[1]}</span><span>${r[2]}</span></div>`).join('');
+  const rw=[...E.querySelectorAll('.rw')];for(let i=0;i<=3;i++){rw.forEach((x,j)=>x.classList.toggle('hit',j===i));await wait(i<3?260:0);}
+  burstAt(rw[3],600);$('#ephcap').textContent=`${inp.m}月${inp.d}日の行：太陽 ${rows[3][1]}、月 ${rows[3][2]}`;await wait(1800);}
+/* コンパスで円を引き、定規で12に分け、羽根ペンで星を記す */
+async function drawChart(B,rot){show('z2');const C=$('#chart'),NS='http://www.w3.org/2000/svg',cp=$('#compass');C.innerHTML='';
+  const mk=(tag,at)=>{const e=document.createElementNS(NS,tag);for(const k in at)e.setAttribute(k,at[k]);C.appendChild(e);return e;};
+  const box=$('#chartbox');
+  for(const r of [140,104,52]){const c=mk('circle',{r,class:'ink',transform:`rotate(${rot-90})`});const L=2*Math.PI*r;c.style.strokeDasharray=L;c.style.strokeDashoffset=L;
+    cp.style.setProperty('--r',(r/320*box.clientWidth)+'px');cp.style.opacity=1;const t0=performance.now(),T=1100;
+    await new Promise(done=>{(function f(){const k=Math.min(1,(performance.now()-t0)/T);c.style.strokeDashoffset=L*(1-k);cp.style.transform=`rotate(${k*360}deg)`;k<1?requestAnimationFrame(f):done();})();});}
+  cp.style.opacity=0;
+  for(let i=0;i<12;i++){const a=(rot-i*30)*R;const l=mk('line',{x1:(52*Math.cos(a)).toFixed(1),y1:(52*Math.sin(a)).toFixed(1),x2:(140*Math.cos(a)).toFixed(1),y2:(140*Math.sin(a)).toFixed(1),class:'ink'});
+    l.animate([{opacity:0},{opacity:1}],{duration:200,fill:'forwards'});const m=(rot-i*30-15)*R;const t=mk('text',{x:(122*Math.cos(m)).toFixed(1),y:(122*Math.sin(m)+4).toFixed(1),'text-anchor':'middle',class:'zt'});t.textContent=SG[i].replace('座','');await wait(110);}
+  for(const b of B){const a=(rot-b.l)*R,x=78*Math.cos(a),y=78*Math.sin(a);const bl=mk('circle',{cx:x.toFixed(1),cy:y.toFixed(1),r:13,fill:b.col,class:'blot'});
+    bl.animate([{opacity:0,transform:'scale(.2)'},{opacity:.92,transform:'none'}],{duration:500,fill:'forwards'});bl.style.transformOrigin=`${x}px ${y}px`;
+    const t=mk('text',{x:x.toFixed(1),y:(y+4).toFixed(1),'text-anchor':'middle',class:'pl',fill:'#fff'});t.textContent=b.k[0];await wait(380);burstAt(bl,500);await wait(250);}}
+async function run(){
+  await wait(1200);
+  await btn('ようこそ、星の書斎へ','星たちは、ずっとあなたを待っていましたよ','席につく');
+  const worry=await YOSUGA.askWorry('今夜、星に尋ねたいことは何かしら','あなたの心にあるものに合わせて、手紙を綴りますね');
+  const inp=await form(),hr=inp.h===null?12:inp.h+.5,jd=jdFromJst(inp.y,inp.m,inp.d,hr),[lat,lon]=CITY[inp.city]||CITY.東京;
+  const B=[{k:'太陽',l:sunLon(jd),role:'本質',col:'#b8862b'},{k:'月',l:moonLon(jd),role:'こころ',col:'#5f6f9c'}];
+  if(inp.h!==null)B.push({k:'上昇',l:ascLon(jd,lat,lon),role:'見え方',col:'#9c4f6a'});
+  hideMsg();await playClip('draw');shade(true);
+  say('天体暦で、その日の星の位置を引いています','',null);await ephemeris(inp,hr);
+  say('コンパスで円を引き、星図を描いていきます','',null);await drawChart(B,180+(B[2]?B[2].l:B[0].l));
+  await btn('あなたが生まれた夜の空です','三つの星を、手のひらに取り出しましょう','星を取り出す');
+  $('#z2').style.transition='opacity .6s';$('#z2').style.animation='none';$('#z2').style.opacity=0;
+  const M=$('#meds');M.innerHTML=B.map((b,i)=>`<button class="md" data-i="${i}" style="animation-delay:${i*.3}s"><small>${b.k}・${b.role}</small><span>${SG[sign(b.l)]}</span></button>`).join('');M.classList.add('in');
+  await wait(1300+B.length*300);[...M.children].forEach(c=>burstAt(c,500));
+  const txt=b=>{const t=TR[sign(b.l)];return b.k==='太陽'?`あなたの芯にあるのは、${t}。大事な場面ほど、この力が前に出ます。`:b.k==='月'?`心がほっとするのは、${t}を素直に出せるとき。疲れた日は、その気持ちに従ってね。`:`初めて会う人には、${t}のある人に見えています。第一印象はあなたの味方です。`;};
+  const fin='<button class="main" id="go2">星の手紙を受け取る</button>';
+  [...M.children].forEach(c=>c.onclick=()=>{const b=B[+c.dataset.i];[...M.children].forEach(x=>x.classList.toggle('sel',x===c));c.animate([{transform:'scale(1)'},{transform:'scale(1.12) rotate(360deg)'},{transform:'scale(1)'}],{duration:800});burstAt(c,600);
+    say(`${b.k}は${SG[sign(b.l)]}（${b.role}）`,txt(b),fin);$('#go2').onclick=final;});
+  say('三つの星が、あなたの前に','気になる星に触れてごらんなさい',fin);$('#go2').onclick=final;
+  function final(){const now=new Date(),tm=sign(moonLon(jdFromJst(now.getFullYear(),now.getMonth()+1,now.getDate(),now.getHours()+now.getMinutes()/60))),ss=sign(B[0].l),df=(tm-ss+12)%12;
+    const sky=df===0?['月があなたの星座に入る日','自分らしさが自然に伝わります。気になっていた人に声をかけてみて。']:[4,8].includes(df)?['追い風の日','頼まれごとは早めに引き受けて。動いた分だけ返ってきます。']:
+      [2,10].includes(df)?['小さな追い風の日','新しい人と話すと、いい知らせにつながります。']:[3,9].includes(df)?['少し向かい風の日','言葉が強く出やすい日。返事はひと呼吸おいてから。']:df===6?['人との間で揺れる日','相手の話を最後まで聞くと、話がまとまります。']:['穏やかな日','いつもの段取りを丁寧に。小さな整理が明日を軽くします。'];
+    const WE=['火','地','風','水'],el=WE[ss%4];
+    const ctx={room:'西洋占星術',face:'astro',title:'星からの手紙',sys:'west',el,worry,voice:{cat:{self:'今夜決めたことは、星もちゃんと後押ししてくれますよ。',help:'一人で抱えないで。今は、誰かを頼っていい巡りです。',give:'人に注いだやさしさは、星が巡るようにあなたへ戻ってきます。',take:'迷っていたことに、そっと一歩を。星はあなたの味方です。',press:'今夜は静かに。大事なお返事は、朝の光の中で。'},pre:'あなたの「{w}」について、星の巡りから綴りますね。あなたの太陽は'+SG[ss]+'、元素は「'+el+'」。',close:'星はいつも、あなたの頭上で巡っています。今夜は窓の外をひと目見てから、ゆっくり眠ってくださいね。'},
+     basis:[`太陽：黄経 ${B[0].l.toFixed(1)}°（${SG[ss]}）／月：黄経 ${B[1].l.toFixed(1)}°（${SG[sign(B[1].l)]}）${B[2]?`／上昇点：${B[2].l.toFixed(1)}°（${SG[sign(B[2].l)]}）`:''}`,`計算：太陽は天文計算の近似式、月は主要な周期項（誤差1度前後）、上昇点は${esc(inp.city)}の緯度経度と生まれた時刻から（ハウスは等分）`,`時刻：${inp.h===null?'不明のため正午で計算':inp.h+'時台の半ば（'+inp.h+'時30分）で計算'}`]};
+    showRead(`<h1>星からの手紙</h1><p class="subt">${inp.y}年${inp.m}月${inp.d}日${inp.h===null?'（時刻不明・正午で計算）':` ${inp.h}時台`}・${esc(inp.city)}の空</p>${YOSUGA.top(ctx)}
+     <ul class="ul">${B.map(b=>`<li><b>${b.k}　${SG[sign(b.l)]}（${b.role}）</b>${esc(txt(b))}</li>`).join('')}</ul>
+     ${inp.h===null?'<div class="note">時刻がわからないため、上昇星座は出していません。月は1日に約13度動くので、星座の境目の日は前後の星座のこともあります。</div>':''}
+     <h2>今日の空と、あなたの星</h2><p class="msgp"><b style="color:#f6e8c0">今日の月は${SG[tm]}。${esc(sky[0])}。</b>${esc(sky[1])}</p>
+     <div class="lucky"><div class="t">今日のお守り（身の回りのもので）</div><div class="n">${esc(LUCKY[(ss*5+tm)%LUCKY.length])}</div><p>明日の空も、また見にいらっしゃい</p></div>
+     ${YOSUGA.body(ctx)}<div style="text-align:center"><a class="back" href="index.html">館の入口へ戻る</a></div>`);YOSUGA.wire(ctx);}
+}
+run();
+}
+</script>
+</body>
+</html>

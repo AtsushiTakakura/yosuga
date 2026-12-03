@@ -1,0 +1,122 @@
+/* ご相談（悩み）を聞いて、鑑定書に「いまの悩みへの見立て・これから1か月と3か月・意識すること・避けること・根拠」を足す。
+   時期の読みは、東洋の部屋は五行（月の十二支の五行とあなたの五行の生剋）、西洋の部屋は四元素（その月に太陽が通る星座の元素とあなたの元素）で出す。 */
+const YOSUGA=(()=>{
+const WORRY=['恋愛・結婚','仕事・転職','お金・暮らし','家族・人間関係','これからの生き方','とくに決めずに全体を'];
+const EL={
+ 木:{n:'木',s:'まっすぐ伸びようとする向上心',p:'正しさにこだわって、ひとりで抱えこむこと',a:'新しいことを、小さく一つ始める'},
+ 火:{n:'火',s:'場を明るくする情熱と行動力',p:'勢いで引き受けすぎて、あとで息切れすること',a:'思いついたことを、その日のうちに一つ動かす'},
+ 土:{n:'土',s:'人を受けとめる包容力と粘り強さ',p:'人の分まで背負って、自分の予定を後回しにすること',a:'週に一度、自分だけの予定を先に入れる'},
+ 金:{n:'金',s:'物事を見きわめる判断力とけじめ',p:'白黒をつけようとして、相手に厳しくなりすぎること',a:'要らないものを一つ手放して、身の回りを整える'},
+ 水:{n:'水',s:'人の気持ちを汲む柔らかさと知恵',p:'考えすぎて動けなくなり、気持ちを溜めこむこと',a:'気になっていることを、紙に書き出してから眠る'},
+ 地:{n:'地',s:'約束を守る誠実さと、こつこつ続ける力',p:'変化を怖がって、いい話まで見送ってしまうこと',a:'毎日同じ時刻にできる、小さな習慣を一つ決める'},
+ 風:{n:'風',s:'人と人をつなぐ軽やかさと、伝える力',p:'あれこれ手を広げて、どれも途中になること',a:'今週やることを三つに絞って書き出す'}};
+const KIND={self:'自分の力で押し進められる時期',help:'周りから助けが入る、追い風の時期',give:'人に力を注ぐ時期。与えたぶんが後で返ってきます',take:'自分から取りに行けば、結果が出る時期',press:'外からの圧が強い時期。守りを固めるのが吉'};
+const CATCH={self:'今夜決めたことは、あなたの力で動かせます。',help:'一人で抱えず、先に誰かを頼ってみて。',give:'人のために使った時間は、ちゃんとあなたに返ってきます。',take:'迷っていたことに、一歩だけ踏み出していい夜です。',press:'今夜は守りの夜。大事な返事は、明日の朝に。'};
+const KNAME={self:'自力',help:'追い風',give:'与える',take:'攻め',press:'守り'};
+const T={
+ '恋愛・結婚':{self:'気持ちを自分から言葉にしてよい時期です。待つより、短い連絡をひとつ送ってみてください。',
+  help:'人の紹介や集まりからご縁が入りやすい時期です。誘われたら、一度は顔を出してみて。',
+  give:'相手を気づかう時間が増えそうです。尽くしすぎず、して欲しいことも一つだけ伝えて。',
+  take:'迷っている関係に、はっきりさせる一歩を踏める時期です。日にちを決めて会う約束を。',
+  press:'周りの声や、人と比べる気持ちに揺れやすい時期です。大事な返事は急がず、一晩おいてから。'},
+ '仕事・転職':{self:'任されたことを、自分のやり方で進めて評価される時期です。進め方を自分で決めて提案を。',
+  help:'上司や取引先から引き立てが入りやすい時期です。相談を先に持ちかけるのが近道です。',
+  give:'後輩の世話や裏方の仕事が増えそうです。その働きは見られています。やったことを記録に残して。',
+  take:'転職や異動の話は、条件を自分から聞きに行くとよい時期です。面談の申し込みは今月のうちに。',
+  press:'締め切りや人の頼みごとが重なりやすい時期です。引き受ける前に「いつまでに」を確かめて。'},
+ 'お金・暮らし':{self:'自分で決めた予算を守るほど貯まる時期です。固定費を一つ見直すと効果が大きいです。',
+  help:'思わぬ臨時収入や、得になる情報が入りやすい時期です。手当や還付の申請を忘れずに。',
+  give:'人のための出費が増えそうです。贈り物は気持ちの額で十分。上限を先に決めておいて。',
+  take:'働きに見合う対価を求めてよい時期です。昇給や値上げの相談は、根拠をそろえてから。',
+  press:'急な出費が出やすい時期です。大きな買い物と契約は、来月以降に回すと安心です。'},
+ '家族・人間関係':{self:'あなたが話の中心になる時期です。言いにくいことも、穏やかに伝えれば通ります。',
+  help:'身近な人が力になってくれる時期です。ひとりで抱えず「手伝って」とひと言。',
+  give:'家族や友人の相談役になりそうです。聞くだけで十分。答えを出そうとしなくて大丈夫です。',
+  take:'こじれた関係を整えるよい機会です。先に一歩引いて、短く謝るか、短くお礼を。',
+  press:'人の言葉が刺さりやすい時期です。距離をとる日をつくり、反論は書いてから一晩寝かせて。'},
+ 'これからの生き方':{self:'本当にやりたいことが、はっきりしてくる時期です。思いついたら手帳に一行で。',
+  help:'人との出会いが次の道を示す時期です。久しぶりの人に連絡すると、流れが動きます。',
+  give:'誰かのために動くなかで、ご自分の役目が見えてくる時期です。頼まれごとを一つ引き受けて。',
+  take:'迷っていたことを決める時期です。決めたら、最初の一歩を一週間以内に。',
+  press:'焦りが出やすい時期です。大きな決断は保留にして、体を整えることを先に。'},
+ 'とくに決めずに全体を':{self:'ご自分らしさが、そのまま運になる時期です。迷ったら「自分ならどうしたいか」で選んで。',
+  help:'人に恵まれる時期です。受け取った親切には、その日のうちにお礼を。',
+  give:'周りを支える役回りが増える時期です。疲れたら、遠慮なく休むことも運のうち。',
+  take:'動いたぶんだけ結果が返る時期です。先延ばしにしていた用事を一つ片づけて。',
+  press:'無理がきかない時期です。予定を詰めず、早く寝る日を週に二度つくって。'}};
+const DO={'恋愛・結婚':'会う前日に、話したいことを一つだけ決めておく','仕事・転職':'朝いちばんに、今日いちばん大事な仕事を書き出す','お金・暮らし':'今月の固定費を一つ、書き出して見直す',
+ '家族・人間関係':'ありがとうを、言葉で一回多く伝える','これからの生き方':'「やってみたいこと」を十個、思いつくまま書く','とくに決めずに全体を':'寝る前に、今日よかったことを三つ思い出す'};
+const NG={'恋愛・結婚':'深夜に長い連絡を送ること','仕事・転職':'疲れている夜に、辞める・続けるを決めること','お金・暮らし':'気分が落ちた日のまとめ買い',
+ '家族・人間関係':'その場にいない人の話を、別の人にすること','これからの生き方':'人の成功と、ご自分の今を比べること','とくに決めずに全体を':'眠る直前まで、画面を見続けること'};
+/* 悩みの中身ごとに、もう一段くわしく（よくある迷い方を三つ） */
+const SITU={
+ '恋愛・結婚':[['いい人がいない、と感じているなら','出会いの数より「また会いたいと思えた人」を数えてみてください。一人でもいれば、その方との次の約束を、あなたから一つ。'],
+  ['関係が進まず、不安なら','相手の気持ちを当てようとするより、あなたがどうしたいかを先に決めて。決まったことは、責めない言い方で一度だけ伝えれば十分です。'],
+  ['結婚を考えて焦っているなら','年齢や周りの声は一度横に置いて、「どんな暮らしなら安心できるか」を三つ書き出して。それが合う人を選ぶ物差しになります。']],
+ '仕事・転職':[['辞めるか続けるか迷っているなら','決める前に「何があれば続けられるか」を一つ書いてみて。それが今の職場で叶わないなら、動く理由ははっきりしています。'],
+  ['職場の人間関係に疲れているなら','全員とうまくやろうとしなくて大丈夫。信頼できる人を一人だけ見つけて、その人と話す時間を増やしてください。'],
+  ['頑張りが評価されないと感じるなら','やったことを、数字か事実で週に一度、短く記録しておいて。評価の場で、あなたを守るのはその記録です。']],
+ 'お金・暮らし':[['貯金が増えない、と感じているなら','収入を増やす前に、毎月の「なんとなくの出費」を一つ止めるだけで、半年後の景色が変わります。'],
+  ['将来のお金が不安なら','不安は、数字にすると小さくなります。今の貯え・毎月の収支・必要になりそうな額を、一枚の紙に並べてみて。'],
+  ['家計を一人で背負っているなら','家族と「お金の話をする日」を月に一度決めて。一人で抱えると、実際より重く感じるものです。']],
+ '家族・人間関係':[['家族とすれ違っているなら','正しさを分かってもらうより、相手の言い分を一度最後まで聞いてみて。聞いてもらえた人は、次にあなたの話を聞いてくれます。'],
+  ['義理の家族や親との距離に悩むなら','会う回数と時間を、先に自分で決めておくと楽になります。断るときは理由を短く、気持ちだけ丁寧に。'],
+  ['友人や職場で気を使いすぎるなら','「誘いを一回断っても、縁は切れない」と覚えておいて。離れて楽になる縁は、もう役目を終えた縁です。']],
+ 'これからの生き方':[['このままでいいのか、と思うなら','その問いが出るのは、次に進む準備ができたしるし。まずは「やめたいこと」を一つ決めるところから。'],
+  ['何がしたいのか分からないなら','時間を忘れた経験を三つ思い出して。共通しているものが、あなたの進む方向のヒントです。'],
+  ['子育てや仕事が一段落して、空白を感じるなら','空白は、あなたが自分のために使ってよい時間です。昔好きだったことを、小さく再開してみて。']],
+ 'とくに決めずに全体を':[['なんとなく疲れているなら','運を上げる近道は、睡眠です。今週は二日、いつもより一時間早く眠ってみて。'],
+  ['いい流れをつかみたいなら','人に会う予定を一つ、自分から入れて。運は人が運んできます。'],
+  ['気持ちを切り替えたいなら','部屋の一か所、引き出し一つだけ片づけて。目に見える場所が整うと、心も整います。']]};
+/* 時期の読み：東洋＝月の十二支の五行 */
+const GEN=['木','火','土','金','水'];
+function monthEl(d){const m=d.getMonth()+1,day=d.getDate();let br=(m+(day>=6?0:-1)+12)%12;/* 節入りはおおむね毎月5〜8日。1月=丑…の並び */
+  return['水','土','木','木','土','火','火','土','金','金','土','水'][br];}
+function relE(me,mo){const a=GEN.indexOf(me),b=GEN.indexOf(mo);if(a===b)return'self';if((b+1)%5===a)return'help';if((a+1)%5===b)return'give';if((a+2)%5===b)return'take';return'press';}
+/* 西洋＝その月の半ばに太陽が通る星座の元素 */
+const WEL=['火','地','風','水'];
+function sunEl(d){const m=d.getMonth()+1;const sg=(m+8)%12;/* 月の半ば：1月=山羊座(9)…の近似 */return WEL[sg%4];}
+function relW(me,mo){if(me===mo)return'self';const ok={火:'風',風:'火',地:'水',水:'地'};if(ok[me]===mo)return'help';const sq={火:'水',水:'火',地:'風',風:'地'};if(sq[me]===mo)return'press';return me==='火'||me==='風'?'take':'give';}
+function at(off){const d=new Date();d.setDate(15);d.setMonth(d.getMonth()+off);return d;}
+const mn=d=>`${d.getMonth()+1}月`;
+function timing(sys,el){const f=sys==='east'?(d=>relE(el,monthEl(d))):(d=>relW(el,sunEl(d)));const a=at(0),b=at(1),c=at(3);
+  return[{d:a,k:f(a),src:sys==='east'?`${mn(a)}の月の気は「${monthEl(a)}」`:`${mn(a)}半ばの太陽は「${sunEl(a)}」の星座`},{d:b,k:f(b)},{d:c,k:f(c),src:sys==='east'?`${mn(c)}の月の気は「${monthEl(c)}」`:`${mn(c)}半ばの太陽は「${sunEl(c)}」の星座`}];}
+/* 悩みを聞く（各部屋の口調で） */
+async function askWorry(h,p){const q=new URLSearchParams(location.search).get('w');if(q&&WORRY.includes(q)){await btn(h.replace(/[？?]$/,''),`「${q}」のことですね。承りました`,'お願いします');return q;}const i=await ask(h,p,WORRY.map((w,k)=>k===5?`<span style="font-size:13px">${w}</span>`:w));return WORRY[i];}
+function worryHtml(ctx,w){const tm=timing(ctx.sys,ctx.el),e=EL[ctx.el];
+  return`<div class="cons" id="cons" data-w="${w}"><h2>ご相談「${w}」について</h2>
+   <p class="msgp">${ctx.voice.pre.replace('{w}',w)}</p>
+   <p class="msgp"><b>あなたの持ち味：</b>${e.s}。</p>
+   <div class="when"><div><span>この1か月（${mn(tm[0].d)}〜）</span><b>${KNAME[tm[0].k]}</b></div><div><span>来月（${mn(tm[1].d)}）</span><b>${KNAME[tm[1].k]}</b></div><div><span>3か月後（${mn(tm[2].d)}）</span><b>${KNAME[tm[2].k]}</b></div></div>
+   <p class="msgp"><b>この1か月：</b>${KIND[tm[0].k]}。${T[w][tm[0].k]}</p>
+   <p class="msgp"><b>3か月後に向けて：</b>${KIND[tm[2].k]}。${T[w][tm[2].k].split('。')[0]}。</p>
+   <ul class="ul dd">${SITU[w].map(([h,t])=>`<li><b>${h}</b>${t}</li>`).join('')}</ul>
+   <ul class="ul dd"><li><b>意識すると良いこと</b>${DO[w]}。それから、${e.a}。</li><li><b>避けたほうが良いこと</b>${NG[w]}。そして、${e.p}。</li></ul></div>`;}
+function top(ctx){const tm=timing(ctx.sys,ctx.el);return`<div class="tonight"><div class="t">今宵のひと言</div><p>${(ctx.voice.cat||CATCH)[tm[0].k]}</p></div><p class="jump"><a href="#cons">▼ ご相談「${ctx.worry.replace('とくに決めずに全体を','全体の運')}」の見立てを先に読む</a></p>`;}
+function body(ctx){const tm=timing(ctx.sys,ctx.el);
+  return worryHtml(ctx,ctx.worry)+
+  `<div class="more"><p>ほかのことも、聞いてみますか</p><div class="mbtn">${WORRY.filter(w=>w!==ctx.worry).slice(0,5).map(w=>`<button data-w="${w}">${w.replace('とくに決めずに全体を','全体の運')}</button>`).join('')}</div></div>
+   <div class="voice">${ctx.face?`<img src="assets/face_${ctx.face}.jpg" alt="">`:''}<p>${ctx.voice.close}</p></div>
+   <div class="more"><p>同じご相談を、別の部屋の先生にも見てもらう</p><div class="mbtn">${ROOMS.filter(r=>r[0]!==ctx.room).map(r=>`<a href="${r[1]}?w=${encodeURIComponent(ctx.worry)}">${r[0]}へ</a>`).join('')}</div></div>
+   <details class="basis"><summary>今回の鑑定の根拠</summary><ul>${ctx.basis.map(b=>`<li>${b}</li>`).join('')}
+   <li>時期の読み：${ctx.sys==='east'?`あなたの五行「${ctx.el}」と、各月の十二支の五行との生剋（相生・相剋）で見ています。${tm[0].src}、${tm[2].src}。月の切り替わりは節入り（毎月5〜8日ごろ）の目安です`:`あなたの元素「${ctx.el}」と、各月に太陽が通る星座の元素との相性で見ています。${tm[0].src}、${tm[2].src}`}。</li>
+   <li>入力したお名前や生年月日は、この端末の中だけで計算し、どこにも送っていません。</li></ul></details>
+   <div class="talk"><a class="chatgo" href="talk.html?room=${KEY[ctx.room]}">先生と声でお話しする</a><a class="chatgo sub2" href="chat.html?room=${KEY[ctx.room]}">文字のチャットで聞く</a><button class="online">オンラインで、もっと相談する</button></div>
+   <div class="acts"><button class="save">この${ctx.title}を鑑定帖にしまう</button><button class="night">${nightOn()?'明るい紙で読む':'夜の紙（暗め）で読む'}</button></div>`;}
+const ROOMS=[['手相','palm.html'],['四柱推命','shichu.html'],['姓名判断','seimei.html'],['西洋占星術','astro.html']];
+const KEY={'手相':'palm','四柱推命':'shichu','姓名判断':'seimei','西洋占星術':'astro'};
+const nightOn=()=>{try{return localStorage.getItem('yosuga_night')==='1';}catch(e){return false;}};
+function wire(ctx){const r=$('#read');
+  try{const all=JSON.parse(localStorage.getItem('yosuga_last')||'{}'),c=r.querySelector('#cons');
+    all[KEY[ctx.room]]={room:ctx.room,worry:ctx.worry,el:ctx.el,t:Date.now(),text:((r.querySelector('.tonight p')||{}).textContent||'')+' '+(c?c.innerText.replace(/\s+/g,' ').slice(0,700):'')};
+    localStorage.setItem('yosuga_last',JSON.stringify(all));}catch(e){}
+  r.querySelector('.online').onclick=e=>{e.target.outerHTML='<p class="soon">オンライン相談（先生とビデオ通話）は、ただいま準備中です。始まりましたら、館の入口でお知らせします。</p>';};r.classList.toggle('night',nightOn());const jl=r.querySelector('.jump a');if(jl)jl.onclick=e=>{e.preventDefault();r.querySelector('#cons').scrollIntoView({behavior:'smooth',block:'start'});};
+  r.querySelectorAll('.mbtn button[data-w]').forEach(b=>b.onclick=()=>{const c=r.querySelector('#cons'),w=b.dataset.w;c.outerHTML=worryHtml(ctx,w);r.querySelector('#cons').scrollIntoView({behavior:'smooth',block:'start'});});
+  r.querySelector('.save').onclick=e=>{try{const book=JSON.parse(localStorage.getItem('yosuga_book')||'[]');
+      const clone=r.cloneNode(true);clone.querySelectorAll('.acts,.more,a.back').forEach(x=>x.remove());
+      book.unshift({t:Date.now(),room:ctx.room,title:ctx.title,html:clone.innerHTML});localStorage.setItem('yosuga_book',JSON.stringify(book.slice(0,30)));
+      e.target.textContent='鑑定帖にしまいました（館の入口から読めます）';e.target.disabled=true;}catch(err){e.target.textContent='この端末では保存できませんでした';}};
+  r.querySelector('.night').onclick=e=>{const on=!r.classList.contains('night');r.classList.toggle('night',on);try{localStorage.setItem('yosuga_night',on?'1':'0');}catch(err){}
+    e.target.textContent=on?'明るい紙で読む':'夜の紙（暗め）で読む';};}
+return{WORRY,askWorry,top,body,wire,EL};
+})();

@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>命の間 — 四柱推命（試作）</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/base.css">
+<style>
+/* 華やかな和室：黒漆・朱・金。語りは蒔絵の文箱のような枠 */
+:root{--font:"Shippori Mincho B1","Hiragino Mincho ProN","Yu Mincho",serif;--shade:linear-gradient(rgba(20,8,4,.05),rgba(20,8,4,.45) 45%,rgba(14,6,2,.72));--gold:#d9b26a;--shu:#c0352b}
+#msg{padding:12px 14px 14px;border-radius:12px;background:linear-gradient(#1a0f0a,#0d0705);color:#e8dcc4;border:1px solid var(--gold);box-shadow:0 0 0 3px #0d0705,0 0 0 4px rgba(217,178,106,.55),0 10px 30px rgba(0,0,0,.6)}
+#msg h2{color:#f4d999}
+button.main,button.opt{border-radius:999px;border:1px solid var(--gold);background:linear-gradient(#9b2a22,#6e1712);color:#fff1d6}
+button.sub{color:#e0c48c}
+.form label{color:#e0c48c}.form input,.form select{border:1px solid rgba(217,178,106,.6);background:#1d120c;color:#f6ead0}
+.back{border:1px solid rgba(217,178,106,.6);background:rgba(13,7,5,.7);color:#f4d999}
+.desk{position:absolute;left:5%;right:5%;top:44%;z-index:5;display:none}
+.desk.in{display:block;animation:rise .7s both}
+/* 万年暦 */
+#book{position:relative;height:30vh;max-height:300px;perspective:900px;display:flex;justify-content:center}
+.pg{position:absolute;top:0;width:46%;height:100%;background:#f3ead6;border:1px solid #b89b6a;box-shadow:inset 0 0 18px rgba(120,90,40,.25);font-size:clamp(10px,2.8vw,13px);color:#3b2a1a;overflow:hidden;padding:6px}
+.pg.l{right:50%;border-radius:6px 0 0 6px}.pg.r{left:50%;border-radius:0 6px 6px 0}
+.pg.flip{left:50%;transform-origin:0 50%;border-radius:0 6px 6px 0;animation:turn .45s ease-in forwards;z-index:3}
+@keyframes turn{to{transform:rotateY(-180deg)}}
+.pg .hd{font-weight:800;color:var(--shu);text-align:center;border-bottom:1px solid #c7ad7c;margin-bottom:3px}
+.pg .rw{display:flex;justify-content:space-between;padding:1px 4px;border-radius:3px;transition:background .3s}
+.pg .rw.hit{background:rgba(192,53,43,.22);box-shadow:inset 0 0 0 1px var(--shu)}
+#finger{position:absolute;width:44%;height:3px;background:var(--shu);box-shadow:0 0 8px var(--shu);left:52%;top:20%;opacity:0;transition:top .6s ease,opacity .3s}
+#cap{text-align:center;color:#f4d999;font-size:14px;margin-top:6px;min-height:1.6em;text-shadow:0 1px 3px #000}
+/* 命式の紙 */
+#paper{display:none;margin:0 auto;width:86%;background:#f6efe0;border:1px solid #b89b6a;border-radius:4px;padding:10px 8px 12px;box-shadow:0 10px 26px rgba(0,0,0,.6);position:relative}
+#paper.in{display:block;animation:rise .6s both}
+#paper .cols{display:flex;flex-direction:row;justify-content:center;gap:6%}
+#paper .col{display:flex;flex-direction:column;align-items:center;gap:2px;width:18%}
+#paper .lb{font-size:12px;color:#7a5a32;border-bottom:1px solid #c7ad7c;width:100%;text-align:center}
+#paper .ch{font-size:clamp(30px,9vw,42px);font-weight:800;color:#1b120a;line-height:1.15;clip-path:inset(0 0 100% 0)}
+#paper .ch.on{animation:brush .8s cubic-bezier(.4,.1,.3,1) forwards}
+@keyframes brush{to{clip-path:inset(0 0 0 0)}}
+#paper .col.me .ch{color:var(--shu)}
+#stamp{position:absolute;right:6px;bottom:6px;width:42px;height:42px;border:3px solid var(--shu);color:var(--shu);border-radius:4px;font-weight:800;font-size:13px;line-height:1.1;display:grid;place-items:center;opacity:0;transform:rotate(8deg)}
+#stamp.on{animation:pop .45s cubic-bezier(.2,.9,.3,1.3) forwards,shake .25s .4s}
+#axis{text-align:center;color:#f4d999;font-size:16px;margin-top:8px;opacity:0;transition:opacity .8s;text-shadow:0 1px 3px #000}#axis.on{opacity:1}
+/* 五行を「正」の字で数える（鑑定士が命式表の余白に書いて数えるやり方） */
+#soro{display:none;margin:0 auto;width:90%;background:#f3ead6;border-radius:4px;padding:10px 12px;box-shadow:0 10px 24px rgba(0,0,0,.6);
+  background-image:repeating-linear-gradient(0deg,transparent 0 33px,rgba(120,80,40,.18) 33px 34px)}
+#soro.in{display:block;animation:rise .6s both}
+.rod{display:flex;align-items:center;gap:10px;height:34px}
+.rod .n{width:2em;font-weight:800;text-align:center;font-size:18px}
+.rod .bar{flex:1;display:flex;gap:6px;align-items:center}
+.rod .bar svg{width:24px;height:24px;overflow:visible}
+.rod .bar line{stroke:#b3261e;stroke-width:2.6;stroke-linecap:round;stroke-dasharray:30;stroke-dashoffset:30;transition:stroke-dashoffset .22s ease-out}
+.rod .bar line.on{stroke-dashoffset:0}
+.rod .c{width:1.6em;color:#2a1c10;text-align:right;font-weight:800}
+.rod.low .n{animation:blink 1s infinite}@keyframes blink{50%{opacity:.35}}
+#luns{display:none}#luns.in{display:block;animation:rise .8s both}
+#strip{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;padding:6px 34% 10px;scrollbar-width:none}#strip::-webkit-scrollbar{display:none}
+.dec{flex:none;width:96px;scroll-snap-align:center;border-radius:8px;border:1px solid rgba(217,178,106,.6);background:rgba(20,10,6,.9);padding:10px 4px;text-align:center;color:#e8dcc4}
+.dec .a{font-size:12px;color:#e0c48c}.dec .k{font-size:28px;font-weight:800;margin:2px 0}.dec .t{font-size:11px}
+.dec.now{background:#8e231c;border-color:#ffd9a0}
+#read{background:#f6efe0;color:#2a1c10;background-image:repeating-linear-gradient(90deg,transparent 0 31px,rgba(192,53,43,.07) 31px 32px)}
+#read h1,#read h2{color:#6e1712}#read .subt{color:#7a5a32}
+table.mei{width:100%;border-collapse:collapse;margin:6px 0 14px;text-align:center}
+table.mei th{font-size:12px;color:#7a5a32;font-weight:500;padding:4px}table.mei td{font-size:26px;font-weight:800;padding:4px;border:1px solid #c7ad7c}
+.ul li{border-bottom:1px solid #e0cfae}.ul li b{color:#6e1712}
+.bars .b{display:flex;align-items:center;gap:8px;margin:5px 0;font-size:14px}.bars i{flex:1;height:10px;border-radius:5px;background:#e6d9bd;overflow:hidden}.bars i b{display:block;height:100%}
+.note{border:1px solid #c7ad7c;border-radius:8px;padding:8px 10px;font-size:13.5px;line-height:1.7;margin:0 0 14px;background:#fbf6ea}
+.lucky{background:#fbf6ea;border:1px solid var(--shu)}.lucky .t{color:#7a5a32}.lucky .n{color:var(--shu)}
+.fine{color:#7a6a52}#read .back{position:static;display:inline-flex;border-color:#b89b6a;background:#fff;color:#6e1712}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="shade"></div>
+  <div class="desk" id="d1"><div id="book"></div><div id="cap"></div></div>
+  <div class="desk" id="d2"><div id="paper"><div class="cols"></div><div id="stamp">命<br>式</div></div><div id="axis"></div></div>
+  <div class="desk" id="d3"><div id="soro"></div></div>
+  <div class="desk" id="d4"><div id="luns"><div id="cap4" style="text-align:center;color:#f4d999;font-size:13px;text-shadow:0 1px 3px #000">十年ごとの運の帯（横にめくれます）</div><div id="strip"></div></div></div>
+  <canvas id="fx"></canvas>
+  <a class="back" href="index.html">← 館の入口</a>
+  <div id="msg" class="hide"></div>
+  <div id="read"></div>
+</div>
+<script>window.ROOM={still:'assets/shichu.jpg',idle:'assets/shichu_idle_pp.mp4',talk:'assets/shichu_talk.mp4',clips:{write:'assets/shichu_act.mp4'},fx:'gold',ambient:.03};</script>
+<script src="assets/stage.js"></script>
+<script src="assets/consult.js"></script>
+<script src="assets/bazi.js"></script>
+<script>
+{
+const EL=['木','火','土','金','水'],ELC={木:'#6f9a5b',火:'#d0603e',土:'#c8a04a',金:'#9a8350',水:'#4f86b8'},SE=['木','木','火','火','土','土','金','金','水','水'];
+const DAY={甲:['大樹の方','まっすぐ上へ伸びる向上心をお持ちです。頼られるほど力が湧き、周りの柱になる方です。'],乙:['草花の方','しなやかで、どんな場所にも根を張れる方。人と人をつなぐのがお上手です。'],
+ 丙:['太陽の方','明るさで周りを照らす方。裏表がなく、いらっしゃるだけで場が温まります。'],丁:['灯火の方','小さくても消えない火。細やかなお心配りと、内に秘めた情熱をお持ちです。'],
+ 戊:['山の方','どっしりと構えて動じない方。周りが安心して集まってまいります。'],己:['田畑の方','人を育て、実りを生む方。面倒見がよく、こつこつ続ける力がおありです。'],
+ 庚:['鋼の方','決めたことはやり抜く方。鍛えられるほど強く、頼もしくなられます。'],辛:['宝石の方','繊細で美意識の高い方。磨かれるほど輝きを増していかれます。'],
+ 壬:['大海の方','大らかで自由な方。広い世界を見渡し、流れをつくっていかれます。'],癸:['雨露の方','静かに周りを潤す方。人の心の小さな動きによく気づかれます。']};
+const HELP={木:['緑のお品','観葉植物を置く、朝に少し歩く'],火:['赤いお品','温かいお飲み物、日の光を浴びる'],土:['黄色のお品','陶器の器、手料理をつくる'],金:['白・金色のお品','腕時計を身につける、机の上を片づける'],水:['紺・黒のお品','お水を持ち歩く、湯船につかる']};
+const REL={比:['仲間と並んで進む十年','同じ志の方と力を合わせるほど、道が開けます。'],食:['才を外に出す十年','表すこと、教えることが運を呼びます。'],財:['実りを手にする十年','動いた分だけ、形のある成果が返ってまいります。'],
+ 官:['立場と責任が育つ十年','任されることが増え、信頼が積み上がります。'],印:['学びと支えを受ける十年','学び直しや、目上の方の助けが追い風になります。']};
+function rel(d,x){const a=EL.indexOf(SE[d]),b=EL.indexOf(SE[x]);if(a===b)return'比';if(b===(a+1)%5)return'食';if(b===(a+2)%5)return'財';if(a===(b+2)%5)return'官';return'印';}
+const show=id=>{document.querySelectorAll('.desk').forEach(d=>d.classList.toggle('in',d.id===id));};
+function form(){return new Promise(res=>{const hs=['<option value="">わからない</option>'].concat([...Array(24).keys()].map(h=>`<option value="${h}">${h}時台</option>`)).join('');
+  say('お生まれの日と時を、お聞かせくださいませ','この部屋の中だけで暦を引き、どこへもお送りいたしません',
+   `<div class="form"><label>生年月日<input type="date" id="bd" value="1990-06-14" min="1900-01-01" max="2100-12-31"></label>
+    <div class="two"><label>お生まれの時刻<select id="bh">${hs}</select></label><label>性別<select id="bg"><option value="f">女性</option><option value="m">男性</option></select></label></div>
+    <p style="font-size:12px;color:#d9bf8a;margin:0">性別は、十年ごとの運が巡る向きを決めるためだけに使います</p></div><button class="main" id="go">暦を引いていただく</button>`);
+  $('#go').onclick=()=>{const v=$('#bd').value.split('-').map(Number);if(v.length!==3||!validDate(v[0],v[1],v[2])){$('#bd').focus();return;}
+    res({y:v[0],m:v[1],d:v[2],h:$('#bh').value===''?null:+$('#bh').value,male:$('#bg').value==='m'});};});}
+function luck(inp,r){const ys=STEMS.indexOf(r.year[0]),fwd=(ys%2===0)===inp.male,base=ymAt(inp.y,inp.m,inp.d,12).mIdx;let days=0;const dt=new Date(inp.y,inp.m-1,inp.d);
+  for(let i=1;i<=40;i++){const t=new Date(dt);t.setDate(t.getDate()+(fwd?i:-i));if(ymAt(t.getFullYear(),t.getMonth()+1,t.getDate(),12).mIdx!==base){days=i;break;}}
+  const start=Math.max(1,Math.round(days/3)),mi=sexIndex(STEMS.indexOf(r.month[0]),BRANCHES.indexOf(r.month[1]));
+  return[...Array(8).keys()].map(k=>{const p=pillar(mi+(fwd?k+1:-(k+1)));return{age:start+10*k,text:p.text,s:p.s};});}
+/* 万年暦をめくって、生まれ年・月・日の行を探す */
+function page(title,rows,hitIdx){return`<div class="hd">${esc(title)}</div>`+rows.map((r,i)=>`<div class="rw${i===hitIdx?' hit':''}"><span>${esc(r[0])}</span><span>${esc(r[1])}</span></div>`).join('');}
+/* 節入り：その月の中で月柱が切り替わる日（毎月4〜8日ごろ）と、新しい月の干支 */
+const SEKKI=['小寒','立春','啓蟄','清明','立夏','芒種','小暑','立秋','白露','寒露','立冬','大雪'];
+function sekki(y,mo){for(let d=1;d<=12;d++){const a=ymAt(y,mo,d,0),z=ymAt(y,mo,d,24);if(a.mIdx!==z.mIdx)return{d,text:z.mP.text};}return{d:0,text:ymAt(y,mo,15,12).mP.text};}
+async function almanac(inp,r){const B=$('#book');show('d1');
+  const yRows=[...Array(9).keys()].map(i=>{const y=inp.y-4+i;return[`${y}年`,pillar(((y-4)%60+60)%60).text];});
+  const mList=[...Array(9).keys()].map(i=>{const dt=new Date(inp.y,inp.m-1-4+i,1),y=dt.getFullYear(),mo=dt.getMonth()+1,k=sekki(y,mo);return[`${mo}月${k.d}日 ${SEKKI[mo-1]}〜`,k.text];});
+  const mHit=Math.max(0,mList.findIndex(x=>x[1]===r.month));
+  const dRows=[...Array(9).keys()].map(i=>{const dd=new Date(inp.y,inp.m-1,inp.d-4+i);return[`${dd.getMonth()+1}月${dd.getDate()}日`,pillar(((jdn(dd.getFullYear(),dd.getMonth()+1,dd.getDate())+49)%60+60)%60).text];});
+  const steps=[['年の頁',yRows,4,`${inp.y}年は「${r.year}」の年（立春で切り替え）`],['月の頁（節入り）',mList,mHit,`${inp.m}月${inp.d}日は「${r.month}」の月`],['日の頁',dRows,4,`${inp.d}日は「${r.day}」の日`]];
+  const left=[1,2,3,4,5,6,7,8,9,10,11,12].slice(0,9).map(i=>{const mo=((inp.m-5+i-1)%12+12)%12+1,k=sekki(inp.y,mo);return[`${SEKKI[mo-1]}　${mo}/${k.d}`,k.text];});
+  B.innerHTML=`<div class="pg l">${page(inp.y+'年　節入り表',left,-1)}</div><div class="pg r" id="pr"></div><div id="finger"></div>`;
+  const filler=n=>[...Array(9).keys()].map(i=>{const p=pillar(n+i);return[`${STEMS[(n+i)%10]}${BRANCHES[(n+i)%12]}`,`${STEM_EL[p.s]}・${BRANCH_EL[p.b]}`];});
+  for(const [t,rows,hi,cap] of steps){
+    for(let k=0;k<3;k++){const f=document.createElement('div');f.className='pg flip';f.innerHTML=page('',filler(rnd(60)),-1);B.appendChild(f);setTimeout(()=>f.remove(),460);await wait(170);}
+    $('#pr').innerHTML=page(t,rows,-1);$('#cap').textContent='';const fg=$('#finger');fg.style.opacity=1;fg.style.top='14%';await wait(250);
+    const row=$('#pr').children[hi+1];fg.style.top=(row.offsetTop+row.offsetHeight-2)+'px';await wait(650);row.classList.add('hit');burstAt(row,400);
+    $('#cap').textContent=cap;await wait(1100);fg.style.opacity=0;}
+}
+async function writeMeishiki(r,inp){show('d2');$('#paper').classList.add('in');
+  const cols=[['時',r.hour],['日',r.day],['月',r.month],['年',r.year]];
+  $('#paper .cols').innerHTML=cols.map(([l,t],i)=>`<div class="col${l==='日'?' me':''}"><div class="lb">${l}</div><div class="ch">${t?t[0]:'－'}</div><div class="ch">${t?t[1]:'－'}</div></div>`).join('');
+  const order=[...$('#paper .cols').children].reverse();/* 年→月→日→時（右から） */
+  for(const c of order)for(const ch of c.querySelectorAll('.ch')){ch.classList.add('on');await wait(420);burstAt(ch,250);}
+  await wait(300);$('#stamp').classList.add('on');await wait(450);burstAt($('#stamp'),500);}
+async function abacus(r){show('d3');const S=$('#soro');S.classList.add('in');
+  const SEG=[[3,3,21,3],[12,3,12,21],[12,12,19,12],[6,12,6,21],[2,21,22,21]];/* 「正」の書き順 */
+  S.innerHTML=EL.map(e=>`<div class="rod" data-e="${e}"><span class="n" style="color:${ELC[e]}">${e}</span><div class="bar"></div><span class="c">0</span></div>`).join('');
+  await wait(500);
+  for(const e of EL){const rod=S.querySelector(`[data-e="${e}"]`),bar=rod.querySelector('.bar');let svg=null;
+    for(let k=0;k<r.elements[e];k++){if(k%5===0){svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 24 24');bar.appendChild(svg);}
+      const [x1,y1,x2,y2]=SEG[k%5],l=document.createElementNS('http://www.w3.org/2000/svg','line');
+      Object.entries({x1,y1,x2,y2}).forEach(([k2,v])=>l.setAttribute(k2,v));svg.appendChild(l);
+      await wait(30);l.classList.add('on');rod.querySelector('.c').textContent=k+1;await wait(240);burstAt(svg,120);}
+    await wait(200);}
+  const low=EL.reduce((a,e)=>r.elements[e]<r.elements[a]?e:a,'木');S.querySelector(`[data-e="${low}"]`).classList.add('low');return low;}
+async function run(){
+  await wait(1200);
+  await btn('ようこそ、お越しくださいました','お生まれの瞬間の暦から、あなたさまの命式を立ててまいります','お願いいたします');
+  const worry=await YOSUGA.askWorry('今宵は、何をお尋ねになりたいでしょう','ご相談に沿って、命式を読ませていただきます');
+  const inp=await form(),r=bazi(inp.y,inp.m,inp.d,inp.h);
+  hideMsg();const played=await playClip('write');
+  shade(true);say('暦を引いております','',null);await almanac(inp,r);
+  say('命式を、記してまいります','',null);await writeMeishiki(r,inp);
+  const [nm,ds]=DAY[r.day[0]];$('#axis').innerHTML=`あなたさまの軸は「${r.day[0]}」――${nm}`;$('#axis').classList.add('on');
+  await btn(`あなたさまは「${nm}」`,inp.h===null?'お時刻が分からないため、時の柱は空けております':ds,'五つの気を数える');
+  say('五つの気を、ひとつずつ数えます','',null);const low=await abacus(r);
+  await btn(`いちばん少ないのは「${low}」の気`,`${HELP[low][0]}が、あなたさまの開運のかぎでございます`,'十年ごとの運を見る');
+  const L=luck(inp,r),now=new Date(),age=now.getFullYear()-inp.y-((now.getMonth()+1<inp.m||(now.getMonth()+1===inp.m&&now.getDate()<inp.d))?1:0);
+  const ci=L.findIndex((x,i)=>age>=x.age&&(i===L.length-1||age<L[i+1].age)),ds0=STEMS.indexOf(r.day[0]);
+  show('d4');$('#luns').classList.add('in');
+  $('#strip').innerHTML=L.map((x,i)=>`<div class="dec${i===ci?' now':''}"><div class="a">${x.age}歳〜</div><div class="k">${x.text}</div><div class="t">${REL[rel(ds0,x.s)][0].replace('十年','')}</div></div>`).join('');
+  say('十年ごとに巡る、運の帯でございます','帯を横にめくってご覧くださいませ',null);await wait(900);
+  const cur=$('#strip').children[Math.max(0,ci)];cur?.scrollIntoView({behavior:'smooth',inline:'center',block:'nearest'});await wait(700);if(cur)burstAt(cur,700);
+  const rk=ci>=0?REL[rel(ds0,L[ci].s)]:null;
+  await btn(ci>=0?`いまは「${L[ci].text}」の十年`:'運の帯が並びました',rk?rk[0]:'','鑑定書を拝受する');
+  const cols=[['時',r.hour],['日',r.day],['月',r.month],['年',r.year]],tot=Object.values(r.elements).reduce((a,b)=>a+b,0);
+  const ctx={room:'四柱推命',face:'shichu',title:'鑑定書',sys:'east',el:SE[STEMS.indexOf(r.day[0])],worry,voice:{cat:{self:'今宵お決めになったことは、ご自分のお力で動かせます。',help:'お一人で抱えず、どなたかにお頼りなさいませ。',give:'人さまに尽くされた時間は、必ずあなたさまに返ってまいります。',take:'迷っておられたことに、一歩お進みになってよい頃合いでございます。',press:'今宵は守りの時。大切なお返事は、明朝になさいませ。'},pre:'ご相談の「{w}」について、命式から申し上げます。あなたさまの日の干は「'+r.day[0]+'」、五行では「'+SE[STEMS.indexOf(r.day[0])]+'」でございます。',close:'あなたさまの命式は、急がずとも整っております。どうぞ、ご自分の歩みを信じてお進みくださいませ。'},
+   basis:[`命式：年柱「${r.year}」月柱「${r.month}」日柱「${r.day}」時柱「${r.hour||'不明'}」（日本標準時・節入りで月を区切る）`,`日主（あなたさま自身を表す干）：${r.day[0]}（${SE[STEMS.indexOf(r.day[0])]}）`,`五行の数：${EL.map(e=>e+r.elements[e]).join('・')}（天干と地支の本気で数えています）`]};
+  showRead(`<h1>命式鑑定書</h1><p class="subt">${inp.y}年${inp.m}月${inp.d}日${inp.h===null?'（時刻不明）':` ${inp.h}時台`}のお生まれ</p>${YOSUGA.top(ctx)}
+   <table class="mei"><tr>${cols.map(c=>`<th>${c[0]}</th>`).join('')}</tr><tr>${cols.map(c=>`<td>${c[1]?c[1][0]:'－'}<br>${c[1]?c[1][1]:'－'}</td>`).join('')}</tr></table>
+   ${r.boundaryDay?`<div class="note">お生まれの日は月の切り替わり（節入り）の日です。${esc(r.boundary.time)}より前のお生まれなら、月の柱は「${esc(r.boundary.before.month)}」になります。</div>`:''}
+   <h2>ご本質　${esc(r.day[0])}・${esc(nm)}</h2><p class="msgp">${esc(ds)}</p>
+   <h2>五つの気</h2><div class="bars">${EL.map(e=>`<div class="b"><span style="width:2em">${e}</span><i><b style="width:${Math.round(r.elements[e]/tot*100)}%;background:${ELC[e]}"></b></i><span>${r.elements[e]}</span></div>`).join('')}</div>
+   <p class="msgp">いちばん少ない「${low}」を補われると、流れが整います。おすすめは、${esc(HELP[low][1])}こと。</p>
+   ${rk?`<h2>いまの十年　${esc(L[ci].text)}</h2><p class="msgp"><b style="color:#6e1712">${esc(rk[0])}。</b>${esc(rk[1])}</p>`:''}
+   ${YOSUGA.body(ctx)}
+   <div class="lucky"><div class="t">開運のお品（お手持ちのもので十分です）</div><div class="n">${esc(HELP[low][0])}</div><p>お身につけるもの、お持ち歩きになるものに一つ</p></div>
+   <p class="fine">日本標準時で計算しています。十年運の始まる年齢は、お生まれの日から節入りまでの日数を3で割る、古くからの数え方です。</p>
+   <div style="text-align:center"><a class="back" href="index.html">館の入口へ戻る</a></div>`);YOSUGA.wire(ctx);
+}
+run();
+}
+</script>
+</body>
+</html>

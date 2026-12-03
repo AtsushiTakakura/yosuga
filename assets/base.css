@@ -1,0 +1,90 @@
+/* 骨組みだけ。色・書体・枠の形は各部屋のページで決める */
+*{box-sizing:border-box;min-width:0}
+html{background:#000}html,body{margin:0;height:100%;overflow:hidden;-webkit-tap-highlight-color:transparent}
+#stage{position:relative;height:100dvh;aspect-ratio:9/16;max-width:100vw;margin:0 auto;overflow:hidden;background:#000;font-family:var(--font)}
+#still,#idle,#act,#talkv{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity .5s}
+#act,#talkv{opacity:0}
+#shade{position:absolute;inset:0;background:var(--shade);opacity:0;transition:opacity .8s;pointer-events:none}
+#shade.on{opacity:1}
+#fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:6}
+#msg{position:absolute;left:4%;right:4%;bottom:2.5%;z-index:7;text-align:center;transition:opacity .4s,transform .4s}
+#msg.hide{opacity:0;transform:translateY(12px);pointer-events:none}
+#msg h2{margin:0 0 4px;font-size:clamp(17px,4.6vw,21px);line-height:1.45;text-wrap:balance}
+#msg p{margin:0;font-size:clamp(14.5px,3.9vw,16px);line-height:1.7}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.opts .opt:only-child,.opts .opt.wide{grid-column:1/3}
+button{font-family:inherit;cursor:pointer}
+button.main{min-width:60%;min-height:46px;margin-top:10px;padding:10px 18px;font-size:16px;font-weight:700;letter-spacing:.06em}
+button.opt{min-height:50px;padding:6px 8px;font-size:15px;font-weight:700}
+button.sub{background:none;border:none;font-size:14px;text-decoration:underline;margin-top:6px;min-height:44px}
+button:active{transform:scale(.97)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #9fd0ff;outline-offset:2px}
+.form{display:grid;gap:8px;margin-top:10px;text-align:left}
+.form label{font-size:13px;display:grid;gap:4px}
+.form input,.form select{min-height:44px;border-radius:8px;font:16px var(--font);padding:6px 10px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.back{position:absolute;top:1.6%;left:3%;z-index:8;min-height:40px;padding:6px 14px;border-radius:999px;font-size:13px;text-decoration:none;display:flex;align-items:center}
+#read{position:absolute;inset:0;overflow:auto;padding:22px 18px 34px;display:none;z-index:9;opacity:0;transition:opacity .6s}
+#read.show{display:block}#read.vis{opacity:1}
+#read h1{margin:4px 0;text-align:center;font-size:22px}
+#read .subt{text-align:center;font-size:13px;margin:0 0 14px}
+#read h2{margin:22px 0 8px;font-size:18px;text-align:center}
+.ul{list-style:none;padding:0;margin:0 0 16px}
+.ul li{padding:9px 0;font-size:14.5px;line-height:1.7}
+.ul li b{display:block;font-size:15.5px}
+.msgp{font-size:15px;line-height:1.95;margin:0 0 10px}
+.lucky{margin:18px 0 22px;padding:14px;border-radius:12px;text-align:center}
+.lucky .t{font-size:12px;letter-spacing:.2em}.lucky .n{font-size:20px;margin:4px 0}.lucky p{margin:0;font-size:13px;line-height:1.7}
+.fine{font-size:12px;line-height:1.7;text-align:center;margin-top:18px}
+@keyframes pop{0%{transform:scale(2.4);opacity:0}55%{transform:scale(.92);opacity:1}100%{transform:scale(1);opacity:1}}
+@keyframes shake{0%,100%{translate:0 0}25%{translate:-3px 2px}50%{translate:3px -2px}75%{translate:-2px -1px}}
+@keyframes rise{from{transform:translateY(30px);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+/* ご相談の見立て（consult.js） */
+#read{font-size:15.5px}
+.ul li{font-size:15.5px;line-height:1.85}
+.msgp{font-size:15.5px;line-height:2}
+.tonight{margin:10px 0 16px;padding:14px 16px;border-radius:10px;border:1.5px solid currentColor;text-align:center}
+.tonight .t{font-size:12px;letter-spacing:.3em;opacity:.8}
+.tonight p{margin:6px 0 0;font-size:17px;line-height:1.8;font-weight:700}
+.cons{margin-top:8px}
+.when{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:6px 0 12px}
+.when div{border:1px solid rgba(128,100,60,.45);border-radius:8px;padding:6px 2px;text-align:center}
+.when span{display:block;font-size:11.5px;opacity:.8}.when b{font-size:17px}
+.dd li b{font-size:14px}
+.more{margin:14px 0;text-align:center}.more p{margin:0 0 6px;font-size:13px;opacity:.8}
+.mbtn{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.mbtn button,.acts button{min-height:40px;padding:6px 12px;border-radius:999px;border:1px solid rgba(128,100,60,.6);background:transparent;color:inherit;font-size:13.5px}
+.voice{display:flex;gap:12px;align-items:center;margin-top:16px;padding:12px 14px;border-radius:12px;border:1px solid rgba(128,100,60,.45)}
+.voice img{flex:none;width:58px;height:58px;border-radius:50%;object-fit:cover;border:2px solid #b8862e}
+.voice p{margin:0;font-size:15px;line-height:1.85}
+.basis{margin:14px 0;font-size:13px;line-height:1.8}.basis summary{cursor:pointer;font-weight:700;min-height:40px;display:flex;align-items:center}
+.basis ul{padding-left:1.2em;margin:4px 0}
+.acts{display:grid;gap:8px;margin:14px 0}
+.acts button{min-height:46px;font-size:15px}
+/* 夜の紙：寝る前に眩しくない配色 */
+#read.night{background:#1b1712!important;background-image:none!important;color:#e9dfcb!important}
+#read.night h1,#read.night h2,#read.night b,#read.night .subt,#read.night em{color:#f0d9a6!important}
+#read.night .lucky,#read.night .box,#read.night .note{background:#26201a!important;color:#e9dfcb!important;border-color:#6a5638!important}
+#read.night .ul li{border-color:#4a3e2e!important}
+#read.night .back{background:#26201a!important;color:#f0d9a6!important}
+.jump{text-align:center;margin:-6px 0 14px}.jump a{color:inherit;font-size:14px;text-decoration:underline;text-underline-offset:3px}
+.mbtn a{display:inline-flex;align-items:center;min-height:40px;padding:6px 14px;border-radius:999px;border:1px solid rgba(128,100,60,.6);color:inherit;text-decoration:none;font-size:13.5px}
+.back.home{left:auto;right:3%}
+button.back{font-family:inherit;cursor:pointer}
+.talk{display:grid;gap:8px;margin:16px 0 6px}
+.talk .chatgo,.talk .online{display:flex;align-items:center;justify-content:center;min-height:50px;border-radius:12px;font:700 16px var(--font);text-decoration:none;cursor:pointer}
+.talk .chatgo{background:#8e231c;color:#fff3dc;border:1px solid #d9a066}
+.talk .online{background:transparent;color:inherit;border:1px solid rgba(128,100,60,.7)}
+.talk .soon{margin:0;padding:10px;border:1px dashed rgba(128,100,60,.6);border-radius:10px;font-size:14px;line-height:1.8;text-align:center}
+/* 顔の一部だけ差し替えて動かす（puppet.js） */
+.pp{position:absolute;inset:0;overflow:hidden;animation:ppbreath 4.2s ease-in-out infinite;transform-origin:50% 60%}
+.pp img{position:absolute;display:block}
+.pp-base{inset:0;width:100%;height:100%}
+.pp-part{opacity:0;transition:opacity 40ms linear;-webkit-mask-image:radial-gradient(ellipse 50% 50% at 50% 50%,#000 55%,transparent 100%);mask-image:radial-gradient(ellipse 50% 50% at 50% 50%,#000 55%,transparent 100%)}
+@keyframes ppbreath{50%{transform:scale(1.006) translateY(-.15%)}}
+.talk .chatgo.sub2{background:transparent;color:inherit;border:1px solid rgba(128,100,60,.7);font-weight:500}
+
+.pv video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.pv video.pv-talk{opacity:0;transition:opacity .35s ease}
+.pp.pv{animation:none}

@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content">
+<title>占い師とお話し — 占い処 よすが（試作）</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Old+Mincho:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* 占い師が正面に座り、下半分が会話の窓。文字でも声でも聞ける */
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:#000;overflow:hidden;font-family:"Zen Old Mincho","Hiragino Mincho ProN","Yu Mincho",serif;color:#f1e6cc}
+#bg{position:fixed;inset:-40px;background-size:cover;background-position:center;filter:blur(28px) brightness(.35);transform:scale(1.1)}
+#stage{position:relative;height:100dvh;aspect-ratio:9/16;max-width:100vw;margin:0 auto;overflow:hidden;background:#0d0a07;display:flex;flex-direction:column}
+#who{position:relative;flex:0 0 44%;overflow:hidden}
+#who img,#who video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 28%}
+#who::after{content:"";position:absolute;inset:auto 0 0 0;height:40%;background:linear-gradient(transparent,#0d0a07)}
+#who.talk video,#who.talk img{animation:breath 2.4s ease-in-out infinite}@keyframes breath{50%{transform:scale(1.012)}}
+.pp{position:absolute;overflow:hidden;animation:ppbreath 4.2s ease-in-out infinite;transform-origin:50% 60%}
+.pp img{position:absolute;display:block}.pp-base{inset:0;width:100%;height:100%}
+.pp-part{opacity:0;-webkit-mask-image:radial-gradient(ellipse 50% 50% at 50% 50%,#000 55%,transparent 100%);mask-image:radial-gradient(ellipse 50% 50% at 50% 50%,#000 55%,transparent 100%)}
+@keyframes ppbreath{50%{transform:scale(1.006) translateY(-.15%)}}
+#name{position:absolute;left:0;right:0;bottom:8px;text-align:center;z-index:2;font-size:14px;letter-spacing:.15em;color:#f0d9a6;text-shadow:0 1px 6px #000}
+#timer{position:absolute;right:12px;top:100px;z-index:3;font-size:12px;padding:3px 10px;border-radius:999px;background:rgba(0,0,0,.55);border:1px solid rgba(240,217,166,.5);display:none}
+.nav{position:absolute;top:12px;z-index:4;min-height:38px;padding:6px 14px;border-radius:999px;border:1px solid rgba(240,217,166,.55);background:rgba(10,7,4,.7);color:#f0d9a6;font:13px inherit;text-decoration:none;display:flex;align-items:center;cursor:pointer}
+#back{left:12px}#home{right:12px}
+#log{flex:1;overflow:auto;padding:10px 14px 6px;display:flex;flex-direction:column;gap:10px}
+.b{max-width:86%;padding:10px 13px;border-radius:14px;font-size:15.5px;line-height:1.8;white-space:pre-wrap;word-break:break-word}
+.b.t{align-self:flex-start;background:#2a2118;border:1px solid rgba(240,217,166,.35);border-top-left-radius:4px}
+.b.u{align-self:flex-end;background:#f0e4c8;color:#2a1d12;border-top-right-radius:4px}
+.b.sys{align-self:center;background:none;border:1px dashed rgba(240,217,166,.4);font-size:13px;color:#d8c8a4;max-width:96%}
+.b.typing::after{content:"…";animation:dots 1s steps(3) infinite}@keyframes dots{0%{content:"・"}50%{content:"・・"}100%{content:"・・・"}}
+#bar{display:flex;gap:6px;align-items:flex-end;padding:8px 10px calc(8px + env(safe-area-inset-bottom));border-top:1px solid rgba(240,217,166,.25);background:#120e0a}
+#in{flex:1;min-height:46px;max-height:120px;resize:none;border-radius:12px;border:1px solid rgba(240,217,166,.45);background:#1d1711;color:#f1e6cc;font:16px inherit;padding:10px 12px;line-height:1.5}
+#bar button{flex:none;width:46px;height:46px;border-radius:50%;border:1px solid rgba(240,217,166,.6);background:#2a2118;color:#f0d9a6;font-size:19px;cursor:pointer}
+#mic.on{background:#8e231c;border-color:#ffd9a0;animation:pulse 1.2s infinite}@keyframes pulse{50%{box-shadow:0 0 0 8px rgba(255,120,90,.15)}}
+#say{position:absolute;left:12px;top:56px;z-index:3;min-height:34px;padding:4px 10px;border-radius:999px;border:1px solid rgba(240,217,166,.5);background:rgba(0,0,0,.55);color:#f0d9a6;font:12px inherit;cursor:pointer}
+#plans{position:absolute;inset:0;z-index:9;background:rgba(10,7,4,.96);display:none;overflow:auto;padding:22px 16px}
+#plans.on{display:block}#plans h2{text-align:center;color:#f0d9a6;letter-spacing:.15em;margin:4px 0 6px;font-size:19px}#plans>p{text-align:center;font-size:13.5px;line-height:1.8;color:#e0d2b4}
+.pl{border:1px solid rgba(240,217,166,.5);border-radius:12px;padding:12px 14px;margin:10px 0;background:#1d1711}
+.pl b{font-size:17px;color:#f0d9a6}.pl .p{float:right;font-size:17px;color:#fff}.pl div{font-size:13.5px;line-height:1.75;margin-top:4px;color:#e9dfcb}
+.pl.rec{border-color:#f0d9a6;box-shadow:0 0 0 1px #f0d9a6 inset}
+#plans .x{display:block;margin:14px auto 0;min-height:44px;padding:6px 22px;border-radius:999px;border:1px solid #f0d9a6;background:none;color:#f0d9a6;font:15px inherit;cursor:pointer}
+#plans .fine{font-size:12px;line-height:1.7;color:#b9a985;text-align:center;margin-top:12px}
+</style>
+</head>
+<body>
+<div id="bg"></div>
+<div id="stage">
+  <div id="who"><img id="still" alt=""><div id="name"></div></div>
+  <button class="nav" id="back">← 前へ</button><a class="nav" id="home" href="index.html">部屋の一覧</a>
+  <a class="nav" id="voice" href="#" style="left:auto;right:12px;top:56px">🎙 声でお話し</a><button id="say" aria-pressed="false">🔈 声で聞く：切</button><div id="timer"></div>
+  <div id="log" aria-live="polite"></div>
+  <div id="bar"><textarea id="in" rows="1" placeholder="ここに書くか、マイクで話してください"></textarea><button id="mic" title="声で入力" aria-label="声で入力">🎙</button><button id="send" title="送る" aria-label="送る">➤</button></div>
+  <div id="plans"></div>
+</div>
+<script src="assets/config.js"></script>
+<script src="assets/ai.js"></script>
+<script src="assets/puppet.js"></script>
+<script src="assets/faces.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+/* 占い師ごとの人柄（話し方・呼び方・声の高さ） */
+const P={
+ palm:{n:'橋の下の手相見',still:'assets/palm.jpg',idle:'assets/palm_idle_pp.mp4',call:n=>n+'さん',pitch:.8,rate:.95,
+  ask:'おう、また来たね。……そういや、名前をまだ聞いてなかったな。なんて呼べばいい？',go:n=>`${n}さん、か。いい名前だ。で、今夜は何を聞きたい？ 遠慮はいらないよ。`,
+  sys:'あなたは東京の橋の下で40年手相を見てきた60代の路上の手相見のおじさん。口調はべらんめえ寄りの気さくなタメ口（「〜だよ」「〜しな」「〜かい」）。人情味があり、説教くさくない。'},
+ shichu:{n:'四柱推命の鑑定士',still:'assets/shichu.jpg',idle:'assets/shichu_idle_pp.mp4',call:n=>n+'さま',pitch:1.15,rate:.95,
+  ask:'ようこそお越しくださいました。恐れ入りますが、何とお呼びすればよろしいでしょうか。',go:n=>`${n}さま、承りました。それでは、ご質問の内容をどうぞ。`,
+  sys:'あなたは和室で四柱推命を鑑定する30代の女性鑑定士。口調は丁寧な敬語（「〜でございます」「〜なさいませ」）で、礼儀正しく論理的。命式の言葉（日主・五行・大運）をやさしく言い換えて使う。'},
+ seimei:{n:'姓名判断の先生',still:'assets/seimei.jpg',idle:'',call:n=>n+'さん',pitch:.75,rate:.9,
+  ask:'よう来られた。さて、何とお呼びしたらよいかな。',go:n=>`${n}さんですね。では、ご質問をどうぞ。名の数から考えてみよう。`,
+  sys:'あなたは書斎で姓名判断をする60代の男性の先生。学者肌で落ち着いた口調（「〜です」「〜でしょう」「〜しなさい」を混ぜる）。画数・五格・五行の話を、根拠を添えて短く話す。'},
+ astro:{n:'星読みの婦人',still:'assets/astro.jpg',idle:'assets/astro_idle_pp.mp4',call:n=>n+'さん',pitch:1.05,rate:.92,
+  ask:'こんばんは。星の書斎へようこそ。あなたのことを、何とお呼びすればいいかしら。',go:n=>`${n}さん、素敵な響きね。では、星に尋ねたいことをどうぞ。`,
+  sys:'あなたは星の書斎で西洋占星術を読む60歳前後の上品な女性。口調はやわらかく神秘的（「〜ですよ」「〜かしら」「〜してごらんなさい」）。太陽・月・上昇星座や、その日の月の位置の話を交える。'}};
+/* 顔の一部だけ差し替える仕組み（目・口）。用意できた先生はこれで話す */
+const FACE=window.FACES||{};
+const room=new URLSearchParams(location.search).get('room')||'astro',C=P[room]||P.astro;
+$('#bg').style.backgroundImage=`url(${C.still})`;$('#still').src=C.still;$('#name').textContent=C.n;
+let pup=null;if(FACE[room]){pup=PUPPET.mount($('#who'),FACE[room]);$('#still').remove();}
+else if(C.idle){const v=document.createElement('video');Object.assign(v,{muted:true,loop:true,autoplay:true,playsInline:true,src:C.idle});v.setAttribute('playsinline','');v.oncanplay=()=>{v.play().catch(()=>{});};$('#who').prepend(v);}
+$('#voice').href='talk.html?room='+room;
+$('#back').onclick=()=>history.length>1?history.back():location.href='index.html';
+const log=$('#log');
+function bubble(cls,text){const d=document.createElement('div');d.className='b '+cls;d.textContent=text;log.appendChild(d);log.scrollTop=log.scrollHeight;return d;}
+/* 声で読み上げ（端末の音声合成。費用はかからない） */
+let voiceOn=false;try{voiceOn=localStorage.getItem('yosuga_voice')==='1';}catch(e){}
+const synth=window.speechSynthesis;function setSayBtn(){$('#say').textContent=voiceOn?'🔊 声で聞く：入':'🔈 声で聞く：切';$('#say').setAttribute('aria-pressed',voiceOn);}
+if(!synth)$('#say').style.display='none';setSayBtn();
+$('#say').onclick=()=>{voiceOn=!voiceOn;try{localStorage.setItem('yosuga_voice',voiceOn?'1':'0');}catch(e){}setSayBtn();if(!voiceOn)synth.cancel();};
+function speak(t){if(!voiceOn||!synth)return;synth.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='ja-JP';u.pitch=C.pitch;u.rate=C.rate;
+  const ja=synth.getVoices().filter(v=>/ja/i.test(v.lang));if(ja.length)u.voice=ja[0];u.onstart=()=>{$('#who').classList.add('talk');if(pup)pup.talk(true);};u.onend=()=>{$('#who').classList.remove('talk');if(pup)pup.talk(false);};synth.speak(u);}
+function teller(t){const d=bubble('t','');speak(t);let i=0;if(pup)pup.talk(true);
+  const step=()=>{i+=2;d.textContent=t.slice(0,i);log.scrollTop=log.scrollHeight;if(i<t.length)setTimeout(step,70);else if(pup&&!(voiceOn&&synth&&synth.speaking))pup.talk(false);};step();return d;}
+/* 声で入力（端末の音声認識） */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rec=null,dict=null,dOn=false;
+/* claude.ai の中で見ているときは、その音声入力を使う（埋め込み画面ではマイクが使えないことがあるため） */
+(async()=>{try{if(window.claude&&window.claude.use){dict=await window.claude.use('dictation');if(dict){$('#mic').style.display='';
+  dict.onFinal(({text})=>{$('#in').value+=text;});dict.onState(({state})=>{dOn=state==='listening';$('#mic').classList.toggle('on',dOn);});}}}catch(e){}})();
+if(!SR)$('#mic').style.display='none';
+$('#mic').onclick=()=>{if(dict){if(dOn){dict.stop().catch(()=>{});}else dict.start().catch(()=>{});return;}
+  if(rec){rec.stop();return;}rec=new SR();rec.lang='ja-JP';rec.interimResults=true;const base=$('#in').value;
+  rec.onresult=e=>{let s='';for(const r of e.results)s+=r[0].transcript;$('#in').value=base+s;};
+  rec.onend=()=>{rec=null;$('#mic').classList.remove('on');};rec.onerror=()=>{};rec.start();$('#mic').classList.add('on');};
+/* 鑑定の記録（直近の鑑定書のひと言とご相談）を会話の土台にする */
+let last=null;try{const all=JSON.parse(localStorage.getItem('yosuga_last')||'{}');last=all[room]||Object.values(all).sort((a,b)=>b.t-a.t)[0]||null;}catch(e){}
+let name='';try{name=localStorage.getItem('yosuga_name')||'';}catch(e){}
+/* 利用の枠：無料は1日1回の質問。プランは試作の案（決済はまだ無い） */
+const today=new Date().toDateString();let used=0;try{const u=JSON.parse(localStorage.getItem('yosuga_used')||'{}');used=u.d===today?u.n:0;}catch(e){}
+const FREE=1;let demoUnlocked=false;
+function count(){used++;try{localStorage.setItem('yosuga_used',JSON.stringify({d:today,n:used}));}catch(e){}}
+function plans(){$('#plans').innerHTML=`<h2>もう少し、お話ししますか</h2><p>無料でお話しできるのは、1日1回のご質問までです。<br>続けてお話ししたい方のための、ご利用プラン（案）です。</p>
+  <div class="pl"><b>ひと言プラン</b><span class="p">月額 480円</span><div>毎日1回、先生に3往復まで相談できます。寝る前の「今日のひと言」に。</div></div>
+  <div class="pl rec"><b>おはなしプラン</b><span class="p">月額 980円</span><div>毎日1回、10分まで先生と話せます。鑑定書の内容をもとに、恋愛・仕事・家族の相談を続けられます。</div></div>
+  <div class="pl"><b>じっくりプラン</b><span class="p">月額 1,980円</span><div>毎日30分まで。四人の先生、どの部屋でも話せます。声で聞く・声で話すにも対応。</div></div>
+  <div class="pl"><b>今夜だけ</b><span class="p">300円 / 10分</span><div>月額にせず、話したい夜だけ。</div></div>
+  <p class="fine">いずれも自動で更新されるプランは、いつでも解約できます。夜11時〜朝5時は1回あたりの時間を短めに区切り、休むことをおすすめします。<br>※試作のため、まだお支払いはできません。</p>
+  <button class="x" id="demo">試作なので、このまま続ける</button><button class="x" id="close">今日はここまでにする</button>`;
+  $('#plans').classList.add('on');$('#demo').onclick=()=>{demoUnlocked=true;startTimer(10);$('#plans').classList.remove('on');$('#in').focus();};
+  $('#close').onclick=()=>{$('#plans').classList.remove('on');teller(bye());$('#bar').style.display='none';};}
+let tEnd=0,tId=0;function startTimer(min){tEnd=Date.now()+min*60000;$('#timer').style.display='block';clearInterval(tId);tId=setInterval(()=>{const s=Math.max(0,Math.round((tEnd-Date.now())/1000));
+  $('#timer').textContent=`のこり ${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;if(!s){clearInterval(tId);teller(bye());$('#bar').style.display='none';}},1000);}
+const bye=()=>({palm:'今夜はここまでだ。あったかくして寝な。また明日、顔を見せておくれ。',shichu:'本日はここまでといたしましょう。どうぞ、ごゆっくりお休みくださいませ。また明日、お待ちしております。',
+  seimei:'今日はここまでにしよう。名を大切に。また明日、続きを話しましょう。',astro:'今夜はここまでにしましょうね。窓の外の月を見てから、おやすみなさい。また明日の空の下で。'})[room]||'今日はここまでにしましょう。';
+/* 占い師としての約束ごと（倫理） */
+const RULES=`【守ること】
+- 返事は2〜4文、全体で180字以内。話し言葉で、箇条書きや記号は使わない。
+- 相談者の名前（${'{NAME}'}）を時々呼ぶ。相談者の気持ちをまず受けとめ、具体的な小さな行動を一つ添え、最後は前向きになれるひと言で締める。
+- 不安をあおらない。「必ず」「絶対」「不幸になる」「別れる運命」など断定・脅しの言葉は使わない。運勢は「〜の傾向」「〜しやすい時期」と言う。
+- 病気・妊娠・寿命・お金の投資・法律の判断はしない。それらは医師・専門家に相談するよう、やさしく勧める。
+- 「死にたい」「消えたい」など命や安全に関わる言葉があれば、占いをやめ、気持ちに寄り添いながら、すぐに身近な人か専門の窓口（いのちの電話 0570-783-556、こころの健康相談統一ダイヤル 0570-064-556、緊急時は119）に相談するよう勧める。
+- 物の購入や追加の課金、ほかの占い師をすすめない。占いは心を整えるためのものという立場を守る。
+- 自分がAIかと聞かれたら、正直に「この館の案内役のAIで、先生の話し方でお話ししている」と答える。`;
+function system(){const r=last?`\n【この方の直近の鑑定】部屋：${last.room}／ご相談：${last.worry}／その方の要素：${last.el}\n要点：${last.text}`:'\n【この方の鑑定記録】まだありません。占いの一般論ではなく、相談の中身に寄り添って話す。';
+  return `${C.sys}\nいまは占いの館「よすが」で、相談者と一対一で話している。${r}\n${RULES.replace('{NAME}',C.call(name||'お客'))}`;}
+const hist=[];let busy=false;
+async function send(){const t=$('#in').value.trim();if(!t||busy)return;$('#in').value='';if(rec)rec.stop();
+  if(!name){name=t.replace(/(です|と申します|だよ|です。)$/,'').slice(0,12);try{localStorage.setItem('yosuga_name',name);}catch(e){}bubble('u',t);await pause(500);teller(C.go(name));return;}
+  if(used>=FREE&&!demoUnlocked){bubble('u',t);$('#in').value=t;log.lastChild.remove();plans();return;}
+  bubble('u',t);hist.push({role:'user',content:t});busy=true;const ty=bubble('t typing','');
+  try{const a=await AI.chat(system(),hist.slice(-12));ty.remove();const ans=String(a).trim();hist.push({role:'assistant',content:ans});teller(ans);count();}
+  catch(e){ty.remove();bubble('sys',e&&e.code==='unavailable'?'いまは先生とお話しする回線がつながっていません（試作：AIのつなぎ先が未設定です）。':'少し混みあっているようです。時間をおいて、もう一度送ってください。');}
+  busy=false;}
+const pause=ms=>new Promise(r=>setTimeout(r,ms));
+$('#send').onclick=send;$('#in').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();send();}});
+/* はじまり */
+(async()=>{await pause(600);
+  if(last&&last.room)bubble('sys',`さきほどの鑑定（${last.room}・ご相談「${last.worry}」）をもとにお話しします`);
+  if(name){teller(`${C.call(name)}、${({palm:'また来たね。今夜は何を聞きたい？',shichu:'お待ちしておりました。ご質問の内容をどうぞ。',seimei:'ようこそ。今日は何を考えましょうか。',astro:'今夜もようこそ。星に尋ねたいことをどうぞ。'})[room]}`);}
+  else teller(C.ask);
+  if(!(await AI.available()))bubble('sys','※試作：AIのつなぎ先が未設定のため、ここから先の会話はまだ動きません。');})();
+}
+</script>
+</body>
+</html>

@@ -62,11 +62,12 @@ function shichuMemo(c,t){
   const T=[];
   if(c.luck)T.push(`今の十年（大運）は「${c.luck}」＝${tenGod(me,ST.indexOf(c.luck[0])).n}（${tenGod(me,ST.indexOf(c.luck[0])).g}）の十年。`);
   T.push(`今年は「${cur.yP.text}」＝${yg.n}（${yg.g}）の年。`);
-  if(want.length&&(yg.g===want[0]||mg.g===want[0]))T.push(`今年か今月に「${want[0]}」が巡っている＝この相談のテーマが表に出やすい時期。`);
+  if(want.length&&yg.g===want[0])T.push(`今年は「${want[0]}」が巡っている＝この相談のテーマが表に出やすい年。`);
   const good=strong?['食傷','財星','官星']:['印星','比劫'];
   const mon=i=>{const d=i?new Date(cy,cm-1+i,15):now,p=ymAt(d.getFullYear(),d.getMonth()+1,i?15:d.getDate(),12).mP,g=tenGod(me,MAINQI[p.b]);return{m:d.getMonth()+1,p,g,ok:good.includes(g.g)};};
-  const lab=x=>`${x.m}月は「${x.p.text}」（月の支「${x.p.text[1]}」が${x.g.n}＝${x.g.g}）の月${x.ok?'。この方には'+(strong?'力を外へ出せる':'助けが入る')+'追い風の月':''}`;
-  T.push('月ごとの巡り：'+[0,1,3].map(i=>(i===0?'今月の':i===1?'来月の':'3か月後の')+lab(mon(i))).join('／')+'。');
+  const KN={比劫:'自力（自分の力で進める）',印星:'追い風（助けや引き立てが入る）',食傷:'与える（人に力を注ぎ、表現する）',財星:'攻め（自分から取りに行けば結果が出る）',官星:'守り（責任や圧が増え、足元を固める）'};
+  const lab=x=>`${x.m}月＝${KN[x.g.g]}の月（${x.g.n}）`;
+  T.push('月ごとの巡り（この3つ以外の月の話はしない）：'+[0,1,3].map(i=>(i===0?'今月':i===1?'来月':'3か月後')+'の'+lab(mon(i))).join('／')+'。');
   return{facts:L,keys:K,timing:T,words:['命式','日主',c.day[0],...want,...items.map(x=>x.n)]};}
 
 /* ---------- 手相 ---------- */

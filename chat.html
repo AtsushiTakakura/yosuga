@@ -173,7 +173,7 @@ async function send(){const t=$('#in').value.trim();if(!t||busy)return;$('#in').
   catch(e){ty.remove();bubble('sys',e&&e.code==='unavailable'?'いまは先生とお話しする回線がつながっていません（試作：AIのつなぎ先が未設定です）。':'少し混みあっているようです。時間をおいて、もう一度送ってください。');}
   busy=false;}
 /* 長すぎる返事は、文の切れ目で短くする（最後の締めのひと言は残す） */
-function trim(a){const ss=String(a).match(/[^。！？!?]+[。！？!?」』]*/g)||[a];if(String(a).length<=230)return a;let o='';for(let i=0;i<ss.length-1;i++){if((o+ss[i]).length>190)break;o+=ss[i];}const last=ss[ss.length-1];return(o+(o.endsWith(last)?'':last)).trim();}
+function trim(a){a=String(a);if(a.length<=220)return a;const ss=a.match(/[^。！？!?]+[。！？!?」』]*/g)||[a],last=ss[ss.length-1];let o='';for(let i=0;i<ss.length-1;i++){if((o+ss[i]+last).length>220)break;o+=ss[i];}return(o?o+last:a).trim();}
 function keep(a){try{const book=JSON.parse(LS('yosuga_book')||'[]');const e=String(a).slice(0,600).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'})[c]);book.unshift({t:Date.now(),room:(last&&last.room)||room,title:'今夜の書き付け',html:`<h2>今夜の書き付け</h2><p class="msgp">${e}</p>`});LS('yosuga_book',JSON.stringify(book.slice(0,60)));}catch(e){}}
 const pause=ms=>new Promise(r=>setTimeout(r,ms));
 $('#send').onclick=send;$('#in').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();send();}});

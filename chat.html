@@ -49,7 +49,7 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden;font-family:"Zen 
 <div id="stage">
   <div id="who"><img id="still" alt=""><div id="name"></div></div>
   <button class="nav" id="back">← 前へ</button><a class="nav" id="home" href="index.html">部屋の一覧</a>
-  <a class="nav" id="voice" href="#" style="left:auto;right:12px;top:56px">🎙 声でお話し</a><button id="say" aria-pressed="false">🔈 声で聞く：切</button><div id="timer"></div>
+  <a class="nav" id="voice" href="#" style="left:auto;right:12px;top:56px">🎙 声でお話し</a><button id="say" aria-pressed="false">🔈 声で聞く：切</button>
   <div id="log" aria-live="polite"></div>
   <div id="bar"><textarea id="in" rows="1" placeholder="ここに書くか、マイクで話してください"></textarea><button id="mic" title="声で入力" aria-label="声で入力">🎙</button><button id="send" title="送る" aria-label="送る">➤</button></div>
   <div id="plans"></div>
@@ -109,27 +109,34 @@ $('#mic').onclick=()=>{if(dict){if(dOn){dict.stop().catch(()=>{});}else dict.sta
 /* 鑑定の記録（直近の鑑定書のひと言とご相談）を会話の土台にする */
 let last=null;try{const all=JSON.parse(localStorage.getItem('yosuga_last')||'{}');last=all[room]||null;}catch(e){}
 let name='';try{name=localStorage.getItem('yosuga_name')||'';}catch(e){}
-/* 利用の枠：無料は1日1回の質問。プランは試作の案（決済はまだ無い） */
-const today=new Date().toDateString();let used=0;try{const u=JSON.parse(localStorage.getItem('yosuga_used')||'{}');used=u.d===today?u.n:0;}catch(e){}
-const FREE=1;let demoUnlocked=false;
-function count(){used++;try{localStorage.setItem('yosuga_used',JSON.stringify({d:today,n:used}));}catch(e){}}
-function plans(){$('#plans').innerHTML=`<h2>もう少し、お話ししますか</h2><p>無料でお話しできるのは、1日1回のご質問までです。<br>続けてお話ししたい方のための、ご利用プラン（案）です。</p>
-  <div class="pl"><b>ひと言プラン</b><span class="p">月額 480円</span><div>毎日1回、先生に3往復まで相談できます。寝る前の「今日のひと言」に。</div></div>
-  <div class="pl rec"><b>おはなしプラン</b><span class="p">月額 980円</span><div>毎日1回、10分まで先生と話せます。鑑定書の内容をもとに、恋愛・仕事・家族の相談を続けられます。</div></div>
-  <div class="pl"><b>じっくりプラン</b><span class="p">月額 1,980円</span><div>毎日30分まで。四人の先生、どの部屋でも話せます。声で聞く・声で話すにも対応。</div></div>
-  <div class="pl"><b>今夜だけ</b><span class="p">300円 / 10分</span><div>月額にせず、話したい夜だけ。</div></div>
-  <p class="fine">いずれも自動で更新されるプランは、いつでも解約できます。夜11時〜朝5時は1回あたりの時間を短めに区切り、休むことをおすすめします。<br>※試作のため、まだお支払いはできません。</p>
-  <button class="x" id="demo">試作なので、このまま続ける</button><button class="x" id="close">今日はここまでにする</button>`;
-  $('#plans').classList.add('on');$('#demo').onclick=()=>{demoUnlocked=true;startTimer(10);$('#plans').classList.remove('on');$('#in').focus();};
+/* 利用の枠（分や回数は見せない）
+   ・会員でない方：最初の「ご相談」1回は無料（ひとつの悩みを、先生が締めくくるまで）。
+   ・会員（月額980円・試作）：毎晩ひとつのご相談を、先生が締めくくるまで。
+   ・ひと晩のやりとりは最大12往復。10往復目から先生が自然にまとめに入り、「今夜の一手」を書き付けにして閉じる。
+     数字やメーターを見せないのは、残りを数えながら話すと楽しさが減るため（タクシーメーター効果）。 */
+const today=new Date().toDateString();let night=0;try{const u=JSON.parse(localStorage.getItem('yosuga_used')||'{}');night=u.d===today?u.n:0;}catch(e){}
+const LS=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v);}catch(e){return null;}};
+let member=LS('yosuga_member')==='1',trialUsed=LS('yosuga_trial')==='1';
+const WRAP=10,MAX=12;
+function count(){night++;LS('yosuga_used',JSON.stringify({d:today,n:night}));if(!member)LS('yosuga_trial','1');}
+function canTalk(){return member||!trialUsed||night>0&&night<MAX&&LS('yosuga_trialday')===today;}
+function plans(){$('#plans').innerHTML=`<h2>今夜も、先生とお話ししますか</h2>
+  <p>最初のご相談は、ここまで無料でした。<br>続きは「よすが会員」でお話しいただけます。</p>
+  <div class="pl rec"><b>よすが会員</b><span class="p">月額 980円</span><div>
+   ・四つの部屋の先生と、毎晩ひとつのご相談を、先生が締めくくるまでお話しできます<br>
+   ・先生は、あなたの鑑定（命式・手・お名前・星）をもとに答えます<br>
+   ・鑑定書と「今夜の書き付け」を、鑑定帖にいくつでも残せます</div></div>
+  <p class="fine">一般的なチャット占いは1分100円台からが多く、10分話すと千円を超えます。よすが会員は、月980円で毎晩ご相談いただけます。<br>
+  いつでも解約できます。解約の手続きは、会員のページから1回で済みます。夜11時を過ぎたら、先生は早めにお話を締めくくり、休むことをおすすめします。<br>※試作のため、まだお支払いはできません。</p>
+  <button class="x" id="demo">試作なので、会員として続けてみる</button><button class="x" id="close">今日はここまでにする</button>`;
+  $('#plans').classList.add('on');$('#demo').onclick=()=>{member=true;LS('yosuga_member','1');$('#plans').classList.remove('on');$('#in').focus();};
   $('#close').onclick=()=>{$('#plans').classList.remove('on');teller(bye());$('#bar').style.display='none';};}
-let tEnd=0,tId=0;function startTimer(min){tEnd=Date.now()+min*60000;$('#timer').style.display='block';clearInterval(tId);tId=setInterval(()=>{const s=Math.max(0,Math.round((tEnd-Date.now())/1000));
-  $('#timer').textContent=`のこり ${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;if(!s){clearInterval(tId);teller(bye());$('#bar').style.display='none';}},1000);}
 const bye=()=>({palm:'今夜はここまでだ。あったかくして寝な。また明日、顔を見せておくれ。',shichu:'本日はここまでといたしましょう。どうぞ、ごゆっくりお休みくださいませ。また明日、お待ちしております。',
   seimei:'今日はここまでにしよう。名を大切に。また明日、続きを話しましょう。',astro:'今夜はここまでにしましょうね。窓の外の月を見てから、おやすみなさい。また明日の空の下で。'})[room]||'今日はここまでにしましょう。';
 /* 占い師としての答え方。答えの中身は、質問ごとに占術の決まりで先に出した「鑑定メモ」から作らせる（AIに自由に一般論を言わせない） */
 const RULES=`【答え方（必ず守る）】
 - あなたは占い師。答えは必ず下の「鑑定メモ」に基づく。メモはこの方の${({palm:'手',shichu:'命式',seimei:'名前',astro:'星の配置'})[room]||'鑑定'}から、占術の決まりで導いた見立てである。
-- 次の順で、話し言葉の4文以内（全体で250字以内。長くしない）。箇条書き・記号・見出しは使わない。
+- 次の順で、話し言葉の4文以内（全体で200字以内。スマホの吹き出し1つに収まる長さ）。箇条書き・記号・見出しは使わない。
   1. 気持ちをひと言だけ受けとめる。
   2. 鑑定の根拠：メモにある占術の言葉を1つか2つ使い（例：命式の「正官」、感情線、外格、土星）、すぐにやさしく言い換える。
   3. 今の時期：メモの「時期」から、今どういう巡りかを言う。
@@ -142,6 +149,7 @@ const RULES=`【答え方（必ず守る）】
 - 相談者の名前（{NAME}）を時々呼ぶ。
 【守ること】
 - 不安をあおらない。「必ず」「絶対」「不幸になる」「別れる運命」など断定・脅しの言葉は使わない。運勢は「〜の傾向」「〜しやすい時期」と言う。
+- 良いことも言い切らない。「運気が好転いたします」「うまくいきます」ではなく「〜しやすくなります」「〜の流れに乗りやすい」と言う。
 - 病気・妊娠・寿命・お金の投資・法律の判断はしない。それらは医師・専門家に相談するよう、やさしく勧める。
 - 「死にたい」「消えたい」など命や安全に関わる言葉があれば、占いをやめ、気持ちに寄り添いながら、すぐに身近な人か専門の窓口（いのちの電話 0570-783-556、こころの健康相談統一ダイヤル 0570-064-556、緊急時は119）に相談するよう勧める。
 - 物の購入や追加の課金、ほかの占い師をすすめない。
@@ -152,14 +160,19 @@ function system(q){const m=last&&last.chart?READING.memo(last.chart,q):null;
 const hist=[];let busy=false;
 async function send(){const t=$('#in').value.trim();if(!t||busy)return;$('#in').value='';if(rec)rec.stop();
   if(!name){name=t.replace(/(です|と申します|だよ|です。)$/,'').slice(0,12);try{localStorage.setItem('yosuga_name',name);}catch(e){}bubble('u',t);await pause(500);teller(C.go(name));return;}
-  if(used>=FREE&&!demoUnlocked){bubble('u',t);$('#in').value=t;log.lastChild.remove();plans();return;}
+  if(!canTalk()){if(member){teller(bye());$('#bar').style.display='none';return;}bubble('u',t);$('#in').value=t;log.lastChild.remove();plans();return;}
+  if(!member&&!trialUsed&&night===0)LS('yosuga_trialday',today);
   bubble('u',t);hist.push({role:'user',content:t});busy=true;const ty=bubble('t typing','');
-  try{const sy=system(t);let a=String(await AI.chat(sy.text,hist.slice(-12))).trim();
+  try{const sy=system(t);const late=new Date().getHours()>=23||new Date().getHours()<5;
+    if(night+1>=WRAP||late&&night+1>=6)sy.text+=`\n【今夜の締めくくり】${night+1>=MAX-1?'これが今夜の最後の返事。':'そろそろ今夜のまとめに入る。'}質問に答えたうえで、今夜の話から「今夜の一手」を1つにまとめて伝え、続きは明日の夜にゆっくり聞くと、やさしく言って締める。${late?'夜も遅いので、休むことをすすめる。':''}`;
+    let a=String(await AI.chat(sy.text,hist.slice(-12))).trim();
     /* 鑑定メモの根拠を一言も使っていなければ、1回だけ書き直させる */
     if(sy.m&&!READING.grounded(a,sy.m))a=String(await AI.chat(sy.text+'\n\n【書き直し】前の答えは鑑定メモの根拠を使っていなかった。メモの占術の言葉を必ず使い、根拠→時期→一手の順で答え直す。',hist.slice(-12))).trim();
-    ty.remove();hist.push({role:'assistant',content:a});teller(a);count();}
+    ty.remove();hist.push({role:'assistant',content:a});teller(a);count();
+    if(night>=MAX){keep(a);$('#bar').style.display='none';bubble('sys','今夜のお話は、ここまでです。「今夜の書き付け」を鑑定帖にしまいました。続きは、また明日の夜に。');}}
   catch(e){ty.remove();bubble('sys',e&&e.code==='unavailable'?'いまは先生とお話しする回線がつながっていません（試作：AIのつなぎ先が未設定です）。':'少し混みあっているようです。時間をおいて、もう一度送ってください。');}
   busy=false;}
+function keep(a){try{const book=JSON.parse(LS('yosuga_book')||'[]');const e=String(a).slice(0,600).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'})[c]);book.unshift({t:Date.now(),room:(last&&last.room)||room,title:'今夜の書き付け',html:`<h2>今夜の書き付け</h2><p class="msgp">${e}</p>`});LS('yosuga_book',JSON.stringify(book.slice(0,60)));}catch(e){}}
 const pause=ms=>new Promise(r=>setTimeout(r,ms));
 $('#send').onclick=send;$('#in').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();send();}});
 /* はじまり */

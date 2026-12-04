@@ -143,7 +143,7 @@ const RULES=`【答え方（必ず守る）】
   4. この方の${({palm:'手',shichu:'命式',seimei:'名前',astro:'星'})[room]||'鑑定'}だからこその一手：メモの「占術の見立て」から導いた、具体的で小さな行動を1つ。根拠と行動のつながりが分かるように言う。
   5. 前向きなひと言で締める。
 - メモに無い占術の事実（ない星・ない線・ない画数・ない配置）を作らない。
-- 時期は、メモの「時期」に書かれたことだけを言う。手相や姓名判断のように時期を示さない占術では、時期を作らず「今の手（名前）の状態」として言う。
+- 時期は、メモの「時期」に書かれたことだけを言う。月は「12月」「1月」のように月の名前で言い、メモにその月の巡りとして書かれた言葉だけを使う。メモにない月の話や、メモと違う巡り（追い風・守り・攻め・助けなど）を言わない。手相や姓名判断のように時期を示さない占術では、時期を作らず「今の手（名前）の状態」として言う。
 - 占術の根拠と結びつかない一般論（「コミュニケーションを大切に」「相手の立場に立って」など）だけで答えない。一般的な助言を言うなら、必ず根拠から言い換える。
 - 質問が漠然としていて深められないときは、相手の状況を1つだけ尋ねてよい（例：上司はどんなときに厳しいか）。
 - 相談者の名前（{NAME}）を時々呼ぶ。
@@ -168,10 +168,12 @@ async function send(){const t=$('#in').value.trim();if(!t||busy)return;$('#in').
     let a=String(await AI.chat(sy.text,hist.slice(-12))).trim();
     /* 鑑定メモの根拠を一言も使っていなければ、1回だけ書き直させる */
     if(sy.m&&!READING.grounded(a,sy.m))a=String(await AI.chat(sy.text+'\n\n【書き直し】前の答えは鑑定メモの根拠を使っていなかった。メモの占術の言葉を必ず使い、根拠→時期→一手の順で答え直す。',hist.slice(-12))).trim();
-    ty.remove();hist.push({role:'assistant',content:a});teller(a);count();
+    a=trim(a);ty.remove();hist.push({role:'assistant',content:a});teller(a);count();
     if(night>=MAX){keep(a);$('#bar').style.display='none';bubble('sys','今夜のお話は、ここまでです。「今夜の書き付け」を鑑定帖にしまいました。続きは、また明日の夜に。');}}
   catch(e){ty.remove();bubble('sys',e&&e.code==='unavailable'?'いまは先生とお話しする回線がつながっていません（試作：AIのつなぎ先が未設定です）。':'少し混みあっているようです。時間をおいて、もう一度送ってください。');}
   busy=false;}
+/* 長すぎる返事は、文の切れ目で短くする（最後の締めのひと言は残す） */
+function trim(a){const ss=String(a).match(/[^。！？!?]+[。！？!?」』]*/g)||[a];if(String(a).length<=230)return a;let o='';for(let i=0;i<ss.length-1;i++){if((o+ss[i]).length>190)break;o+=ss[i];}const last=ss[ss.length-1];return(o+(o.endsWith(last)?'':last)).trim();}
 function keep(a){try{const book=JSON.parse(LS('yosuga_book')||'[]');const e=String(a).slice(0,600).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'})[c]);book.unshift({t:Date.now(),room:(last&&last.room)||room,title:'今夜の書き付け',html:`<h2>今夜の書き付け</h2><p class="msgp">${e}</p>`});LS('yosuga_book',JSON.stringify(book.slice(0,60)));}catch(e){}}
 const pause=ms=>new Promise(r=>setTimeout(r,ms));
 $('#send').onclick=send;$('#in').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();send();}});

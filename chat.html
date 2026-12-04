@@ -54,12 +54,12 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden;font-family:"Zen 
   <div id="bar"><textarea id="in" rows="1" placeholder="ここに書くか、マイクで話してください"></textarea><button id="mic" title="声で入力" aria-label="声で入力">🎙</button><button id="send" title="送る" aria-label="送る">➤</button></div>
   <div id="plans"></div>
 </div>
-<script src="assets/config.js"></script>
-<script src="assets/ai.js"></script>
-<script src="assets/bazi.js"></script>
-<script src="assets/reading.js"></script>
-<script src="assets/puppet.js"></script>
-<script src="assets/faces.js"></script>
+<script src="assets/config.js?v=20261204c"></script>
+<script src="assets/ai.js?v=20261204c"></script>
+<script src="assets/bazi.js?v=20261204c"></script>
+<script src="assets/reading.js?v=20261204c"></script>
+<script src="assets/puppet.js?v=20261204c"></script>
+<script src="assets/faces.js?v=20261204c"></script>
 <script>
 {
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -180,7 +180,7 @@ async function send(){const t=$('#in').value.trim();if(!t||busy)return;$('#in').
   catch(e){ty.remove();bubble('sys',e&&e.code==='unavailable'?'いまは先生とお話しする回線がつながっていません（試作：AIのつなぎ先が未設定です）。':'少し混みあっているようです。時間をおいて、もう一度送ってください。');}
   busy=false;}
 /* 長すぎる返事は、文の切れ目で短くする（最後の締めのひと言は残す） */
-function trim(a){a=String(a);if(a.length<=220)return a;const ss=a.match(/[^。！？!?]+[。！？!?」』]*/g)||[a],last=ss[ss.length-1];let o='';for(let i=0;i<ss.length-1;i++){if((o+ss[i]+last).length>220)break;o+=ss[i];}return(o?o+last:a).trim();}
+function trim(a){a=String(a);if(a.length<=280)return a;const ss=a.match(/[^。！？!?]+[。！？!?」』]*/g)||[a];if(ss.length<=4)return a;const keep=[ss[0],...ss.slice(-3)];return keep.join('').trim();}
 function tonight(a){try{const n=JSON.parse(localStorage.getItem('yosuga_notes')||'[]');if(n[0]&&n[0].room===room&&n[0].d===today)n.shift();const q=hist.filter(x=>x.role==='user').map(x=>x.content).slice(0,2).join('／');n.unshift({t:Date.now(),d:today,room,text:('相談：'+q).slice(0,80)+'／先生の答え：'+String(a).slice(-90)});localStorage.setItem('yosuga_notes',JSON.stringify(n.slice(0,20)));}catch(e){}}
 function note(a){try{const q=hist.filter(x=>x.role==='user').map(x=>x.content).slice(0,2).join('／');const n=JSON.parse(localStorage.getItem('yosuga_notes')||'[]');n.unshift({t:Date.now(),room,text:('相談：'+q).slice(0,80)+'／先生の一手：'+String(a).slice(-90)});localStorage.setItem('yosuga_notes',JSON.stringify(n.slice(0,20)));}catch(e){}}
 function keep(a){note(a);try{const book=JSON.parse(LS('yosuga_book')||'[]');const e=String(a).slice(0,600).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'})[c]);book.unshift({t:Date.now(),room:(last&&last.room)||room,title:'今夜の書き付け',html:`<h2>今夜の書き付け</h2><p class="msgp">${e}</p>`});LS('yosuga_book',JSON.stringify(book.slice(0,60)));}catch(e){}}

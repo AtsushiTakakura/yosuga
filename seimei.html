@@ -120,6 +120,7 @@ const KT={天格:['家の運が後押ししてくれる名。受け継いだも�
  地格:['若いころから才が出やすい名。得意なことを早めに磨くと伸びる。','基礎がしっかりした名。学んだことが後でよく効く。','器用で多才だが、目移りしやすい。一つを決めて続けると化ける。','若いころは遠回りしやすい名。そのぶん、後から地力が出る。'],
  外格:['人に恵まれる名。紹介や縁から良い話が来る。','付き合いに堅さがあり、長い縁が続く名。','人との縁に波がある。合う人を見極めると楽になる。','人間関係で気苦労をしやすい名。距離のとり方を覚えると、ぐっと楽になる。'],
  総格:['晩年に向けて運が太くなる名。続けてきたことが大きく実る。','穏やかに実りを重ねる名。暮らしを整えるほど安定する。','後半生に変化が多い名。変わり目を怖がらずに乗ると良い。','後半生に試練が来やすい名。早めの備えと、頼れる人のつながりが守りになる。']};
+function chartOf(r){const K=['天格','人格','地格','外格','総格'],v={天格:r.ten,人格:r.jin,地格:r.chi,外格:r.gai,総格:r.sou},tiers={},texts={};K.forEach(k=>{tiers[k]=TN[tier(v[k])];texts[k]=KAKU[k]+KT[k][tier(v[k])];});return{sys:'seimei',ten:r.ten,jin:r.jin,chi:r.chi,gai:r.gai,sou:r.sou,tiers,texts};}
 function mk(title,n,w,basis){return{room:'姓名判断',face:'seimei',title:title.replace('姓名','').replace('相性',''),sys:'east',el:E10(n),worry:w,voice:{cat:{self:'決めたことは、自分の力で動かせる時期です。',help:'一人で考えこまず、まず人に相談してみなさい。',give:'人のために使った時間は、名の徳として返ってくる。',take:'迷っていたことに、一歩踏み出してよい時期です。',press:'今は守りの時期。大事な返事は、ひと晩おいてから。'},pre:'お尋ねの「{w}」について、名の数から読み解こう。この名の五行は「'+E10(n)+'」です。',close:'名は一生呼ばれ続けるもの。呼ばれるたびに、少しずつ運は整っていく。焦ることはない。'},basis};}
 const E10=x=>['水','木','木','火','火','土','土','金','金','水'][x%10];
 async function run(){
@@ -132,7 +133,7 @@ async function run(){
     await btn(`人格は${r.jin}画、${TN[tier(r.jin)]}`,'五つの格から、お名前の運を読みます','鑑定書を受け取る');
     html=`<h1>姓名鑑定書</h1><p class="subt">${esc(s)} ${esc(m)}（${[...s+m].map(strokes).join('・')}画）</p>
      <ul class="ul">${[['天格',r.ten],['人格',r.jin],['地格',r.chi],['外格',r.gai],['総格',r.sou]].map(([k,v])=>`<li><b>${k}　${v}画　<em>${TN[tier(v)]}</em></b>${esc(KAKU[k])}${esc(KT[k][tier(v)])}</li>`).join('')}</ul>
-     ${(ctx=mk('姓名鑑定書',r.jin,worry,[`お名前の画数：${[...s].map(c=>c+strokes(c)).join('・')}／${[...m].map(c=>c+strokes(c)).join('・')}`,`五格：天格${r.ten}・人格${r.jin}・地格${r.chi}・外格${r.gai}・総格${r.sou}（姓・名が一字のときは霊数1を加える）`,`あなたの五行：人格${r.jin}画の一の位から「${E10(r.jin)}」`]),'')}
+     ${(ctx=Object.assign(mk('姓名鑑定書',r.jin,worry,[`お名前の画数：${[...s].map(c=>c+strokes(c)).join('・')}／${[...m].map(c=>c+strokes(c)).join('・')}`,`五格：天格${r.ten}・人格${r.jin}・地格${r.chi}・外格${r.gai}・総格${r.sou}（姓・名が一字のときは霊数1を加える）`,`あなたの五行：人格${r.jin}画の一の位から「${E10(r.jin)}」`]),{chart:chartOf(r)}),'')}
      <h2>今日のあなたへ</h2><p class="msgp">大事なのは、中心を表す人格と、人生全体を表す総格です。${tier(r.jin)<=1?'人格が力強い数ですから、今日はご自分から一歩を踏み出してみてください。':'人格は試練で磨かれる数。今日は、信頼できる方に相談すると道が開けます。'}</p>`;}
   else if(mode===1){const v=await getForm('おふたりのお名前を','',nameForm('あなた','a')+nameForm('お相手','b'),['as','am','bs','bm']);
     hideMsg();await playClip('write');shade(true);say('おふたりのお名前を、並べて写します','',null);const p=await pair([v[0],v[1]],[v[2],v[3]]);r=p.rs[0];

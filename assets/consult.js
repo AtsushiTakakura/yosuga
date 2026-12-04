@@ -101,14 +101,14 @@ function body(ctx){const tm=timing(ctx.sys,ctx.el);
    <details class="basis"><summary>今回の鑑定の根拠</summary><ul>${ctx.basis.map(b=>`<li>${b}</li>`).join('')}
    <li>時期の読み：${ctx.sys==='east'?`あなたの五行「${ctx.el}」と、各月の十二支の五行との生剋（相生・相剋）で見ています。${tm[0].src}、${tm[2].src}。月の切り替わりは節入り（毎月5〜8日ごろ）の目安です`:`あなたの元素「${ctx.el}」と、各月に太陽が通る星座の元素との相性で見ています。${tm[0].src}、${tm[2].src}`}。</li>
    <li>入力したお名前や生年月日は、この端末の中だけで計算し、どこにも送っていません。</li></ul></details>
-   <div class="talk"><a class="chatgo" href="talk.html?room=${KEY[ctx.room]}">先生と声でお話しする</a><a class="chatgo sub2" href="chat.html?room=${KEY[ctx.room]}">文字のチャットで聞く</a><button class="online">オンラインで、もっと相談する</button></div>
+   <div class="talk"><a class="chatgo" href="chat.html?room=${KEY[ctx.room]}">先生にチャットで相談する</a><button class="online">オンラインで、もっと相談する</button></div>
    <div class="acts"><button class="save">この${ctx.title}を鑑定帖にしまう</button><button class="night">${nightOn()?'明るい紙で読む':'夜の紙（暗め）で読む'}</button></div>`;}
 const ROOMS=[['手相','palm.html'],['四柱推命','shichu.html'],['姓名判断','seimei.html'],['西洋占星術','astro.html']];
 const KEY={'手相':'palm','四柱推命':'shichu','姓名判断':'seimei','西洋占星術':'astro'};
 const nightOn=()=>{try{return localStorage.getItem('yosuga_night')==='1';}catch(e){return false;}};
 function wire(ctx){const r=$('#read');
   try{const all=JSON.parse(localStorage.getItem('yosuga_last')||'{}'),c=r.querySelector('#cons');
-    all[KEY[ctx.room]]={room:ctx.room,worry:ctx.worry,el:ctx.el,t:Date.now(),text:((r.querySelector('.tonight p')||{}).textContent||'')+' '+(c?c.innerText.replace(/\s+/g,' ').slice(0,700):'')};
+    all[KEY[ctx.room]]={room:ctx.room,worry:ctx.worry,el:ctx.el,chart:ctx.chart||null,t:Date.now(),text:((r.querySelector('.tonight p')||{}).textContent||'')+' '+(c?c.innerText.replace(/\s+/g,' ').slice(0,700):'')};
     localStorage.setItem('yosuga_last',JSON.stringify(all));}catch(e){}
   r.querySelector('.online').onclick=e=>{e.target.outerHTML='<p class="soon">オンライン相談（先生とビデオ通話）は、ただいま準備中です。始まりましたら、館の入口でお知らせします。</p>';};r.classList.toggle('night',nightOn());const jl=r.querySelector('.jump a');if(jl)jl.onclick=e=>{e.preventDefault();r.querySelector('#cons').scrollIntoView({behavior:'smooth',block:'start'});};
   r.querySelectorAll('.mbtn button[data-w]').forEach(b=>b.onclick=()=>{const c=r.querySelector('#cons'),w=b.dataset.w;c.outerHTML=worryHtml(ctx,w);r.querySelector('#cons').scrollIntoView({behavior:'smooth',block:'start'});});

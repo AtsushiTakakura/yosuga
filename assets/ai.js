@@ -24,5 +24,5 @@ async function vision(prompt,blob){
   let lim={};try{lim=await s.limits();}catch(e){}if(!lim.images)throw{code:'no_images'};
   const res=await s(prompt,{images:[blob],modelTier:'default',cache:false});return res.text;}
 const json=t=>{const m=String(t).match(/\{[\s\S]*\}/);return m?JSON.parse(m[0]):null;};
-return{available,chat,vision,shrink,json};
+return{available,chat,vision,shrink,json,call:post};
 })();

@@ -89,8 +89,8 @@ function seimeiMemo(c,t){
   for(const k of look)L.push(`${k}（${K[k]}）は${c[{天格:'ten',人格:'jin',地格:'chi',外格:'gai',総格:'sou'}[k]]}画＝${c.tiers[k]}。${c.texts[k]||''}`);
   const pj=E10(c.jin),pg=E10(c.gai),pc=E10(c.chi);
   const keys=[];
-  if(look.includes('外格'))keys.push(`人格の五行「${pj}」と外格の五行「${pg}」の関係は${relE(pj,pg)}。外の人（上司・同僚）との間の気の流れをこれで見る。`);
-  if(look.includes('地格'))keys.push(`人格の五行「${pj}」と地格の五行「${pc}」の関係は${relE(pj,pc)}。身近な人・家庭との気の流れをこれで見る。`);
+  if(look.includes('外格'))keys.push(`人格の五行「${pj}」と外格の五行「${pg}」の関係は${relE(pj,pg)}。この方の名前の中で、自分の中心（人格）と外との窓口（外格）の気がどう流れるかを見ている。相手の名前との相性ではない。`);
+  if(look.includes('地格'))keys.push(`人格の五行「${pj}」と地格の五行「${pc}」の関係は${relE(pj,pc)}。この方の名前の中で、自分の中心と身近な世界（家庭・恋愛）の気がどう流れるかを見ている。相手の名前との相性ではない。`);
   return{facts:L,keys,timing:['姓名判断は、名前が呼ばれるたびに働く「常にある運」を見る。時期は年齢で見る（地格＝若年、人格＝中年、総格＝晩年）。'],words:['画',...look,'五行']};}
 
 /* ---------- 西洋占星術 ---------- */

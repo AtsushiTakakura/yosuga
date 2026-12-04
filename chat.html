@@ -35,6 +35,7 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden;font-family:"Zen 
 #bar button{flex:none;width:46px;height:46px;border-radius:50%;border:1px solid rgba(240,217,166,.6);background:#2a2118;color:#f0d9a6;font-size:19px;cursor:pointer}
 #mic.on{background:#8e231c;border-color:#ffd9a0;animation:pulse 1.2s infinite}@keyframes pulse{50%{box-shadow:0 0 0 8px rgba(255,120,90,.15)}}
 #say{position:absolute;left:12px;top:56px;z-index:3;min-height:34px;padding:4px 10px;border-radius:999px;border:1px solid rgba(240,217,166,.5);background:rgba(0,0,0,.55);color:#f0d9a6;font:12px inherit;cursor:pointer}
+details.why{align-self:flex-start;max-width:86%;margin:-4px 0 6px 6px;font-size:12.5px;color:#cdbb94}details.why summary{cursor:pointer;min-height:32px;padding:6px 0}details.why ul{margin:4px 0 0;padding-left:1.2em;line-height:1.7}
 #plans{position:absolute;inset:0;z-index:9;background:rgba(10,7,4,.96);display:none;overflow:auto;padding:22px 16px}
 #plans.on{display:block}#plans h2{text-align:center;color:#f0d9a6;letter-spacing:.15em;margin:4px 0 6px;font-size:19px}#plans>p{text-align:center;font-size:13.5px;line-height:1.8;color:#e0d2b4}
 .pl{border:1px solid rgba(240,217,166,.5);border-radius:12px;padding:12px 14px;margin:10px 0;background:#1d1711}
@@ -54,12 +55,12 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden;font-family:"Zen 
   <div id="bar"><textarea id="in" rows="1" placeholder="ここに書くか、マイクで話してください"></textarea><button id="mic" title="声で入力" aria-label="声で入力">🎙</button><button id="send" title="送る" aria-label="送る">➤</button></div>
   <div id="plans"></div>
 </div>
-<script src="assets/config.js?v=20261204c"></script>
-<script src="assets/ai.js?v=20261204c"></script>
-<script src="assets/bazi.js?v=20261204c"></script>
-<script src="assets/reading.js?v=20261204c"></script>
-<script src="assets/puppet.js?v=20261204c"></script>
-<script src="assets/faces.js?v=20261204c"></script>
+<script src="assets/config.js?v=20261204d"></script>
+<script src="assets/ai.js?v=20261204d"></script>
+<script src="assets/bazi.js?v=20261204d"></script>
+<script src="assets/reading.js?v=20261204d"></script>
+<script src="assets/puppet.js?v=20261204d"></script>
+<script src="assets/faces.js?v=20261204d"></script>
 <script>
 {
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -160,10 +161,14 @@ const RULES=`【答え方（必ず守る）】
 - 物の購入や追加の課金、ほかの占い師をすすめない。
 - 自分がAIかと聞かれたら、正直に「この館の案内役のAIで、先生の話し方でお話ししている」と答える。`;
 function notes(){try{return JSON.parse(localStorage.getItem('yosuga_notes')||'[]').filter(x=>x.room===room).slice(0,3);}catch(e){return[];}}
-function system(q){const m=last&&last.chart?READING.memo(last.chart,q):null;const ns=notes();
+function cross(q){try{const all=JSON.parse(localStorage.getItem('yosuga_last')||'{}'),RN={palm:'手相',shichu:'四柱推命',seimei:'姓名判断',astro:'西洋占星術'},o=[];
+  for(const k in all){if(k===room||!all[k]||!all[k].chart)continue;const mm=READING.memo(all[k].chart,q);if(!mm)continue;const pick=mm.keys[0]||mm.facts.filter(x=>/線は|格（|ハウス/.test(x)).join(' ');if(pick)o.push(`${RN[k]}の部屋の見立て：${pick.slice(0,160)}`);}
+  return o;}catch(e){return[];}}
+function system(q){const m=last&&last.chart?READING.memo(last.chart,q):null;const ns=notes(),xs=cross(q);
   const r=last?`\n【この方の直近の鑑定】部屋：${last.room}／そのときのご相談：${last.worry}`:'';
   const past=ns.length?`\n【これまでのご相談（先生が覚えていること）】\n${ns.map(x=>'- '+new Date(x.t).toLocaleDateString('ja-JP',{month:'numeric',day:'numeric'})+'：'+x.text).join('\n')}\n前回の一手がどうだったか、自然に一度だけ尋ねてよい。`:'';
-  return {m,text:`${C.sys}\nいまは占いの館「よすが」で、相談者と一対一で話している。${r}${past}\n\n${m?m.text:''}\n\n${RULES.replace('{NAME}',C.call(name||'お客'))}`};}
+  const xr=xs.length?`\n【ほかの部屋でこの方が受けた鑑定】\n- ${xs.join('\n- ')}\nこの方の見立てと重なる点が1つあれば「〇〇の部屋の先生の見立てとも重なります」と一言だけ触れてよい（無ければ触れない）。`:'';
+  return {m,text:`${C.sys}\nいまは占いの館「よすが」で、相談者と一対一で話している。${r}${past}${xr}\n\n${m?m.text:''}\n\n${RULES.replace('{NAME}',C.call(name||'お客'))}`};}
 const hist=[];let busy=false;
 async function send(){const t=$('#in').value.trim();if(!t||busy)return;$('#in').value='';if(rec)rec.stop();
   if(!name){name=t.replace(/(です|と申します|だよ|です。)$/,'').slice(0,12);try{localStorage.setItem('yosuga_name',name);}catch(e){}bubble('u',t);await pause(500);teller(C.go(name));return;}
@@ -175,12 +180,14 @@ async function send(){const t=$('#in').value.trim();if(!t||busy)return;$('#in').
     let a=String(await AI.chat(sy.text,hist.slice(-12))).trim();
     /* 鑑定メモの根拠を一言も使っていなければ、1回だけ書き直させる */
     if(sy.m&&!READING.grounded(a,sy.m))a=String(await AI.chat(sy.text+'\n\n【書き直し】前の答えは鑑定メモの根拠を使っていなかった。メモの占術の言葉を必ず使い、根拠→時期→一手の順で答え直す。',hist.slice(-12))).trim();
-    a=trim(a);ty.remove();hist.push({role:'assistant',content:a});teller(a);count();tonight(a);
+    a=trim(a);ty.remove();hist.push({role:'assistant',content:a});teller(a);basis(sy.m);count();tonight(a);
     if(night>=MAX){keep(a);$('#bar').style.display='none';bubble('sys','今夜のお話は、ここまでです。「今夜の書き付け」を鑑定帖にしまいました。続きは、また明日の夜に。');}}
   catch(e){ty.remove();bubble('sys',e&&e.code==='unavailable'?'いまは先生とお話しする回線がつながっていません（試作：AIのつなぎ先が未設定です）。':'少し混みあっているようです。時間をおいて、もう一度送ってください。');}
   busy=false;}
 /* 長すぎる返事は、文の切れ目で短くする（最後の締めのひと言は残す） */
 function trim(a){a=String(a).replace(/必ず|絶対に|絶対/g,'きっと');if(a.length<=280)return a;const ss=a.match(/[^。！？!?]+[。！？!?」』]*/g)||[a];if(ss.length<=4)return a;const keep=[ss[0],...ss.slice(-3)];return keep.join('').trim();}
+function basis(m){if(!m)return;const d=document.createElement('details');d.className='why';const it=[...m.facts.filter(x=>/^この相談は|第\d+ハウス|線は|格（/.test(x)),...m.keys,...m.timing.filter(x=>!/^鑑定書で/.test(x))].map(x=>String(x).replace(/（\d+点）/g,'').replace(/この方/g,'あなた'));
+  d.innerHTML='<summary>この答えの根拠（'+m.tname+'）</summary><ul>'+it.map(x=>'<li>'+x.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'})[c])+'</li>').join('')+'</ul>';setTimeout(()=>{log.appendChild(d);log.scrollTop=log.scrollHeight;},1200);}
 function tonight(a){try{const n=JSON.parse(localStorage.getItem('yosuga_notes')||'[]');if(n[0]&&n[0].room===room&&n[0].d===today)n.shift();const q=hist.filter(x=>x.role==='user').map(x=>x.content).slice(0,2).join('／');n.unshift({t:Date.now(),d:today,room,text:('相談：'+q).slice(0,80)+'／先生の答え：'+String(a).slice(-90)});localStorage.setItem('yosuga_notes',JSON.stringify(n.slice(0,20)));}catch(e){}}
 function note(a){try{const q=hist.filter(x=>x.role==='user').map(x=>x.content).slice(0,2).join('／');const n=JSON.parse(localStorage.getItem('yosuga_notes')||'[]');n.unshift({t:Date.now(),room,text:('相談：'+q).slice(0,80)+'／先生の一手：'+String(a).slice(-90)});localStorage.setItem('yosuga_notes',JSON.stringify(n.slice(0,20)));}catch(e){}}
 function keep(a){note(a);try{const book=JSON.parse(LS('yosuga_book')||'[]');const e=String(a).slice(0,600).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'})[c]);book.unshift({t:Date.now(),room:(last&&last.room)||room,title:'今夜の書き付け',html:`<h2>今夜の書き付け</h2><p class="msgp">${e}</p>`});LS('yosuga_book',JSON.stringify(book.slice(0,60)));}catch(e){}}

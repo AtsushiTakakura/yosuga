@@ -125,7 +125,7 @@ const W2T={'恋愛・結婚':'love','仕事・転職':'work','お金・暮らし
 const NOUN={shichu:'命式',palm:'手',seimei:'お名前',astro:'星の配置'};
 function view(chart,worry){if(!chart)return null;const t=W2T[worry]||topic(worry);
   const m=chart.sys==='shichu'?shichuMemo(chart,t):chart.sys==='palm'?palmMemo(chart,t):chart.sys==='seimei'?seimeiMemo(chart,t):chart.sys==='astro'?astroMemo(chart,t):null;if(!m)return null;
-  const clean=x=>String(x).replace(/（\d+点）/g,'').replace(/^この相談は「([^」]+)」で見る。/,'このご相談は「$1」で見ます。').replace(/この方の|この方に|この方は|この方/g,m=>({'この方の':'あなたの','この方に':'あなたに','この方は':'あなたは','この方':'あなた'})[m]);
+  const clean=x=>String(x).replace(/（\d+点）/g,'').replace(/（この3つ以外の月の話はしない）/g,'').replace(/^この相談は「([^」]+)」で見る。/,'このご相談は「$1」で見ます。').replace(/この方の|この方に|この方は|この方/g,m=>({'この方の':'あなたの','この方に':'あなたに','この方は':'あなたは','この方':'あなた'})[m]);
   const facts=m.facts.filter(x=>/^この相談は|は第\d+ハウス|で見る|線は|格（/.test(x)).map(clean);
   return{title:`あなたの${NOUN[chart.sys]}で見ると`,facts,keys:m.keys.map(clean),timing:m.timing.map(clean)};}
 /* 返事がメモの根拠を使っているか（使っていなければ1回だけ書き直させる） */

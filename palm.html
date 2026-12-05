@@ -6,7 +6,7 @@
 <title>掌の間 — 橋の下の手相見（試作）</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Zen+Old+Mincho:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/base.css?v=20261205c">
+<link rel="stylesheet" href="assets/base.css?v=20261205d">
 <style>
 /* 橋の下：冷たい夜の青と、行灯の橙。語りは古い木札のような枠 */
 :root{--font:"Zen Old Mincho","Hiragino Mincho ProN","Yu Mincho",serif;--shade:linear-gradient(rgba(4,10,18,.15),rgba(4,10,18,.55) 45%,rgba(4,10,18,.78))}
@@ -69,11 +69,11 @@ label.cam{display:inline-flex;align-items:center;justify-content:center;min-widt
   <div id="read"></div>
 </div>
 <script>window.ROOM={still:'assets/palm.jpg',idle:'assets/palm_idle_pp.mp4',clips:{look:'assets/palm_act.mp4'},fx:'ember',ambient:.06};</script>
-<script src="assets/stage.js?v=20261205c"></script>
-<script src="assets/reading.js?v=20261205c"></script>
-<script src="assets/consult.js?v=20261205c"></script>
-<script src="assets/config.js?v=20261205c"></script>
-<script src="assets/ai.js?v=20261205c"></script>
+<script src="assets/stage.js?v=20261205d"></script>
+<script src="assets/reading.js?v=20261205d"></script>
+<script src="assets/consult.js?v=20261205d"></script>
+<script src="assets/config.js?v=20261205d"></script>
+<script src="assets/ai.js?v=20261205d"></script>
 <script>
 {
 const NS='http://www.w3.org/2000/svg';
@@ -130,6 +130,7 @@ function pickPhoto(h,p,n){return new Promise(res=>{say(h,p,`<label class="cam">�
 async function photoStep(hd){
   try{if(fast()){const s=sessionStorage.getItem('palm_ai');return s?JSON.parse(s):null;}sessionStorage.removeItem('palm_ai');}catch(e){}
   if(!(await AI.available()))return null;
+  const how=await ask('線は、どうやって見るかい','自分の手を見ながら、絵で選ぶのがいちばん確かだよ。写真で読むのは、まだ試しの段階だ',['絵を見て自分で選ぶ<small>おすすめ</small>','写真から読んでもらう<small>試験中・参考まで</small>']);if(how===0)return null;
   let h=`その${hd===0?'右':'左'}手、写真で見せておくれ`,p='手のひらを上に向けて、指先から手首まで入るように。明るいところで、ピントを合わせてね';
   for(let n=1;n<=10;n++){const f=await pickPhoto(h,p,n);if(!f)return null;
     const ph=$('#photo');ph.innerHTML='';const im=new Image();im.src=URL.createObjectURL(f);ph.appendChild(im);const ln=document.createElement('div');ln.className='scan';ph.appendChild(ln);ph.classList.add('in');
@@ -152,7 +153,7 @@ async function run(){
   let sq,lf;
   if(AIr){sq=AIr.palm==='square'?0:1;lf=AIr.fingers==='short'?0:1;LINES.forEach(L=>res[L.k]=AIr[L.k]);
     const sh0=lf===0?(sq===0?'地':'火'):(sq===0?'風':'水');
-    const ok=await ask('写真から、こう読んだよ',`手の形は「${SHAPE[sh0][0]}」。生命線は「${TYPES.life[res.life].t}」、頭脳線は「${TYPES.head[res.head].t}」、感情線は「${TYPES.heart[res.heart].t}」。合ってるかい？`,['この通りでいい','自分の目で直す']);
+    await btn('写真から、こう読んだよ',`手の形は「${SHAPE[sh0][0]}」。生命線は「${TYPES.life[res.life].t}」、頭脳線は「${TYPES.head[res.head].t}」、感情線は「${TYPES.heart[res.heart].t}」。ただ写真の読みはまだ参考だ。一本ずつ、自分の手と見比べて決めておくれ`,'一本ずつ見比べる');const ok=1;
     if(ok===1)for(const L of LINES)res[L.k]=await ask(`${L.name}は、どれに近い？`,'写真から読んだのに印をつけといた',TYPES[L.k].map((o,i)=>o.t+(i===AIr[L.k]?'<small>写真から読んだ形</small>':'')));}
   else{
   sq=await ask('ほう……まずは手の形からだ','手のひらは、四角に近いかい？ それとも縦に長いかい？',['四角に近い','縦に長い']);

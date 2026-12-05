@@ -57,13 +57,13 @@ details.why{align-self:flex-start;max-width:86%;margin:-4px 0 6px 6px;font-size:
   <div id="bar"><textarea id="in" rows="1" placeholder="ここに書くか、マイクで話してください"></textarea><button id="mic" title="声で入力" aria-label="声で入力">🎙</button><button id="send" title="送る" aria-label="送る">➤</button></div>
   <div id="plans"></div>
 </div>
-<script src="assets/config.js?v=20261205c"></script>
-<script src="assets/ai.js?v=20261205c"></script>
-<script src="assets/pay.js?v=20261205c"></script>
-<script src="assets/bazi.js?v=20261205c"></script>
-<script src="assets/reading.js?v=20261205c"></script>
-<script src="assets/puppet.js?v=20261205c"></script>
-<script src="assets/faces.js?v=20261205c"></script>
+<script src="assets/config.js?v=20261205d"></script>
+<script src="assets/ai.js?v=20261205d"></script>
+<script src="assets/pay.js?v=20261205d"></script>
+<script src="assets/bazi.js?v=20261205d"></script>
+<script src="assets/reading.js?v=20261205d"></script>
+<script src="assets/puppet.js?v=20261205d"></script>
+<script src="assets/faces.js?v=20261205d"></script>
 <script>
 {
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -78,6 +78,9 @@ const P={
  seimei:{n:'姓名判断の先生',still:'assets/seimei.jpg',idle:'',call:n=>n+'さん',pitch:.75,rate:.9,
   ask:'よう来られた。さて、何とお呼びしたらよいかな。',go:n=>`${n}さんですね。では、ご質問をどうぞ。名の数から考えてみよう。`,
   sys:'あなたは書斎で姓名判断をする60代の男性の先生。学者肌で落ち着いた口調（「〜です」「〜でしょう」「〜しなさい」を混ぜる）。画数・五格・五行の話を、根拠を添えて短く話す。'},
+ tarot:{n:'タロットの魔女',still:'assets/tarot.jpg',idle:'assets/tarot/idle.mp4',call:n=>n+'さん',pitch:1.0,rate:.92,
+  ask:'あら、いらっしゃい。カードの続きを話しましょうね。あなたのこと、何とお呼びすればいいかしら。',go:n=>`${n}さん、ね。では、カードについて聞きたいことをどうぞ。`,
+  sys:'あなたは夜の館でタロットを読む年配の魔女。口調は穏やかで少し謎めいた敬体（「〜ですよ」「〜でしょうね」「〜してごらんなさい」）。この夜に引いた7枚のカードと、その位置の意味だけを根拠に話す。カードの名前を必ず挙げる。'},
  astro:{n:'星読みの婦人',still:'assets/astro.jpg',idle:'assets/astro_idle_pp.mp4',call:n=>n+'さん',pitch:1.05,rate:.92,
   ask:'こんばんは。星の書斎へようこそ。あなたのことを、何とお呼びすればいいかしら。',go:n=>`${n}さん、素敵な響きね。では、星に尋ねたいことをどうぞ。`,
   sys:'あなたは星の書斎で西洋占星術を読む60歳前後の上品な女性。口調はやわらかく神秘的（「〜ですよ」「〜かしら」「〜してごらんなさい」）。太陽・月・上昇星座や、その日の月の位置の話を交える。'}};
@@ -129,7 +132,7 @@ function canTalk(){return member||!trialUsed||night>0&&night<MAX&&LS('yosuga_tri
 function plans(){const draft=$('#in').value;$('#plans').innerHTML=`<h2>今夜も、先生とお話ししますか</h2>
   <p>最初のご相談は、ここまで無料でした。<br>続きは、PayPayで払うと、すぐにお話しできます。</p>
   <div class="pl rec"><b>よすが会員</b><span class="p">980円</span><div>
-   ・30日間、手相・四柱推命・姓名判断・西洋占星術の先生と、毎晩ひとつのご相談ができます（タロットの部屋は準備中）<br>
+   ・30日間、五つの部屋の先生と、毎晩ひとつのご相談ができます<br>
    ・先生は、あなたの鑑定（命式・手・お名前・星）と、これまでのご相談を覚えたうえで答えます<br>
    ・鑑定書と「今夜の書き付け」を、鑑定帖にいくつでも残せます</div><button class="buy" data-p="member">PayPayで 980円 払う</button></div>
   <div class="pl"><b>4夜の回数券</b><span class="p">380円</span><div>
@@ -181,7 +184,7 @@ const RULES=`【答え方（必ず守る）】
 - 物の購入や追加の課金、ほかの占い師をすすめない。
 - 自分がAIかと聞かれたら、正直に「この館の案内役のAIで、先生の話し方でお話ししている」と答える。`;
 function notes(){try{return JSON.parse(localStorage.getItem('yosuga_notes')||'[]').filter(x=>x.room===room).slice(0,3);}catch(e){return[];}}
-function cross(q){try{const all=JSON.parse(localStorage.getItem('yosuga_last')||'{}'),RN={palm:'手相',shichu:'四柱推命',seimei:'姓名判断',astro:'西洋占星術'},o=[];
+function cross(q){try{const all=JSON.parse(localStorage.getItem('yosuga_last')||'{}'),RN={palm:'手相',shichu:'四柱推命',seimei:'姓名判断',astro:'西洋占星術',tarot:'タロット'},o=[];
   for(const k in all){if(k===room||!all[k]||!all[k].chart)continue;const mm=READING.memo(all[k].chart,q);if(!mm)continue;const pick=mm.keys[0]||mm.facts.filter(x=>/線は|格（|ハウス/.test(x)).join(' ');if(pick)o.push(`${RN[k]}の部屋の見立て：${pick.slice(0,160)}`);}
   return o;}catch(e){return[];}}
 function system(q){const m=last&&last.chart?READING.memo(last.chart,q):null;const ns=notes(),xs=cross(q);
@@ -215,12 +218,12 @@ const pause=ms=>new Promise(r=>setTimeout(r,ms));
 $('#send').onclick=send;$('#in').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();send();}});
 /* はじまり */
 (async()=>{await pause(600);
-  if(!last||!last.chart){const RM={palm:'palm.html',shichu:'shichu.html',seimei:'seimei.html',astro:'astro.html'};
+  if(!last||!last.chart){const RM={palm:'palm.html',shichu:'shichu.html',seimei:'seimei.html',astro:'astro.html',tarot:'tarot.html'};
     teller(({palm:'話す前に、まず手を見せてくれるかい。手を見ないで何か言うのは、ただの世間話だからね。',shichu:'お話の前に、まず命式を拝見させてくださいませ。命式を見ずに申し上げるのは、占いではございませんので。',seimei:'まず、お名前を拝見させてください。名を見ずに答えるのは、占いではないからね。',astro:'お話の前に、あなたの生まれた日の星を見せてくださいね。星を見ずにお答えするのは、占いではありませんもの。'})[room]);
     const a=document.createElement('a');a.className='nav';a.href=(RM[room]||'index.html')+'?then=chat';a.textContent='先に鑑定を受ける';a.style.cssText='align-self:center;margin:8px 0';log.appendChild(a);$('#bar').style.display='none';return;}
   bubble('sys',`さきほどの鑑定（${last.room}）をもとにお話しします。鑑定書でのご相談は「${last.worry}」でしたが、今夜はほかのことでも大丈夫です。この部屋の先生はAIで、あなたの鑑定の結果に沿って答えます`);
   await paidBack();
-  if(name){teller(`${C.call(name)}、${({palm:'また来たね。今夜は何を聞きたい？',shichu:'お待ちしておりました。ご質問の内容をどうぞ。',seimei:'ようこそ。今日は何を考えましょうか。',astro:'今夜もようこそ。星に尋ねたいことをどうぞ。'})[room]}`);}
+  if(name){teller(`${C.call(name)}、${({palm:'また来たね。今夜は何を聞きたい？',shichu:'お待ちしておりました。ご質問の内容をどうぞ。',seimei:'ようこそ。今日は何を考えましょうか。',astro:'今夜もようこそ。星に尋ねたいことをどうぞ。',tarot:'今夜もいらっしゃい。カードの続きを話しましょうね。'})[room]}`);}
   else teller(C.ask);
   if(Q0&&name){$('#in').value=Q0;}
   if(!(await AI.available()))bubble('sys','※試作：AIのつなぎ先が未設定のため、ここから先の会話はまだ動きません。');})();

@@ -44,6 +44,20 @@ const T={
   give:'周りを支える役回りが増える時期です。疲れたら、遠慮なく休むことも運のうち。',
   take:'動いたぶんだけ結果が返る時期です。先延ばしにしていた用事を一つ片づけて。',
   press:'無理がきかない時期です。予定を詰めず、早く寝る日を週に二度つくって。'}};
+/* 相談テーマごとの二つ目の助言（あなたの五行・元素で選ぶ。テーマからずれた助言を出さないため） */
+const ORD={木:0,火:1,土:2,金:3,水:4,地:2,風:0};
+const DO2={'恋愛・結婚':['自分から、短い感謝の一言を送る','会う日の予定に、一つだけ新しい場所を入れる','相手の話を、最後までさえぎらずに聞く','言いにくいことは、昼間に短く伝える','気持ちを手紙やメモに一度書いてから話す'],
+ '仕事・転職':['やってみたい仕事を一つ調べて、条件を書き出す','今週の成果を一行で書き、上司か同僚に共有する','任されたことの期限を、自分から確認する','やめたい作業を一つ決めて、手放す相談をする','気になる人に、仕事の話を一つだけ聞いてみる'],
+ 'お金・暮らし':['使わないサブスクを一つ止める','今月の楽しみのお金を、先に封筒に分けておく','冷蔵庫の中身で一食つくる日を決める','領収書を週に一度だけまとめて見る','買う前に一晩おくルールを一つ決める'],
+ '家族・人間関係':['相手の好きなものを一つ、話題にしてみる','家族の誰かと、五分だけ二人で話す時間をつくる','頼みたいことを、一つだけ具体的に頼む','ありがとうを、言葉で一回多く伝える','距離を置きたい人とは、会う時間を短く決める'],
+ 'これからの生き方':['十年後にしていたいことを、三つ書き出す','前から気になっていた講座や本を一つ申し込む','一日の中に、自分だけの十五分をつくる','やめたいことを一つ決めて、来月からやめる','憧れの人に、一つだけ質問してみる'],
+ 'とくに決めずに全体を':['朝、窓を開けて深呼吸を三回する','寝る前に、今日よかったことを三つ思い出す','部屋の一か所だけ片づける','会いたい人に、短い連絡を一通送る','温かい飲み物をゆっくり飲む時間をとる']};
+const NG2={'恋愛・結婚':['相手の返事の早さで、気持ちを決めつけること','過去の恋と比べること','疲れている日に大事な話をすること','友だちの意見だけで決めること','我慢を「やさしさ」と思い込むこと'],
+ '仕事・転職':['ほかの人の評価だけで、自分の向き不向きを決めること','断れずに仕事を抱えすぎること','勢いで退職を口にすること','完璧になるまで提出しないこと','愚痴だけで一日を終えること'],
+ 'お金・暮らし':['疲れた日のご褒美買いが続くこと','人に合わせて出費を増やすこと','「いつか使う」で物を増やすこと','お金の不安を一人で抱えること','節約しすぎて楽しみをゼロにすること'],
+ '家族・人間関係':['その場にいない人の話を、別の人にすること','正論で相手を言い負かすこと','頼まれる前に全部やってしまうこと','無理に笑顔でいること','返事を急かすこと'],
+ 'これからの生き方':['人と比べて、自分の歩みを小さく見ること','「もう遅い」と決めつけること','やりたいことを人の許可待ちにすること','予定で一日を埋めつくすこと','考えるだけで、試さないこと'],
+ 'とくに決めずに全体を':['夜遅くまで画面を見続けること','人の分まで背負うこと','大事な返事を勢いで決めること','休みの日まで予定を詰めること','食事を抜いて頑張ること']};
 const DO={'恋愛・結婚':'会う前日に、話したいことを一つだけ決めておく','仕事・転職':'朝いちばんに、今日いちばん大事な仕事を書き出す','お金・暮らし':'今月の固定費を一つ、書き出して見直す',
  '家族・人間関係':'ありがとうを、言葉で一回多く伝える','これからの生き方':'「やってみたいこと」を十個、思いつくまま書く','とくに決めずに全体を':'寝る前に、今日よかったことを三つ思い出す'};
 const NG={'恋愛・結婚':'深夜に長い連絡を送ること','仕事・転職':'疲れている夜に、辞める・続けるを決めること','お金・暮らし':'気分が落ちた日のまとめ買い',
@@ -94,7 +108,7 @@ function worryHtml(ctx,w){const tm=timing(ctx.sys,ctx.el),e=EL[ctx.el];
    ${(()=>{const v=ctx.chart&&typeof READING!=='undefined'?READING.view(ctx.chart,w):null;
      if(ctx.pair)return`<ul class="ul dd"><li><b>話し合いの順番</b>大事な話は、巡りが「追い風」「自力」のほうから切り出すと、受け止めてもらいやすくなります。</li><li><b>すれ違ったとき</b>相手の気持ちを当てようとするより、自分がどうしたいかを一つだけ、責めない言い方で伝えてください。</li></ul>`;if(!v)return`<ul class="ul dd">${SITU[w].map(([h,t])=>`<li><b>${h}</b>${t}</li>`).join('')}</ul>`;
      return`<div class="mine"><h3>${v.title}</h3><ul class="ul dd">${v.facts.map(x=>`<li>${x}</li>`).join('')}${v.keys.map(x=>`<li><b>見立て</b>${x}</li>`).join('')}${(()=>{const tt=v.timing.filter(x=>!/^鑑定書で/.test(x));return tt.length?`<li><b>時期の巡り</b>${tt.join('')}</li>`:'';})()}</ul></div>`;})()}
-   <ul class="ul dd"><li><b>意識すると良いこと</b>${DO[w]}。それから、${e.a}。</li><li><b>避けたほうが良いこと</b>${NG[w]}。そして、${e.p}。</li></ul><p class="fine">この二つは、ご相談「${w}」と、あなたの${ctx.sys==='east'?'五行':'元素'}「${ctx.el}」の組み合わせから選んだ助言です。同じ組み合わせの方には同じ助言が出ます。${ctx.pair?'おふたりだけの読みは、上の画数の表と「おふたりへ」にあります。':ctx.chart?'あなただけの読みは、上の「あなたの'+({shichu:'命式',palm:'手',seimei:'お名前',astro:'星の配置'}[ctx.chart.sys]||'')+'で見ると」の欄にあります。':''}</p></div>`;}
+   <ul class="ul dd"><li><b>意識すると良いこと</b>${DO[w]}。それから、${(DO2[w]||DO2['とくに決めずに全体を'])[(ORD[ctx.el]??0)%5]}。</li><li><b>避けたほうが良いこと</b>${NG[w]}。そして、${(NG2[w]||NG2['とくに決めずに全体を'])[(ORD[ctx.el]??0)%5]}。</li></ul><p class="fine">この二つは、ご相談「${w}」と、あなたの${ctx.sys==='east'?'五行':'元素'}「${ctx.el}」の組み合わせから選んだ助言です。同じ組み合わせの方には同じ助言が出ます。${ctx.pair?'おふたりだけの読みは、上の画数の表と「おふたりへ」にあります。':ctx.chart?'あなただけの読みは、上の「あなたの'+({shichu:'命式',palm:'手',seimei:'お名前',astro:'星の配置'}[ctx.chart.sys]||'')+'で見ると」の欄にあります。':''}</p></div>`;}
 /* 今日の巡り：東洋＝今日の日の干の五行、西洋＝今日の月の星座の元素。毎日変わり、同じ人でも明日は別のひと言になる */
 function dayEl(d){const y=d.getFullYear(),m=d.getMonth()+1,dd=d.getDate(),a=Math.floor((14-m)/12),yy=y+4800-a,mm=m+12*a-3;
   const j=dd+Math.floor((153*mm+2)/5)+365*yy+Math.floor(yy/4)-Math.floor(yy/100)+Math.floor(yy/400)-32045,i=((j+49)%60+60)%60;
@@ -110,7 +124,10 @@ function brNote(me,td){if(!me||!td)return'';if(me===td)return`今日の支「${t
   if((BR.indexOf(me)+6)%12===BR.indexOf(td))return`今日の支「${td}」は、あなたの日柱の「${me}」とぶつかる（冲）日。身近な人への言葉は、ひと呼吸おいてから。`;return'';}
 function today(ctx){const d=new Date();if(ctx.sys==='east'){const x=dayEl(d);const me=ctx.chart&&ctx.chart.day?ctx.chart.day[1]:null;return{k:relE(ctx.el,x.el),src:`今日は「${x.st}${x.br}」の日（五行は${x.el}）。${ctx.el}のあなたには`,ex:brNote(me,x.br)};}
   const s=moonSign(d);return{k:relW(ctx.el,WEL[s%4]),src:`今日の月は${SGN[s]}（${WEL[s%4]}の星座）。${ctx.el}の元素をもつあなたには`};}
-function top(ctx){const td=today(ctx),dt=new Date();return`<div class="tonight"><div class="t">今宵のひと言　${dt.getMonth()+1}月${dt.getDate()}日</div>${ctx.anchor?`<div class="anc">${ctx.anchor}</div>`:''}<p>${(ctx.voice.cat||CATCH)[td.k]}</p><div class="why1">${td.src}「${KNAME[td.k]}」の巡り。${td.ex||''}ひと言は毎日変わります。</div></div><p class="jump"><a href="#cons">▼ ご相談「${ctx.worry.replace('とくに決めずに全体を','全体の運')}」の見立てを先に読む</a></p>`;}
+function remember(ctx,line){try{const a=JSON.parse(localStorage.getItem('yosuga_lines')||'[]'),d=new Date().toDateString(),key=KEY[ctx.room]||'';
+  const i=a.findIndex(x=>x.d===d&&x.r===key);const e={d,t:Date.now(),r:key,room:ctx.room,line};if(i>=0)a[i]=Object.assign(a[i],e);else a.unshift(e);
+  localStorage.setItem('yosuga_lines',JSON.stringify(a.slice(0,30)));}catch(e){}}
+function top(ctx){const td=today(ctx),dt=new Date();remember(ctx,(ctx.voice.cat||CATCH)[td.k]);return`<div class="tonight"><div class="t">今宵のひと言　${dt.getMonth()+1}月${dt.getDate()}日</div>${ctx.anchor?`<div class="anc">${ctx.anchor}</div>`:''}<p>${(ctx.voice.cat||CATCH)[td.k]}</p><div class="why1">${td.src}「${KNAME[td.k]}」の巡り。${td.ex||''}ひと言は毎日変わります。</div></div><p class="jump"><a href="#cons">▼ ご相談「${ctx.worry.replace('とくに決めずに全体を','全体の運')}」の見立てを先に読む</a></p>`;}
 function body(ctx){const tm=timing(ctx.sys,ctx.el);
   return worryHtml(ctx,ctx.worry)+
   `<div class="more"><p>ほかのことも、聞いてみますか</p><div class="mbtn">${WORRY.filter(w=>w!==ctx.worry).slice(0,5).map(w=>`<button data-w="${w}">${w.replace('とくに決めずに全体を','全体の運')}</button>`).join('')}</div></div>
@@ -121,8 +138,8 @@ function body(ctx){const tm=timing(ctx.sys,ctx.el);
    <li>入力したお名前や生年月日は、この端末の中だけで計算し、どこにも送っていません。</li></ul></details>
    <div class="talk"><p class="qh">この鑑定の続きを、先生に聞いてみる</p><div class="qs">${[`${mn(tm[1].d)}が「${KNAME[tm[1].k]}」なのは、私の${({shichu:'命式',palm:'手',seimei:'名前',astro:'星'}[ctx.chart&&ctx.chart.sys]||'鑑定')}のどこから？`,`「${ctx.worry.replace('とくに決めずに全体を','全体の運')}」で、今月まず何をすればいい？`,`今の私が、いちばん気をつけることは？`].map(q=>`<a class="q" href="chat.html?room=${KEY[ctx.room]}&q=${encodeURIComponent(q)}">${q}</a>`).join('')}</div><a class="chatgo" href="chat.html?room=${KEY[ctx.room]}">自分の言葉で相談する</a><p class="fine">最初のご相談は無料です。</p></div>
    <div class="acts"><button class="save">この${ctx.title}を鑑定帖にしまう</button><button class="night">${nightOn()?'明るい紙で読む':'夜の紙（暗め）で読む'}</button></div>`;}
-const ROOMS=[['手相','palm.html'],['四柱推命','shichu.html'],['姓名判断','seimei.html'],['西洋占星術','astro.html']];
-const KEY={'手相':'palm','四柱推命':'shichu','姓名判断':'seimei','西洋占星術':'astro'};
+const ROOMS=[['手相','palm.html'],['四柱推命','shichu.html'],['姓名判断','seimei.html'],['西洋占星術','astro.html'],['タロット','tarot.html']];
+const KEY={'手相':'palm','四柱推命':'shichu','姓名判断':'seimei','西洋占星術':'astro','タロット':'tarot'};
 const nightOn=()=>{try{return localStorage.getItem('yosuga_night')==='1';}catch(e){return false;}};
 function wire(ctx){const r=$('#read');
   try{const all=JSON.parse(localStorage.getItem('yosuga_last')||'{}'),c=r.querySelector('#cons');

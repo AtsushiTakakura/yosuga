@@ -115,10 +115,16 @@ function astroMemo(c,t){
   return{facts:L,keys,timing:[`今日の月は${c.todayMoon!=null?SG[c.todayMoon]:'—'}。`],words:['太陽',SG[sun],'土星','木星','ハウス','月']};}
 
 /* ---------- 入口 ---------- */
+function tarotMemo(c,t){
+  const L=[`引いたテーマ：${c.genre}。7枚の六芒星展開（引くたびに変わる占い。この夜に引いたカードだけを根拠にする）`];
+  c.cards.forEach(x=>L.push(`${x.pos}：${x.n}${x.rev?'（逆位置）':'（正位置）'}＝${x.m}。${x.d}`));
+  const hard=c.cards.filter(x=>x.rev).map(x=>x.pos);
+  const K=[`助言の位置の「${c.cards[6].n}」が、この夜の答えの中心。今日の一歩：${c.cards[6].s}`];if(hard.length)K.push(`逆位置は${hard.join('・')}。そこが今の引っかかり`);
+  return{facts:L,keys:K,timing:['タロットは時期を言い切らない。「このままの未来」の位置のカードを、近い先の流れとして扱う。月日の断定はしない'],words:['カード',...c.cards.map(x=>x.n)]};}
 function memo(chart,q){if(!chart)return null;const t=topic(q);
-  const m=chart.sys==='shichu'?shichuMemo(chart,t):chart.sys==='palm'?palmMemo(chart,t):chart.sys==='seimei'?seimeiMemo(chart,t):chart.sys==='astro'?astroMemo(chart,t):null;
+  const m=chart.sys==='shichu'?shichuMemo(chart,t):chart.sys==='palm'?palmMemo(chart,t):chart.sys==='seimei'?seimeiMemo(chart,t):chart.sys==='astro'?astroMemo(chart,t):chart.sys==='tarot'?tarotMemo(chart,t):null;
   if(!m)return null;if(chart.note)m.timing.push('鑑定書でお伝えした流れ：'+chart.note+'（これと食い違うことは言わない）');m.topic=t;m.tname=TNAME[t];
-  m.text=`【この質問の鑑定メモ（${TNAME[t]}）】\n◆この方の${chart.sys==='shichu'?'命式':chart.sys==='palm'?'手':chart.sys==='seimei'?'名前':'星の配置'}\n- ${m.facts.join('\n- ')}${m.keys.length?'\n◆占術の見立て\n- '+m.keys.join('\n- '):''}\n◆時期\n- ${m.timing.join('\n- ')}`;
+  m.text=`【この質問の鑑定メモ（${TNAME[t]}）】\n◆この方の${chart.sys==='shichu'?'命式':chart.sys==='palm'?'手':chart.sys==='seimei'?'名前':chart.sys==='tarot'?'引いたカード':'星の配置'}\n- ${m.facts.join('\n- ')}${m.keys.length?'\n◆占術の見立て\n- '+m.keys.join('\n- '):''}\n◆時期\n- ${m.timing.join('\n- ')}`;
   return m;}
 /* 鑑定書に載せる「この方の〇〇で見ると」（相談の種類ごと、AIを使わず決まりだけで作る） */
 const W2T={'恋愛・結婚':'love','仕事・転職':'work','お金・暮らし':'money','家族・人間関係':'family','これからの生き方':'self','とくに決めずに全体を':'self'};

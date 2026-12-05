@@ -63,6 +63,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b0907;font-family:"S
 .room.soon .face span{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;background:#1a120a;font-size:22px;color:#7d6c50}
 .room.soon b{font-size:16px;letter-spacing:.25em;font-weight:500}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+#check .chk{margin:8px 0 10px;padding:12px 14px;border:1.5px solid #f0d9a6;border-radius:14px;background:rgba(20,12,4,.72);color:#f4e6c8;text-align:center;font-size:14px;line-height:1.7}#check small{display:block;color:#cdb688;font-size:12px}#check p{margin:4px 0 6px;font-weight:700}#check .row2{display:flex;gap:8px;margin-top:8px}#check button,#check .go2{flex:1;min-height:44px;border-radius:999px;border:1.5px solid #f0d9a6;background:#2a1d0c;color:#f3dfa8;font:inherit;font-size:14px;cursor:pointer}#check .go2{display:block;padding:10px;text-decoration:none;margin:6px 0}
 </style>
 </head>
 <body>
@@ -77,18 +78,19 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b0907;font-family:"S
   <div id="hall" aria-live="polite">
     <h1 id="greet">ようこそ</h1>
     <button id="bookbtn">鑑定帖</button>
+    <div id="check"></div>
     <button class="lead" id="daily"><small>今宵のよすが</small><span></span><em>今日のあなたを見る ›</em></button>
     <a class="room" href="palm.html" style="animation-delay:0.05s"><span class="face"><img src="assets/face_palm.jpg" alt=""></span><b>手相</b><span class="go" aria-hidden="true">›</span></a>
     <a class="room" href="shichu.html" style="animation-delay:0.15s"><span class="face"><img src="assets/face_shichu.jpg" alt=""></span><b>四柱推命</b><span class="go" aria-hidden="true">›</span></a>
     <a class="room" href="seimei.html" style="animation-delay:0.25s"><span class="face"><img src="assets/face_seimei.jpg" alt=""></span><b>姓名判断</b><span class="go" aria-hidden="true">›</span></a>
     <a class="room" href="astro.html" style="animation-delay:0.35s"><span class="face"><img src="assets/face_astro.jpg" alt=""></span><b>西洋占星術</b><span class="go" aria-hidden="true">›</span></a>
-    <a class="room" href="https://claude.ai/artifact/LjAkUjJkv3TSbVwze4ffTW" style="animation-delay:0.45s"><span class="face"><img src="assets/face_tarot.jpg" alt=""></span><b>タロット占い</b><span class="go" aria-hidden="true">›</span></a>
+    <a class="room" href="tarot.html" style="animation-delay:0.45s"><span class="face"><img src="assets/face_tarot.jpg" alt=""></span><b>タロット占い</b><span class="go" aria-hidden="true">›</span></a>
     <div class="room soon" style="animation-delay:.55s"><span class="face"><span>？</span></span><b>次の部屋を 支度中</b></div>
   </div>
   <div id="book"></div>
   <canvas id="fx"></canvas>
 </div>
-<script src="assets/bazi.js?v=20261205c"></script>
+<script src="assets/bazi.js?v=20261205d"></script>
 <script>
 {
 const $=s=>document.querySelector(s),gate=$('#gate'),hall=$('#hall');
@@ -127,6 +129,14 @@ function todayHtml(){const now=new Date(),y=now.getFullYear(),m=now.getMonth()+1
    :'<p style="text-align:center">どれか一つの部屋で鑑定を受けると、<br>ここに毎日「今日のあなた」が届くようになります。</p>')+'<button class="x">閉じる</button>';}
 try{const vv=JSON.parse(localStorage.getItem('yosuga_visit')||'{}'),td=new Date().toDateString();if(vv.d!==td)localStorage.setItem('yosuga_visit',JSON.stringify({d:td,n:(vv.n||0)+1}));}catch(e){}
 $('#daily').onclick=()=>{book.innerHTML=todayHtml();book.classList.add('on');book.scrollTop=0;book.querySelector('.x').onclick=()=>book.classList.remove('on');};
+/* 答え合わせ：前の日に先生がくれた「今宵のひと言」が当たったかを聞く。外れた日こそ、先生に理由を聞ける */
+(function(){const el=$('#check');let a=[];try{a=JSON.parse(localStorage.getItem('yosuga_lines')||'[]');}catch(e){}
+  const today=new Date().toDateString(),x=a.find(o=>o.d!==today&&!o.ans&&Date.now()-o.t<7*864e5);if(!x)return;
+  const dd=new Date(x.t),hit=a.filter(o=>o.ans==='hit').length,done=a.filter(o=>o.ans).length;
+  el.innerHTML=`<div class="chk"><small>${dd.getMonth()+1}月${dd.getDate()}日、${x.room}の先生のひと言</small><p>「${x.line}」</p><b>どうでしたか？</b><div class="row2"><button data-a="hit">当たっていた</button><button data-a="miss">ちょっと違った</button></div>${done?`<small>これまでの答え合わせ：${done}回中${hit}回「当たっていた」</small>`:''}</div>`;
+  el.querySelectorAll('button').forEach(b=>b.onclick=()=>{x.ans=b.dataset.a;try{localStorage.setItem('yosuga_lines',JSON.stringify(a));}catch(e){}
+    const q=encodeURIComponent(`${dd.getMonth()+1}月${dd.getDate()}日のひと言「${x.line}」が、${x.ans==='hit'?'当たっていました。この流れを続けるには？':'ちょっと違った気がします。なぜでしょう？'}`);
+    el.innerHTML=`<div class="chk"><p>${x.ans==='hit'?'よかった。その流れを、今日も少しだけ続けてみてください。':'教えてくださって、ありがとうございます。違った理由は、先生に聞くと分かることがあります。'}</p><a class="go2" href="chat.html?room=${x.r}&q=${q}">${x.ans==='hit'?'この流れの続きを先生に聞く':'違った理由を先生に聞く'}</a><small>最初のご相談は無料です</small></div>`;});})();
 /* 鑑定帖：この端末にしまった鑑定書を読み返す */
 const book=$('#book');
 function bookList(){let a=[];try{a=JSON.parse(localStorage.getItem('yosuga_book')||'[]');}catch(e){}

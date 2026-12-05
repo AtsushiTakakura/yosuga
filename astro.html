@@ -6,7 +6,7 @@
 <title>星の間 — 星読みの書斎（試作）</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,500&family=Shippori+Mincho:wght@500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/base.css?v=20261205c">
+<link rel="stylesheet" href="assets/base.css?v=20261205d">
 <style>
 /* 星読みの書斎：紫紺と真鍮の金、羊皮紙。語りは夜空を閉じこめた硝子のような枠 */
 :root{--font:"Shippori Mincho","Cormorant Garamond","Hiragino Mincho ProN",serif;--shade:linear-gradient(rgba(8,6,28,.1),rgba(8,6,28,.5) 45%,rgba(6,4,22,.78));--brass:#d8b76e}
@@ -46,6 +46,7 @@ button.main,button.opt{border-radius:999px;border:1px solid var(--brass);backgro
 .md small{font-size:11px;color:#cfc4ec}.md span{font-size:clamp(16px,4.6vw,20px);font-weight:700}
 .md.sel{box-shadow:0 0 0 3px #9fd0ff,0 0 28px rgba(160,140,255,.7)}
 #read{background:radial-gradient(ellipse at 50% 0,#2a1f66,#0b0824 70%);color:#ded8f2}
+#read .cons .mine h3{color:#e7c78f}#read .cons .mine{border-color:rgba(231,199,143,.4);background:rgba(231,199,143,.06)}
 #read h1{font-family:"Cormorant Garamond",var(--font);font-style:italic;font-size:30px;color:#f2dfae}#read h2{color:#f2dfae}#read .subt{color:#b9b0dc}
 .ul li{border-bottom:1px solid rgba(216,183,110,.25)}.ul li b{color:#f6e8c0}
 .note{border:1px solid rgba(216,183,110,.4);border-radius:10px;padding:8px 10px;font-size:13.5px;line-height:1.7;margin:0 0 14px}
@@ -65,10 +66,10 @@ button.main,button.opt{border-radius:999px;border:1px solid var(--brass);backgro
   <div id="read"></div>
 </div>
 <script>window.ROOM={still:'assets/astro.jpg',idle:'assets/astro_idle_pp.mp4',clips:{draw:'assets/astro_act.mp4'},fx:'star',ambient:.05};</script>
-<script src="assets/stage.js?v=20261205c"></script>
-<script src="assets/reading.js?v=20261205c"></script>
-<script src="assets/consult.js?v=20261205c"></script>
-<script src="assets/bazi.js?v=20261205c"></script>
+<script src="assets/stage.js?v=20261205d"></script>
+<script src="assets/reading.js?v=20261205d"></script>
+<script src="assets/consult.js?v=20261205d"></script>
+<script src="assets/bazi.js?v=20261205d"></script>
 <script>
 {
 const SG=['牡羊座','牡牛座','双子座','蟹座','獅子座','乙女座','天秤座','蠍座','射手座','山羊座','水瓶座','魚座'];

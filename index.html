@@ -63,6 +63,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b0907;font-family:"S
 .room.soon .face span{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;background:#1a120a;font-size:22px;color:#7d6c50}
 .room.soon b{font-size:16px;letter-spacing:.25em;font-weight:500}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+#rec .r7{margin:0 0 12px;padding:10px 12px;border:1px solid rgba(240,217,166,.5);border-radius:14px;background:rgba(20,12,4,.6);color:#f4e6c8;text-align:center;font-size:13px;line-height:1.6}#rec .dots{display:flex;justify-content:center;gap:10px;margin:6px 0 2px}#rec .dot{display:flex;flex-direction:column;align-items:center;font-size:11px;color:#cdb688}#rec .dot i{font-style:normal;font-size:18px;line-height:1.2;color:#6d5a3a}#rec .dot.v i{color:#f0d9a6}#rec .dot.h i{color:#ffd36b}
 #check .chk{margin:8px 0 10px;padding:12px 14px;border:1.5px solid #f0d9a6;border-radius:14px;background:rgba(20,12,4,.72);color:#f4e6c8;text-align:center;font-size:14px;line-height:1.7}#check small{display:block;color:#cdb688;font-size:12px}#check p{margin:4px 0 6px;font-weight:700}#check .row2{display:flex;gap:8px;margin-top:8px}#check button,#check .go2{flex:1;min-height:44px;border-radius:999px;border:1.5px solid #f0d9a6;background:#2a1d0c;color:#f3dfa8;font:inherit;font-size:14px;cursor:pointer}#check .go2{display:block;padding:10px;text-decoration:none;margin:6px 0}
 </style>
 </head>
@@ -78,7 +79,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b0907;font-family:"S
   <div id="hall" aria-live="polite">
     <h1 id="greet">ようこそ</h1>
     <button id="bookbtn">鑑定帖</button>
-    <div id="check"></div>
+    <div id="check"></div><div id="rec"></div>
     <button class="lead" id="daily"><small>今宵のよすが</small><span></span><em>今日のあなたを見る ›</em></button>
     <a class="room" href="palm.html" style="animation-delay:0.05s"><span class="face"><img src="assets/face_palm.jpg" alt=""></span><b>手相</b><span class="go" aria-hidden="true">›</span></a>
     <a class="room" href="shichu.html" style="animation-delay:0.15s"><span class="face"><img src="assets/face_shichu.jpg" alt=""></span><b>四柱推命</b><span class="go" aria-hidden="true">›</span></a>
@@ -90,7 +91,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b0907;font-family:"S
   <div id="book"></div>
   <canvas id="fx"></canvas>
 </div>
-<script src="assets/bazi.js?v=20261206a"></script>
+<script src="assets/bazi.js?v=20261206b"></script>
 <script>
 {
 const $=s=>document.querySelector(s),gate=$('#gate'),hall=$('#hall');
@@ -133,10 +134,16 @@ $('#daily').onclick=()=>{book.innerHTML=todayHtml();book.classList.add('on');boo
 (function(){const el=$('#check');let a=[];try{a=JSON.parse(localStorage.getItem('yosuga_lines')||'[]');}catch(e){}
   const today=new Date().toDateString(),x=a.find(o=>o.d!==today&&!o.ans&&Date.now()-o.t<7*864e5);if(!x)return;
   const dd=new Date(x.t),hit=a.filter(o=>o.ans==='hit').length,done=a.filter(o=>o.ans).length;
-  el.innerHTML=`<div class="chk"><small>${dd.getMonth()+1}月${dd.getDate()}日、${x.room}の先生のひと言</small><p>「${x.line}」</p>${x.tip?`<p>今日の一歩：${x.tip}</p>`:''}<b>どうでしたか？</b><div class="row2"><button data-a="hit">やってみた・当てはまった</button><button data-a="miss">まだ・違った</button></div>${done?`<small>これまでの答え合わせ：${done}回中${hit}回「やってみた・当てはまった」</small>`:''}</div>`;
-  el.querySelectorAll('button').forEach(b=>b.onclick=()=>{x.ans=b.dataset.a;try{localStorage.setItem('yosuga_lines',JSON.stringify(a));}catch(e){}
+  el.innerHTML=`<div class="chk"><small>${dd.getMonth()+1}月${dd.getDate()}日、${x.room}の先生のひと言</small><p>「${x.line}」</p>${x.tip?`<p style="font-weight:400;font-size:13.5px">その日の一歩：${x.tip}</p>`:''}<b>どうでしたか？</b><div class="row2"><button data-a="hit">やってみた</button><button data-a="miss">まだ／違った</button></div>${done?`<small>これまでの答え合わせ：${done}回中${hit}回「やってみた」</small>`:''}</div>`;
+  el.querySelectorAll('button').forEach(b=>b.onclick=()=>{x.ans=b.dataset.a;try{localStorage.setItem('yosuga_lines',JSON.stringify(a));}catch(e){}if(typeof rec==='function')setTimeout(rec,0);
     const q=encodeURIComponent(`${dd.getMonth()+1}月${dd.getDate()}日のひと言「${x.line}」が、${x.ans==='hit'?'やってみました（当てはまりました）。この続きは？':'まだできていない／違った気がします。どうしたらいい？'}`);
     el.innerHTML=`<div class="chk"><p>${x.ans==='hit'?'よかった。次に来たとき、先生はこの続きから読みます。':'教えてくださって、ありがとうございます。次は無理のない一歩から読みます。'}</p><a class="go2" href="chat.html?room=${x.r}&q=${q}">${x.ans==='hit'?'この流れの続きを先生に聞く':'どうしたらいいか先生に聞く'}</a><small>最初の夜は3往復まで無料です</small></div>`;});})();
+/* あなたの記録：この7日の来た日（●）と、一歩をやってみた日（★）。数字が積み上がるのを見せる */
+function rec(){const el=$('#rec');let a=[];try{a=JSON.parse(localStorage.getItem('yosuga_lines')||'[]');}catch(e){}if(!a.length){el.innerHTML='';return;}
+  const days=[...new Set(a.map(o=>o.d))],hit=a.filter(o=>o.ans==='hit').length,W='日月火水木金土';
+  const dots=[6,5,4,3,2,1,0].map(k=>{const d=new Date(Date.now()-k*864e5),ds=d.toDateString(),v=a.some(o=>o.d===ds),h=a.some(o=>o.d===ds&&o.ans==='hit');return`<span class="dot${v?' v':''}${h?' h':''}"><i>${h?'★':v?'●':'・'}</i>${k?W[d.getDay()]:'今日'}</span>`;}).join('');
+  el.innerHTML=`<div class="r7"><b>あなたの記録</b><div class="dots">${dots}</div>来た日 ${days.length}日／一歩をやってみた ${hit}回<br><small>●来た日　★一歩をやってみた日</small></div>`;}
+rec();
 /* 鑑定帖：この端末にしまった鑑定書を読み返す */
 const book=$('#book');
 function bookList(){let a=[];try{a=JSON.parse(localStorage.getItem('yosuga_book')||'[]');}catch(e){}

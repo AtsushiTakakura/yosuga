@@ -6,7 +6,7 @@
 <title>星の間 — 星読みの書斎（試作）</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,500&family=Shippori+Mincho:wght@500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/base.css?v=20261206a">
+<link rel="stylesheet" href="assets/base.css?v=20261206b">
 <style>
 /* 星読みの書斎：紫紺と真鍮の金、羊皮紙。語りは夜空を閉じこめた硝子のような枠 */
 :root{--font:"Shippori Mincho","Cormorant Garamond","Hiragino Mincho ProN",serif;--shade:linear-gradient(rgba(8,6,28,.1),rgba(8,6,28,.5) 45%,rgba(6,4,22,.78));--brass:#d8b76e}
@@ -66,10 +66,10 @@ button.main,button.opt{border-radius:999px;border:1px solid var(--brass);backgro
   <div id="read"></div>
 </div>
 <script>window.ROOM={still:'assets/astro.jpg',idle:'assets/astro_idle_pp.mp4',clips:{draw:'assets/astro_act.mp4'},fx:'star',ambient:.05};</script>
-<script src="assets/stage.js?v=20261206a"></script>
-<script src="assets/reading.js?v=20261206a"></script>
-<script src="assets/consult.js?v=20261206a"></script>
-<script src="assets/bazi.js?v=20261206a"></script>
+<script src="assets/stage.js?v=20261206b"></script>
+<script src="assets/reading.js?v=20261206b"></script>
+<script src="assets/consult.js?v=20261206b"></script>
+<script src="assets/bazi.js?v=20261206b"></script>
 <script>
 {
 const SG=['牡羊座','牡牛座','双子座','蟹座','獅子座','乙女座','天秤座','蠍座','射手座','山羊座','水瓶座','魚座'];
@@ -130,15 +130,15 @@ async function run(){
     say(`${b.k}は${SG[sign(b.l)]}（${b.role}）`,txt(b),fin);$('#go2').onclick=final;});
   say('三つの星が、あなたの前に','気になる星に触れてごらんなさい',fin);$('#go2').onclick=final;
   function final(){const now=new Date(),tm=sign(moonLon(now.getTime()/86400000+2440587.5))/* 端末の時計の時刻そのもの（時差に左右されない） */,ss=sign(B[0].l),df=(tm-ss+12)%12;
-    const sky=df===0?['月があなたの星座に入る日','自分らしさが自然に伝わります。気になっていた人に声をかけてみて。']:[4,8].includes(df)?['追い風の日','頼まれごとは早めに引き受けて。動いた分だけ返ってきます。']:
-      [2,10].includes(df)?['小さな追い風の日','新しい人と話すと、いい知らせにつながります。']:[3,9].includes(df)?['少し向かい風の日','言葉が強く出やすい日。返事はひと呼吸おいてから。']:df===6?['人との間で揺れる日','相手の話を最後まで聞くと、話がまとまります。']:['穏やかな日','いつもの段取りを丁寧に。小さな整理が明日を軽くします。'];
+    const sky=df===0?['月があなたの星座に入る日','自分らしさが自然に伝わります。気になっていた人に声をかけてみて。']:[4,8].includes(df)?['月と太陽がよく調和する日','頼まれごとは早めに引き受けて。動いた分だけ返ってきます。']:
+      [2,10].includes(df)?['月がやさしく後押しする日','新しい人と話すと、いい知らせにつながります。']:[3,9].includes(df)?['月と太陽が張り合う日','言葉が強く出やすい日。返事はひと呼吸おいてから。']:df===6?['人との間で揺れる日','相手の話を最後まで聞くと、話がまとまります。']:['穏やかな日','いつもの段取りを丁寧に。小さな整理が明日を軽くします。'];
     const WE=['火','地','風','水'],el=WE[ss%4];
     const ctx={anchor:`太陽${SG[ss]}・月${SG[sign(B[1].l)]}${B[2]?'・上昇'+SG[sign(B[2].l)]:''}のあなたへ`,trait:`太陽${SG[ss]}（${['火','地','風','水'][ss%4]}）と月${SG[sign(B[1].l)]}（${['火','地','風','水'][sign(B[1].l)%4]}）の組み合わせ。${MIX[['火','地','風','水'][ss%4]+['火','地','風','水'][sign(B[1].l)%4]]}`,chart:{sys:'astro',sun:ss,moon:sign(B[1].l),asc:B[2]?sign(B[2].l):null,todayMoon:tm},room:'西洋占星術',face:'astro',title:'星からの手紙',sys:'west',el,worry,voice:{cat:{self:'今夜決めたことは、星もちゃんと後押ししてくれますよ。',help:'一人で抱えないで。今は、誰かを頼っていい巡りです。',give:'人に注いだやさしさは、星が巡るようにあなたへ戻ってきます。',take:'迷っていたことに、そっと一歩を。星はあなたの味方です。',press:'今夜は静かに。大事なお返事は、朝の光の中で。'},pre:'あなたの「{w}」について、星の巡りから綴りますね。あなたの太陽は'+SG[ss]+'、元素は「'+el+'」。',close:'星はいつも、あなたの頭上で巡っています。今夜は窓の外をひと目見てから、ゆっくり眠ってくださいね。'},
      basis:[`太陽：黄経 ${B[0].l.toFixed(1)}°（${SG[ss]}）／月：黄経 ${B[1].l.toFixed(1)}°（${SG[sign(B[1].l)]}）${B[2]?`／上昇点：${B[2].l.toFixed(1)}°（${SG[sign(B[2].l)]}）`:''}`,`計算：太陽は天文計算の近似式、月は主要な周期項（誤差1度前後）、上昇点は${esc(inp.city)}の緯度経度と生まれた時刻から（ハウスは等分）`,`時刻：${inp.h===null?'不明のため正午で計算':inp.h+'時台の半ば（'+inp.h+'時30分）で計算'}`]};
     showRead(`<h1>星からの手紙</h1><p class="subt">${inp.y}年${inp.m}月${inp.d}日${inp.h===null?'（時刻不明・正午で計算）':` ${inp.h}時台`}・${esc(inp.city)}の空</p>${YOSUGA.top(ctx)}
      <ul class="ul">${B.map(b=>`<li><b>${b.k}　${SG[sign(b.l)]}（${b.role}）</b>${esc(txt(b))}</li>`).join('')}</ul>
      ${inp.h===null?'<div class="note">時刻がわからないため、上昇星座は出していません。月は1日に約13度動くので、星座の境目の日は前後の星座のこともあります。</div>':''}
-     <h2>今日の空と、あなたの星</h2><p class="msgp"><b style="color:#f6e8c0">今日の月は${SG[tm]}。${esc(sky[0])}。</b>${esc(sky[1])}</p>
+     <h2>今日の空と、あなたの星</h2><p class="msgp"><b style="color:#f6e8c0">今日の月は${SG[tm]}。${esc(sky[0])}。</b>${esc(sky[1])}<br><small style="opacity:.75">（今日の月とあなたの太陽の角度で見ています。上の「今宵のひと言」は、月の星座の元素とあなたの元素の相性で見ています）</small></p>
      <div class="lucky"><div class="t">今日のお守り（身の回りのもので）</div><div class="n">${esc(LUCKY[(ss*5+tm)%LUCKY.length])}</div><p>明日の空も、また見にいらっしゃい</p></div>
      ${YOSUGA.body(ctx)}<div style="text-align:center"><a class="back" href="index.html">館の入口へ戻る</a></div>`);YOSUGA.wire(ctx);}
 }

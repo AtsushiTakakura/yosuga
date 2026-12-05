@@ -5,7 +5,6 @@ const PAY=(()=>{
 const LS=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v);}catch(e){return null;}};
 const PLANS={
   member:{yen:980,name:'よすが会員（30日）'},
-  pack:{yen:380,name:'4夜の回数券（60日）'},
   night:{yen:200,name:'ひと晩だけ（24時間）'}};
 function dec(t){try{let b=String(t).split('.')[0].replace(/-/g,'+').replace(/_/g,'/');while(b.length%4)b+='=';return JSON.parse(atob(b));}catch(e){return null;}}
 const day=()=>new Date().toDateString();

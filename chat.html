@@ -59,13 +59,13 @@ details.why{align-self:flex-start;max-width:86%;margin:-4px 0 6px 6px;font-size:
   <div id="bar"><textarea id="in" rows="1" placeholder="ここに書くか、マイクで話してください"></textarea><button id="mic" title="声で入力" aria-label="声で入力">🎙</button><button id="send" title="送る" aria-label="送る">➤</button></div>
   <div id="plans"></div>
 </div>
-<script src="assets/config.js?v=20261206a"></script>
-<script src="assets/ai.js?v=20261206a"></script>
-<script src="assets/pay.js?v=20261206a"></script>
-<script src="assets/bazi.js?v=20261206a"></script>
-<script src="assets/reading.js?v=20261206a"></script>
-<script src="assets/puppet.js?v=20261206a"></script>
-<script src="assets/faces.js?v=20261206a"></script>
+<script src="assets/config.js?v=20261206b"></script>
+<script src="assets/ai.js?v=20261206b"></script>
+<script src="assets/pay.js?v=20261206b"></script>
+<script src="assets/bazi.js?v=20261206b"></script>
+<script src="assets/reading.js?v=20261206b"></script>
+<script src="assets/puppet.js?v=20261206b"></script>
+<script src="assets/faces.js?v=20261206b"></script>
 <script>
 {
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -122,7 +122,8 @@ let name='';try{name=localStorage.getItem('yosuga_name')||'';}catch(e){}
    ・会員でない方：最初の夜は3往復まで無料（2026-12-05 あつしさん決定。払うきっかけ＝答えの続きを聞きたい瞬間を残すため）。
    ・会員（30日980円・PayPay1回払い）：毎晩ひとつのご相談を、先生が締めくくるまで。
    ・ひと晩のやりとりは最大12往復（料金画面に明記。チャット中は残り回数を出さない）。10往復目から先生が自然にまとめに入り、「今夜の一手」を書き付けにして閉じる。
-   ・4夜の回数券（380円・60日）／ひと晩だけ（200円・24時間）。QR決済は1回払いのため、定期課金にはしない。
+   ・プランは2つ（2026-12-06 あつしさん決定）：ひと晩だけ（200円・24時間）と会員（980円・30日）。380円の回数券は廃止。
+     会員は当面1回払い（30日）。PayPayの継続課金の審査が通ったら自動更新に切り替える（最終確認画面の表示義務に注意）。
      数字やメーターを見せないのは、残りを数えながら話すと楽しさが減るため（タクシーメーター効果）。 */
 const today=new Date().toDateString();let night=0;try{const u=JSON.parse(localStorage.getItem('yosuga_used')||'{}');night=u.d===today?u.n:0;}catch(e){}
 const LS=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v);}catch(e){return null;}};
@@ -137,10 +138,8 @@ function plans(){const draft=$('#in').value;$('#plans').innerHTML=`<h2>今夜も
   <div class="pl rec"><b>よすが会員</b><span class="p">980円</span><div>
    ・30日間、五つの部屋の先生と、毎晩ひとつのご相談ができます<br>
    ・先生は、あなたの鑑定（命式・手・お名前・星）と、これまでのご相談を覚えたうえで答えます<br>
-   ・鑑定書と「今夜の書き付け」を、鑑定帖にいくつでも残せます</div><button class="buy" data-p="member">PayPayで 980円 払う</button></div>
-  <div class="pl"><b>4夜の回数券</b><span class="p">380円</span><div>
-   ・好きな夜を4夜、先生にご相談できます（60日間有効）<br>
-   ・「毎晩までは要らない」という方に</div><button class="buy" data-p="pack">PayPayで 380円 払う</button></div>
+   ・鑑定書と「今夜の書き付け」を、鑑定帖にいくつでも残せます<br>
+   ・<b>ひと晩200円を5晩使うと1,000円。月に5晩以上なら、会員のほうがお得です</b></div><button class="buy" data-p="member">PayPayで 980円 払う</button></div>
   <div class="pl"><b>ひと晩だけ</b><span class="p">200円</span><div>
    ・今から24時間、先生にご相談できます<br>
    ・「決める前に、一度だけ聞いてほしい」夜に</div><button class="buy" data-p="night">PayPayで 200円 払う</button></div>

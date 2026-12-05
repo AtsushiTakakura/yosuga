@@ -10,7 +10,7 @@ const TOPICS=[
   ['boss',/上司|部長|課長|社長|店長|先輩|上の人|パワハラ|怒られ|叱られ|評価され|監督|師匠|先生に/],
   ['work',/仕事|職場|会社|転職|退職|辞め|昇進|異動|就職|働|キャリア|独立|起業|副業|業務|残業/],
   ['money',/お金|金運|収入|給料|借金|貯金|節約|投資|副収入|稼|ローン|支払/],
-  ['love',/恋|好きな人|片思い|彼氏|彼女|元彼|元カノ|復縁|出会い|告白|デート|浮気|婚活|結婚|夫|妻|旦那|嫁|パートナー|離婚/],
+  ['love',/恋|好きな人|片思い|彼氏|彼女|彼は|彼が|彼の|彼と|彼に|両思い|脈|元彼|元カノ|復縁|出会い|告白|デート|浮気|婚活|結婚|夫|妻|旦那|嫁|パートナー|離婚/],
   ['family',/母|父|親|家族|実家|兄|姉|弟|妹|義理|姑|舅|介護/],
   ['child',/子ども|子供|息子|娘|部下|後輩|生徒/],
   ['friend',/友達|友人|同僚|同期|ママ友|仲間|ライバル|人間関係|グループ|嫉妬/],
@@ -119,7 +119,7 @@ function tarotMemo(c,t){
   const L=[`引いたテーマ：${c.genre}。7枚の六芒星展開（引くたびに変わる占い。この夜に引いたカードだけを根拠にする）`];
   c.cards.forEach(x=>L.push(`${x.pos}：${x.n}${x.rev?'（逆位置）':'（正位置）'}＝${x.m}。${x.d}`));
   const hard=c.cards.filter(x=>x.rev).map(x=>x.pos);
-  const K=[`助言の位置の「${c.cards[6].n}」が、この夜の答えの中心。今日の一歩：${c.cards[6].s}`];if(hard.length)K.push(`逆位置は${hard.join('・')}。そこが今の引っかかり`);
+  const K=[`助言の位置の「${c.cards[6].n}」が、この夜の答えの中心。今日の一歩：${c.cards[6].s}`];if(t==='love'||t==='friend'||t==='boss'||t==='family')K.unshift(`相手のことを聞かれたら「${c.cards[5].pos}」の「${c.cards[5].n}${c.cards[5].rev?'（逆）':''}」＝${c.cards[5].m} を先に読む`);if(hard.length)K.push(`逆位置は${hard.join('・')}。そこが今の引っかかり`);
   return{facts:L,keys:K,timing:['タロットは時期を言い切らない。「このままの未来」の位置のカードを、近い先の流れとして扱う。月日の断定はしない'],words:['カード',...c.cards.map(x=>x.n)]};}
 function memo(chart,q){if(!chart)return null;const t=topic(q);
   const m=chart.sys==='shichu'?shichuMemo(chart,t):chart.sys==='palm'?palmMemo(chart,t):chart.sys==='seimei'?seimeiMemo(chart,t):chart.sys==='astro'?astroMemo(chart,t):chart.sys==='tarot'?tarotMemo(chart,t):null;

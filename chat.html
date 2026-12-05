@@ -57,13 +57,13 @@ details.why{align-self:flex-start;max-width:86%;margin:-4px 0 6px 6px;font-size:
   <div id="bar"><textarea id="in" rows="1" placeholder="ここに書くか、マイクで話してください"></textarea><button id="mic" title="声で入力" aria-label="声で入力">🎙</button><button id="send" title="送る" aria-label="送る">➤</button></div>
   <div id="plans"></div>
 </div>
-<script src="assets/config.js?v=20261205d"></script>
-<script src="assets/ai.js?v=20261205d"></script>
-<script src="assets/pay.js?v=20261205d"></script>
-<script src="assets/bazi.js?v=20261205d"></script>
-<script src="assets/reading.js?v=20261205d"></script>
-<script src="assets/puppet.js?v=20261205d"></script>
-<script src="assets/faces.js?v=20261205d"></script>
+<script src="assets/config.js?v=20261205e"></script>
+<script src="assets/ai.js?v=20261205e"></script>
+<script src="assets/pay.js?v=20261205e"></script>
+<script src="assets/bazi.js?v=20261205e"></script>
+<script src="assets/reading.js?v=20261205e"></script>
+<script src="assets/puppet.js?v=20261205e"></script>
+<script src="assets/faces.js?v=20261205e"></script>
 <script>
 {
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -190,7 +190,7 @@ function cross(q){try{const all=JSON.parse(localStorage.getItem('yosuga_last')||
 function system(q){const m=last&&last.chart?READING.memo(last.chart,q):null;const ns=notes(),xs=cross(q);
   const r=last?`\n【この方の直近の鑑定】部屋：${last.room}／そのときのご相談：${last.worry}`:'';
   const past=ns.length?`\n【これまでのご相談（先生が覚えていること）】\n${ns.map(x=>'- '+new Date(x.t).toLocaleDateString('ja-JP',{month:'numeric',day:'numeric'})+'：'+x.text).join('\n')}\n前回の一手がどうだったか、自然に一度だけ尋ねてよい。`:'';
-  const xr=xs.length?`\n【ほかの部屋でこの方が受けた鑑定】\n- ${xs.join('\n- ')}\nこの方の見立てと同じことを示している点があれば、根拠のあとに「〇〇の部屋の見立てとも重なります」と一言添える（四つの部屋で見てもらえることが、この館ならではの価値）。重ならなければ触れない。`:'';
+  const xr=xs.length?`\n【ほかの部屋でこの方が受けた鑑定】\n- ${xs.join('\n- ')}\n答えの根拠は必ずこの部屋の占術だけで述べる。ほかの部屋の言葉（感情線・画数・命式・星座・カードなど）を、自分の占術の言葉として混ぜない。同じことを示している場合だけ、最後に「（〇〇の部屋の見立てとも重なります）」と括弧で一言添える。重ならなければ触れない。`:'';
   return {m,text:`${C.sys}\nいまは占いの館「よすが」で、相談者と一対一で話している。${r}${past}${xr}\n\n${m?m.text:''}\n\n${RULES.replace('{NAME}',C.call(name||'お客'))}`};}
 const hist=[];let busy=false;
 async function send(){const t=$('#in').value.trim();if(!t||busy)return;$('#in').value='';if(rec)rec.stop();

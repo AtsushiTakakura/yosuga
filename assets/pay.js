@@ -5,7 +5,8 @@ const PAY=(()=>{
 const LS=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v);}catch(e){return null;}};
 const PLANS={
   member:{yen:980,name:'よすが会員（30日）'},
-  night:{yen:200,name:'ひと晩だけ（24時間）'}};
+  night:{yen:200,name:'ひと晩だけ（24時間）'},
+  upgrade:{yen:780,name:'よすが会員（ひと晩からの切り替え・30日）'}};
 function dec(t){try{let b=String(t).split('.')[0].replace(/-/g,'+').replace(/_/g,'/');while(b.length%4)b+='=';return JSON.parse(atob(b));}catch(e){return null;}}
 const day=()=>new Date().toDateString();
 function usedNights(p){try{return JSON.parse(LS('yosuga_pack_'+p.id)||'[]');}catch(e){return[];}}
@@ -15,7 +16,7 @@ function pass(){const t=LS('yosuga_pass');const p=t&&dec(t);if(!p||!(p.exp>Date.
 /* 回数券：その夜の最初のご相談で1夜分を使う */
 function useNight(){const p=pass();if(!p||p.plan!=='pack')return;const u=usedNights(p);if(!u.includes(day())){u.push(day());LS('yosuga_pack_'+p.id,JSON.stringify(u));}}
 const tag=()=>window.YOSUGA_TAG||'';
-async function create(plan,room){return AI.call({kind:'pay_create',tag:tag(),plan,room,back:location.href,ua:navigator.userAgent});}
+async function create(plan,room){return AI.call({kind:'pay_create',tag:tag(),plan,room,back:location.href,ua:navigator.userAgent,pass:plan==='upgrade'?(LS('yosuga_pass')||''):''});}
 async function status(id){return AI.call({kind:'pay_status',tag:tag(),id});}
 /* 支払い画面へ。戻ってきたら続きが書けるよう、書きかけの文を残しておく */
 async function start(plan,room,draft){const j=await create(plan,room);if(!j||j.error)return j||{error:'offline'};

@@ -141,12 +141,16 @@ const EASY={'恋愛・結婚':['相手の好きなところを、一つだけ思
  'とくに決めずに全体を':['今日うれしかったことを、一つ書く','温かいものを一口飲んで、一息つく','明日の楽しみを、一つ決める']};
 /* 今宵のひと言に添える「今日の一歩」。前回の答え合わせを受けて変える：やってみた→次の一歩へ進む／まだ・違った→もっと小さな一歩に。夜遅い日も小さな一歩に */
 function lastAns(ctx){try{const a=JSON.parse(localStorage.getItem('yosuga_lines')||'[]'),key=KEY[ctx.room]||'',t=new Date().toDateString();return a.find(o=>o.r===key&&o.d!==t&&o.ans)||null;}catch(e){return null;}}
-function tip(ctx){const w=ctx.worry,n=Math.floor(Date.now()/864e5),la=lastAns(ctx),late=new Date().getHours()>=22||new Date().getHours()<4;
+/* 一歩は「いちばん最近、先生に話した悩み」に合わせる（チャットで話した内容があればそちら。なければ鑑定書で選んだ相談） */
+const T2W={love:'恋愛・結婚',work:'仕事・転職',boss:'仕事・転職',money:'お金・暮らし',family:'家族・人間関係',child:'家族・人間関係',friend:'家族・人間関係',self:'これからの生き方'};
+function curWorry(ctx){try{const key=KEY[ctx.room]||'',n=JSON.parse(localStorage.getItem('yosuga_notes')||'[]').find(x=>x.room===key&&Date.now()-x.t<14*864e5);
+  if(n&&typeof READING!=='undefined'){const q=String(n.text).replace(/^相談：/,'').split('／')[0];const w=T2W[READING.topic(q)];if(w&&q.length>4)return{w,from:q.slice(0,24)};}}catch(e){}return{w:ctx.worry,from:''};}
+function tip(ctx){const cw=curWorry(ctx),w=cw.w,n=Math.floor(Date.now()/864e5),la=lastAns(ctx),late=new Date().getHours()>=22||new Date().getHours()<4;
   if((la&&la.ans==='miss')||late){const e=EASY[w]||EASY['とくに決めずに全体を'];return e[n%e.length];}
   const a=DO2[w]||DO2['とくに決めずに全体を'];return a[(n+(ORD[ctx.el]??0)+(la?1:0))%a.length];}
 function yday(ctx){const la=lastAns(ctx);if(!la)return'';const dd=new Date(la.t);const md=`${dd.getMonth()+1}月${dd.getDate()}日`;
   return la.ans==='hit'?`${md}の一歩「${la.tip||'先生のひと言'}」は、やってみたとのこと。今日はその続きの一歩です。`:`${md}の一歩は、まだ・違ったとのこと。今日は、もっと小さな一歩にしました。`;}
-function top(ctx){const td=today(ctx),dt=new Date(),tp=tip(ctx),yd=yday(ctx);remember(ctx,(ctx.voice.cat||CATCH)[td.k],tp);return`<div class="tonight"><div class="t">今宵のひと言　${dt.getMonth()+1}月${dt.getDate()}日</div>${ctx.anchor?`<div class="anc">${ctx.anchor}</div>`:''}<p>${(ctx.voice.cat||CATCH)[td.k]}</p><p class="tip">ご相談「${ctx.worry.replace('とくに決めずに全体を','全体の運')}」に、今日できる一歩：${tp}。</p>${yd?`<div class="why1">${yd}</div>`:''}<div class="why1">${td.src}「${KNAME[td.k]}」の巡り。${td.ex||''}ひと言は毎日変わります。</div></div><p class="jump"><a href="#cons">▼ ご相談「${ctx.worry.replace('とくに決めずに全体を','全体の運')}」の見立てを先に読む</a></p>`;}
+function top(ctx){const td=today(ctx),dt=new Date(),tp=tip(ctx),yd=yday(ctx);remember(ctx,(ctx.voice.cat||CATCH)[td.k],tp);return`<div class="tonight"><div class="t">今宵のひと言　${dt.getMonth()+1}月${dt.getDate()}日</div>${ctx.anchor?`<div class="anc">${ctx.anchor}</div>`:''}<p>${(ctx.voice.cat||CATCH)[td.k]}</p><p class="tip">${(()=>{const cw=curWorry(ctx);return cw.from?`先日のご相談「${cw.from}…」に`:`ご相談「${ctx.worry.replace('とくに決めずに全体を','全体の運')}」に`;})()}、今日できる一歩：${tp}。</p>${yd?`<div class="why1">${yd}</div>`:''}<div class="why1">${td.src}「${KNAME[td.k]}」の巡り。${td.ex||''}ひと言は毎日変わります。</div></div><p class="jump"><a href="#cons">▼ ご相談「${ctx.worry.replace('とくに決めずに全体を','全体の運')}」の見立てを先に読む</a></p>`;}
 function body(ctx){const tm=timing(ctx.sys,ctx.el);
   return worryHtml(ctx,ctx.worry)+
   `<div class="more"><p>ほかのことも、聞いてみますか</p><div class="mbtn">${WORRY.filter(w=>w!==ctx.worry).slice(0,5).map(w=>`<button data-w="${w}">${w.replace('とくに決めずに全体を','全体の運')}</button>`).join('')}</div></div>

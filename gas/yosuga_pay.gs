@@ -19,11 +19,11 @@
  */
 const PLANS = {
   night:  { yen: 200, days: 1,  nights: 0, name: 'ひと晩だけ（24時間）' },
-  pack:   { yen: 380, days: 60, nights: 4, name: '4夜の回数券（60日）' },
-  member: { yen: 980, days: 30, nights: 0, name: 'よすが会員（30日）' }
+  member: { yen: 980, days: 30, nights: 0, name: 'よすが会員（30日）' },
+  upgrade: { yen: 780, days: 30, nights: 0, name: 'よすが会員（ひと晩からの切り替え・30日）' }
 };
 const PAYPAY_HOST = { sandbox: 'https://apigw.sandbox.paypay.ne.jp', production: 'https://apigw.paypay.ne.jp' };
-const PAY_ID = /^ysg-(night|pack|member)-[0-9a-f]{32}$/;
+const PAY_ID = /^ysg-(night|pack|member|upgrade)-[0-9a-f]{32}$/;
 
 /** doPost の先頭から呼ぶ。支払いの用件なら答えを返し、それ以外は null */
 function payRoute_(p, req) {
@@ -45,6 +45,8 @@ function payCfg_(p) {
 function payCreate_(p, req) {
   const plan = PLANS[req.plan];
   if (!plan) return { error: 'bad_plan' };
+  // 切り替え（差額780円）は、24時間以内の「ひと晩だけ」の通行証を持つ人だけ
+  if (req.plan === 'upgrade') { const o = verify_(p, String(req.pass || '')); if (!o || o.plan !== 'night' || !(o.exp > Date.now())) return { error: 'need_night' }; }
   const cfg = payCfg_(p);
   if (!cfg) return { error: 'pay_not_configured' };
   const id = 'ysg-' + req.plan + '-' + Utilities.getUuid().replace(/-/g, '');
@@ -84,8 +86,9 @@ function payStatus_(p, req) {
   if (!d.amount || Number(d.amount.amount) !== plan.yen) return { error: 'amount_mismatch' };
   // 通行証は支払い時刻から決まるので、何度確かめても同じものが出る（保存不要）
   const paidAt = Number(d.acceptedAt || 0) * 1000 || Date.now();
-  const pass = sign_(p, { id: id.slice(-12), plan: m[1], exp: paidAt + plan.days * 86400000, nights: plan.nights });
-  return { status: 'COMPLETED', pass: pass, plan: m[1], yen: plan.yen };
+  const pl = m[1] === 'upgrade' ? 'member' : m[1];
+  const pass = sign_(p, { id: id.slice(-12), plan: pl, exp: paidAt + plan.days * 86400000, nights: plan.nights });
+  return { status: 'COMPLETED', pass: pass, plan: pl, yen: plan.yen };
 }
 
 function passCheck_(p, req) {

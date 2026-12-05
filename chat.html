@@ -38,7 +38,7 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden;font-family:"Zen 
 #mic.on{background:#8e231c;border-color:#ffd9a0;animation:pulse 1.2s infinite}@keyframes pulse{50%{box-shadow:0 0 0 8px rgba(255,120,90,.15)}}
 #say{position:absolute;left:12px;top:56px;z-index:3;min-height:34px;padding:4px 10px;border-radius:999px;border:1px solid rgba(240,217,166,.5);background:rgba(0,0,0,.55);color:#f0d9a6;font:12px inherit;cursor:pointer}
 details.why{align-self:flex-start;max-width:86%;margin:-4px 0 6px 6px;font-size:12.5px;color:#cdbb94}details.why summary{cursor:pointer;min-height:32px;padding:6px 0}details.why ul{margin:4px 0 0;padding-left:1.2em;line-height:1.7}
-#plans{position:absolute;inset:0;z-index:9;background:rgba(10,7,4,.96);display:none;overflow:auto;padding:22px 16px}
+#plans{position:absolute;inset:0;z-index:9;background:#0c0805;display:none;overflow:auto;padding:22px 16px}
 #plans.on{display:block}#plans h2{text-align:center;color:#f0d9a6;letter-spacing:.15em;margin:4px 0 6px;font-size:19px}#plans>p{text-align:center;font-size:13.5px;line-height:1.8;color:#e0d2b4}
 .pl{border:1px solid rgba(240,217,166,.5);border-radius:12px;padding:12px 14px;margin:10px 0;background:#1d1711}
 .pl b{font-size:17px;color:#f0d9a6}.pl .p{float:right;font-size:17px;color:#fff}.pl div{font-size:13.5px;line-height:1.75;margin-top:4px;color:#e9dfcb}
@@ -59,13 +59,13 @@ details.why{align-self:flex-start;max-width:86%;margin:-4px 0 6px 6px;font-size:
   <div id="bar"><textarea id="in" rows="1" placeholder="ここに書くか、マイクで話してください"></textarea><button id="mic" title="声で入力" aria-label="声で入力">🎙</button><button id="send" title="送る" aria-label="送る">➤</button></div>
   <div id="plans"></div>
 </div>
-<script src="assets/config.js?v=20261206b"></script>
-<script src="assets/ai.js?v=20261206b"></script>
-<script src="assets/pay.js?v=20261206b"></script>
-<script src="assets/bazi.js?v=20261206b"></script>
-<script src="assets/reading.js?v=20261206b"></script>
-<script src="assets/puppet.js?v=20261206b"></script>
-<script src="assets/faces.js?v=20261206b"></script>
+<script src="assets/config.js?v=20261206c"></script>
+<script src="assets/ai.js?v=20261206c"></script>
+<script src="assets/pay.js?v=20261206c"></script>
+<script src="assets/bazi.js?v=20261206c"></script>
+<script src="assets/reading.js?v=20261206c"></script>
+<script src="assets/puppet.js?v=20261206c"></script>
+<script src="assets/faces.js?v=20261206c"></script>
 <script>
 {
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -133,16 +133,15 @@ const WRAP=10,MAX=12;
 function count(){night++;LS('yosuga_used',JSON.stringify({d:today,n:night}));if(!member)LS('yosuga_trial','1');else if(night===1)PAY.useNight();}
 const FREE_N=3;/* 最初の夜の無料は3往復まで（サーバー側の FREE_TURNS と同じ値） */
 function canTalk(){return member||!trialUsed||night>0&&night<FREE_N&&LS('yosuga_trialday')===today;}
-function plans(){const draft=$('#in').value;$('#plans').innerHTML=`<h2>今夜も、先生とお話ししますか</h2>
-  <p>最初の夜の3往復は、ここまで無料でした。<br>続きは、PayPayで払うと、すぐにお話しできます。</p>
-  <div class="pl rec"><b>よすが会員</b><span class="p">980円</span><div>
-   ・30日間、五つの部屋の先生と、毎晩ひとつのご相談ができます<br>
-   ・先生は、あなたの鑑定（命式・手・お名前・星）と、これまでのご相談を覚えたうえで答えます<br>
-   ・鑑定書と「今夜の書き付け」を、鑑定帖にいくつでも残せます<br>
-   ・<b>ひと晩200円を5晩使うと1,000円。月に5晩以上なら、会員のほうがお得です</b></div><button class="buy" data-p="member">PayPayで 980円 払う</button></div>
+function plans(){const draft=$('#in').value,cur=PAY.pass(),up=cur&&cur.plan==='night';$('#plans').innerHTML=`<h2>${up?'会員に切り替えますか':'今夜も、先生とお話ししますか'}</h2>
+  <p>${up?'今夜の「ひと晩だけ」（200円）は、24時間のうちなら<b>差額の780円</b>で会員に切り替えられます。':'最初の夜の3往復は、ここまで無料でした。<br>続きは、PayPayで払うと、すぐにお話しできます。'}<br>どちらも、ひと晩に話せるのは最大12往復です。</p>
   <div class="pl"><b>ひと晩だけ</b><span class="p">200円</span><div>
-   ・今から24時間、先生にご相談できます<br>
-   ・「決める前に、一度だけ聞いてほしい」夜に</div><button class="buy" data-p="night">PayPayで 200円 払う</button></div>
+   ・今から24時間、今夜のご相談の続きを先生と話せます（最大12往復）<br>
+   ・24時間のうちなら、差額780円で会員に切り替えられます</div>${up?'':'<button class="buy" data-p="night">PayPayで 200円 払う</button>'}</div>
+  <div class="pl rec"><b>よすが会員</b><span class="p">980円</span><div>
+   ・30日間、毎晩ひとつのご相談ができます（ひと晩最大12往復。五つの部屋どれでも）<br>
+   ・先生が、あなたの鑑定とこれまでのご相談、毎日の一歩の記録を覚えたうえで答えます<br>
+   ・ひと晩200円を5晩使うと1,000円。月に5晩以上なら、会員のほうが安くなります</div>${up?'<button class="buy" data-p="upgrade">PayPayで 差額780円 払う</button>':'<button class="buy" data-p="member">PayPayで 980円 払う</button>'}</div>
   <p id="paymsg" class="fine" aria-live="polite"></p>
   <p class="fine">お支払いはPayPayです（PayPay残高のほか、PayPayに登録したクレジットカードでも払えます）。スマホではPayPayアプリが開き、パソコンではQRコードが出ます。<br>
   どれも1回きりのお支払いで、自動で更新・引き落としされることはありません。解約の手続きも要りません。表示はすべて税込です。<br>
@@ -156,11 +155,11 @@ function plans(){const draft=$('#in').value;$('#plans').innerHTML=`<h2>今夜も
     if(j&&j.error==='pay_not_configured'){$('#paymsg').textContent='いまはお支払いの準備中です（PayPayの加盟店審査が済みしだい払えるようになります）。';if(window.YOSUGA_DEMO!==false)$('#demo').hidden=false;}
     else $('#paymsg').textContent='お支払い画面を開けませんでした。少し時間をおいて、もう一度お試しください。';});
   $('#demo').onclick=()=>{member=true;LS('yosuga_member','1');$('#plans').classList.remove('on');$('#in').focus();};
-  $('#close').onclick=()=>{$('#plans').classList.remove('on');teller(bye());$('#bar').style.display='none';};}
+  $('#close').onclick=()=>{$('#plans').classList.remove('on');if(up)return;teller(bye());$('#bar').style.display='none';};}
 /* PayPayから戻ってきたとき：支払いが済んだかをサーバー経由でPayPayに確かめる */
 async function paidBack(){const id=PAY.pending();if(!id)return;const s=bubble('sys','お支払いを確かめています…');
   const r=await PAY.confirm(id);history.replaceState(null,'',location.pathname+'?room='+room);
-  if(r.ok){member=true;s.textContent=`お支払いが確認できました（${PAY.PLANS[r.plan].name}・${r.yen}円）。ありがとうございます。続きをどうぞ。`;const d=PAY.draft();if(d)$('#in').value=d;$('#bar').style.display='';}
+  if(r.ok){member=true;s.textContent=`お支払いが確認できました（${PAY.PLANS[r.plan].name}・${r.yen}円）。ありがとうございます。続きをどうぞ。`;if(r.plan==='night'){const u=document.createElement('a');u.href='#';u.className='nav';u.style.cssText='align-self:center;margin:6px 0;font-size:13px';u.textContent='24時間のうちなら、差額780円で会員に切り替えられます';u.onclick=e=>{e.preventDefault();plans();$('#plans').classList.add('on');};log.appendChild(u);}const d=PAY.draft();if(d)$('#in').value=d;$('#bar').style.display='';}
   else s.textContent=r.why==='canceled'?'お支払いは完了していません（取り消し、または期限切れ）。もう一度お試しください。':'まだお支払いが確認できません。PayPayで払い終えていれば、少し待ってからこのページを開き直してください（二重には請求されません）。';}
 const bye=()=>({palm:'今夜はここまでだ。あったかくして寝な。また明日、顔を見せておくれ。',shichu:'本日はここまでといたしましょう。どうぞ、ごゆっくりお休みくださいませ。また明日、お待ちしております。',
   seimei:'今日はここまでにしよう。名を大切に。また明日、続きを話しましょう。',astro:'今夜はここまでにしましょうね。窓の外の月を見てから、おやすみなさい。また明日の空の下で。',tarot:'今夜はここまでにしましょうね。カードは一晩おいてから、また引きましょう。おやすみなさい。'})[room]||'今日はここまでにしましょう。';

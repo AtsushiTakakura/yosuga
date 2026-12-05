@@ -6,7 +6,7 @@
 <title>星の間 — 星読みの書斎（試作）</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,500&family=Shippori+Mincho:wght@500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/base.css?v=20261206b">
+<link rel="stylesheet" href="assets/base.css?v=20261206c">
 <style>
 /* 星読みの書斎：紫紺と真鍮の金、羊皮紙。語りは夜空を閉じこめた硝子のような枠 */
 :root{--font:"Shippori Mincho","Cormorant Garamond","Hiragino Mincho ProN",serif;--shade:linear-gradient(rgba(8,6,28,.1),rgba(8,6,28,.5) 45%,rgba(6,4,22,.78));--brass:#d8b76e}
@@ -66,10 +66,10 @@ button.main,button.opt{border-radius:999px;border:1px solid var(--brass);backgro
   <div id="read"></div>
 </div>
 <script>window.ROOM={still:'assets/astro.jpg',idle:'assets/astro_idle_pp.mp4',clips:{draw:'assets/astro_act.mp4'},fx:'star',ambient:.05};</script>
-<script src="assets/stage.js?v=20261206b"></script>
-<script src="assets/reading.js?v=20261206b"></script>
-<script src="assets/consult.js?v=20261206b"></script>
-<script src="assets/bazi.js?v=20261206b"></script>
+<script src="assets/stage.js?v=20261206c"></script>
+<script src="assets/reading.js?v=20261206c"></script>
+<script src="assets/consult.js?v=20261206c"></script>
+<script src="assets/bazi.js?v=20261206c"></script>
 <script>
 {
 const SG=['牡羊座','牡牛座','双子座','蟹座','獅子座','乙女座','天秤座','蠍座','射手座','山羊座','水瓶座','魚座'];
@@ -138,7 +138,7 @@ async function run(){
     showRead(`<h1>星からの手紙</h1><p class="subt">${inp.y}年${inp.m}月${inp.d}日${inp.h===null?'（時刻不明・正午で計算）':` ${inp.h}時台`}・${esc(inp.city)}の空</p>${YOSUGA.top(ctx)}
      <ul class="ul">${B.map(b=>`<li><b>${b.k}　${SG[sign(b.l)]}（${b.role}）</b>${esc(txt(b))}</li>`).join('')}</ul>
      ${inp.h===null?'<div class="note">時刻がわからないため、上昇星座は出していません。月は1日に約13度動くので、星座の境目の日は前後の星座のこともあります。</div>':''}
-     <h2>今日の空と、あなたの星</h2><p class="msgp"><b style="color:#f6e8c0">今日の月は${SG[tm]}。${esc(sky[0])}。</b>${esc(sky[1])}<br><small style="opacity:.75">（今日の月とあなたの太陽の角度で見ています。上の「今宵のひと言」は、月の星座の元素とあなたの元素の相性で見ています）</small></p>
+     <h2>今日の空と、あなたの星</h2><p class="msgp"><b style="color:#f6e8c0">今日の月は${SG[tm]}。</b>あなたの太陽（${SG[ss]}）から見ると、${esc(sky[0])}です。<br><small style="opacity:.75">今日の過ごし方は、上の「今宵のひと言」と「今日できる一歩」をどうぞ。</small></p>
      <div class="lucky"><div class="t">今日のお守り（身の回りのもので）</div><div class="n">${esc(LUCKY[(ss*5+tm)%LUCKY.length])}</div><p>明日の空も、また見にいらっしゃい</p></div>
      ${YOSUGA.body(ctx)}<div style="text-align:center"><a class="back" href="index.html">館の入口へ戻る</a></div>`);YOSUGA.wire(ctx);}
 }

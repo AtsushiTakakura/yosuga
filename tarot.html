@@ -332,7 +332,7 @@ async function result(){
   try{const all=JSON.parse(localStorage.getItem('yosuga_last')||'{}');
     all.tarot={room:'タロット',worry:ws,el:null,chart:{sys:'tarot',genre:GN[genre],cards},t:Date.now(),text:cards.map(c=>`${c.pos}：${c.n}${c.rev?'（逆）':''}＝${c.m}`).join(' ／ ').slice(0,700)};
     localStorage.setItem('yosuga_last',JSON.stringify(all));
-    const a=JSON.parse(localStorage.getItem('yosuga_lines')||'[]');a.unshift({d:new Date().toDateString(),t:Date.now(),r:'tarot',room:'タロット',line:`助言のカード「${cards[6].n}」：${cards[6].s}`});localStorage.setItem('yosuga_lines',JSON.stringify(a.slice(0,30)));}catch(e){}
+    const a=JSON.parse(localStorage.getItem('yosuga_lines')||'[]');a.unshift({d:new Date().toDateString(),t:Date.now(),r:'tarot',room:'タロット',line:`助言のカード「${cards[6].n}」：${cards[6].m}`,tip:String(cards[6].s||'').replace(/てごらんなさい。?$/,'').replace(/。$/,'')});localStorage.setItem('yosuga_lines',JSON.stringify(a.slice(0,30)));}catch(e){}
   $('#savebk').onclick=e=>{try{const book=JSON.parse(localStorage.getItem('yosuga_book')||'[]');
     book.unshift({t:Date.now(),room:'タロット',title:'タロットの読み解き',html:`<h2>タロット（${esc(GN[genre])}）</h2><ul>${cards.map(c=>`<li><b>${esc(c.pos)}｜${esc(c.n)}${c.rev?'（逆）':''}</b> ${esc(c.m)}</li>`).join('')}</ul>`});
     localStorage.setItem('yosuga_book',JSON.stringify(book.slice(0,30)));e.target.textContent='鑑定帖にしまいました';e.target.disabled=true;}catch(x){}};

@@ -307,7 +307,7 @@ function overall(){const names=POS(genre),sh=SHORT(genre);
     p2=hs.length?`ただ、${hs.map(([d,i])=>`${names[i]}の${CARDS[d.idx].n}${d.rev?'（逆）':''}`).join('と、')}が、心の重さを映しています。急いで結論を出さず、ひとりで抱え込まないでくださいね。`:'ただ、今のカードに少し重さが出ています。急いで結論を出さないでくださいね。';
     p2+=`そのうえで、${sh[6]}の${CARDS[by(6).idx].n}${by(6).rev?'（逆）':''}が示すのは「${kw(by(6))}」。これを心に置いて動けば、流れは${tough(by(2))?'少しずつ':'すっと'}ほどけていきますよ。`;}
   else p2=`道をふさぐものは見当たりませんね。${sh[6]}の${CARDS[by(6).idx].n}が示す「${kw(by(6))}」を合言葉に、このまま進んでごらんなさい。`;
-  const p3=`${sh[5]}のカードは「${kw(by(5))}」、あなたの本心は「${kw(by(4))}」。${tough(by(4))||tough(by(5))?'気持ちの行き違いは、言葉ひとつでほどけるものですよ。':'心の向きはそろっていますよ。'}`;
+  const p3=`${names[5]}の位置には${CARDS[by(5).idx].n}${by(5).rev?'（逆）':''}、あなたの気持ちの位置には${CARDS[by(4).idx].n}${by(4).rev?'（逆）':''}が出ています。${tough(by(4))||tough(by(5))?'気持ちの行き違いは、言葉ひとつでほどけるものですよ。':'心の向きはそろっていますよ。'}`;
   const cnt={};dealt.forEach(d=>{const s=suitOf(d.idx);cnt[s]=(cnt[s]||0)+1;});
   const top=Object.entries(cnt).sort((a,b)=>b[1]-a[1])[0][0];const L=LUCKY[top][dealt.reduce((a,d)=>a+d.idx,0)%3];
   const majors=dealt.filter(d=>d.idx<22).length;

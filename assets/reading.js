@@ -125,7 +125,7 @@ function tarotMemo(c,t){
   return{facts:L,keys:K,timing:['タロットは時期を言い切らない。「このままの未来」の位置のカードを、近い先の流れとして扱う。月日の断定はしない'],words:['カード',...c.cards.map(x=>x.n)]};}
 function memo(chart,q){if(!chart)return null;const t=topic(q);
   const m=chart.sys==='shichu'?shichuMemo(chart,t):chart.sys==='palm'?palmMemo(chart,t):chart.sys==='seimei'?seimeiMemo(chart,t):chart.sys==='astro'?astroMemo(chart,t):chart.sys==='tarot'?tarotMemo(chart,t):null;
-  if(!m)return null;if(chart.note&&!/^(palm|seimei)$/.test(chart.sys))m.timing.push('鑑定書でお伝えした流れ：'+chart.note+'（これと食い違うことは言わない）');if(/^(palm|seimei)$/.test(chart.sys))m.timing.push('この占術では、月や時期の話をしない。答えは持ち味と「今の'+(chart.sys==='palm'?'手':'名前')+'の性質」から言う。');m.topic=t;m.tname=TNAME[t];
+  if(!m)return null;const rel=/^(love|family|child|friend)$/.test(t);if(rel)m.timing=m.timing.filter(x=>!/月ごとの巡り|追い風|攻め|守り|自力|与える/.test(x));if(chart.note&&!rel&&!/^(palm|seimei)$/.test(chart.sys))m.timing.push('鑑定書でお伝えした流れ：'+chart.note+'（これと食い違うことは言わない）');if(rel&&!/^(palm|seimei|tarot)$/.test(chart.sys))m.timing.push('この相談（人との関係）では、月の巡り（追い風・攻め・守りなど）を言わない。月の巡りは暮らし全般の目安で、相手の気持ちは表さないため。');if(/^(palm|seimei)$/.test(chart.sys))m.timing.push('この占術では、月や時期の話をしない。答えは持ち味と「今の'+(chart.sys==='palm'?'手':'名前')+'の性質」から言う。');m.topic=t;m.tname=TNAME[t];
   m.text=`【この質問の鑑定メモ（${TNAME[t]}）】\n◆この方の${chart.sys==='shichu'?'命式':chart.sys==='palm'?'手':chart.sys==='seimei'?'名前':chart.sys==='tarot'?'引いたカード':'星の配置'}\n- ${m.facts.join('\n- ')}${m.keys.length?'\n◆占術の見立て\n- '+m.keys.join('\n- '):''}\n◆時期\n- ${m.timing.join('\n- ')}`;
   return m;}
 /* 鑑定書に載せる「この方の〇〇で見ると」（相談の種類ごと、AIを使わず決まりだけで作る） */

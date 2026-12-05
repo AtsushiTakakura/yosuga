@@ -59,13 +59,13 @@ details.why{align-self:flex-start;max-width:86%;margin:-4px 0 6px 6px;font-size:
   <div id="bar"><textarea id="in" rows="1" placeholder="ここに書くか、マイクで話してください"></textarea><button id="mic" title="声で入力" aria-label="声で入力">🎙</button><button id="send" title="送る" aria-label="送る">➤</button></div>
   <div id="plans"></div>
 </div>
-<script src="assets/config.js?v=20261205h"></script>
-<script src="assets/ai.js?v=20261205h"></script>
-<script src="assets/pay.js?v=20261205h"></script>
-<script src="assets/bazi.js?v=20261205h"></script>
-<script src="assets/reading.js?v=20261205h"></script>
-<script src="assets/puppet.js?v=20261205h"></script>
-<script src="assets/faces.js?v=20261205h"></script>
+<script src="assets/config.js?v=20261205i"></script>
+<script src="assets/ai.js?v=20261205i"></script>
+<script src="assets/pay.js?v=20261205i"></script>
+<script src="assets/bazi.js?v=20261205i"></script>
+<script src="assets/reading.js?v=20261205i"></script>
+<script src="assets/puppet.js?v=20261205i"></script>
+<script src="assets/faces.js?v=20261205i"></script>
 <script>
 {
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -168,7 +168,7 @@ const bye=()=>({palm:'今夜はここまでだ。あったかくして寝な。�
 const RULES=`【答え方（必ず守る）】
 - あなたは占い師。答えは必ず下の「鑑定メモ」に基づく。メモはこの方の${({palm:'手',shichu:'命式',seimei:'名前',astro:'星の配置',tarot:'7枚のカード'})[room]||'鑑定'}から、占術の決まりで導いた見立てである。
 - 次の順で、話し言葉の4文以内（全体で220字以内。スマホの吹き出し1つに収まる長さ）。箇条書き・記号・見出しは使わない。
-  1. 1文目は「結論から言うと、」で始め、質問そのものに答える（名前を呼ぶのはよいが、気持ちの受けとめや前置きはこの文の前に置かない）。「進めてよい寄り／いったん確かめる／待つ」「残る寄り／動く寄り」「大事に思っている／揺れている／まだ読めない」のように、どちらに傾くかと、その条件を言い切る（断定はせず「〜寄り」「〜なら」で）。相手の気持ちを聞かれたら、${({tarot:'「相手の気持ち」の位置のカード',palm:'感情線',shichu:'配偶者を表す星',seimei:'地格',astro:'第7ハウスと金星'})[room]||'鑑定'}から言う。
+  1. 1文目は「${({palm:'手を見る限り、',shichu:'命式から申し上げますと、',seimei:'名の数から言えば、',astro:'星の配置から言うと、',tarot:'カードの答えは、'})[room]||'結論から言うと、'}」で始め、質問そのものに答える（名前を呼ぶのはよいが、気持ちの受けとめや前置きはこの文の前に置かない）。二択の質問（残る／動く、進める／やめる など）には、どちらか一方だけを選んで「〜寄り」と言い、その条件を添える。「あるいは」「どちらも」「〜しつつ〜」で両方を取らない。相手の気持ちを聞かれたら「大事に思っている寄り／気持ちが揺れている／${room==='tarot'?'カード':'鑑定'}からはまだ読めない」のどれかで答え、${room==='tarot'?'「相手の気持ち」の位置のカードから読み、カードが示せるのはここまで、という範囲も言う':'根拠から読む'}。
   2. その答えの根拠：メモにある占術の言葉を1つか2つ使い、すぐにやさしく言い換える。鑑定書に書いた文をそのまま言い直さず、メモの中でまだ使っていない要素（${({palm:'線の細部（向き・長さ・枝）',shichu:'日支・食神・大運など官星以外の星',seimei:'総格・地格など、まだ触れていない格',astro:'月星座・まだ触れていない天体やハウス',tarot:'位置どうしの組み合わせ（例：妨げと助言）'})[room]||'まだ使っていない要素'}）を優先する。
   3. この方だからこその一手：根拠から導いた行動を1つ。「いつ」「誰に／何に」「何をするか」まで具体的に。言葉で伝える行動なら、そのまま使える一言の例を「」で添える。相談者が話した事情（相手・家族・仕事など）に合わせる。
   4. 必要なときだけ、時期をひと言（メモの「時期」が質問に関係するときに限る）。時期を言わない答えでもよい。
@@ -194,8 +194,9 @@ function cross(q){try{const all=JSON.parse(localStorage.getItem('yosuga_last')||
 function system(q){const m=last&&last.chart?READING.memo(last.chart,q):null;const ns=notes(),xs=cross(q);
   const r=last?`\n【この方の直近の鑑定】部屋：${last.room}／そのときのご相談：${last.worry}`:'';
   const past=ns.length?`\n【これまでのご相談（先生が覚えていること）】\n${ns.map(x=>'- '+new Date(x.t).toLocaleDateString('ja-JP',{month:'numeric',day:'numeric'})+'：'+x.text).join('\n')}\n前回の一手がどうだったか、自然に一度だけ尋ねてよい。`:'';
+  let tl='';try{const L=JSON.parse(localStorage.getItem('yosuga_lines')||'[]').find(o=>o.r===room&&o.d===new Date().toDateString());if(L)tl=`\n【今日この部屋でこの方に出したひと言】「${L.line}」${L.tip?'／今日できる一歩：'+L.tip:''}\nこれと逆のことを言わない（例：ひと言が「人を頼る」なら「一人で抱える」方向の助言はしない）。`;}catch(e){}
   const xr=xs.length?`\n【ほかの部屋でこの方が受けた鑑定】\n- ${xs.join('\n- ')}\nこれは参考情報。答えの根拠は必ずこの部屋の占術だけで述べ、ほかの部屋の言葉（感情線・画数・命式・星座・カードなど）や「ほかの部屋の見立て」には触れない。`:'';
-  return {m,text:`${C.sys}\nいまは占いの館「よすが」で、相談者と一対一で話している。${r}${past}${xr}\n\n${m?m.text:''}\n\n${RULES.replace('{NAME}',C.call(name||'お客'))}`};}
+  return {m,text:`${C.sys}\nいまは占いの館「よすが」で、相談者と一対一で話している。${r}${past}${tl}${xr}\n\n${m?m.text:''}\n\n${RULES.replace('{NAME}',C.call(name||'お客'))}`};}
 const hist=[];let busy=false;
 async function send(){const t=$('#in').value.trim();if(!t||busy)return;$('#in').value='';if(rec)rec.stop();
   if(!name){name=t.replace(/(です|と申します|だよ|です。)$/,'').slice(0,12);try{localStorage.setItem('yosuga_name',name);}catch(e){}bubble('u',t);await pause(500);teller(C.go(name));if(Q0){$('#in').value=Q0;}return;}
@@ -209,7 +210,7 @@ async function send(){const t=$('#in').value.trim();if(!t||busy)return;$('#in').
     /* 鑑定メモの根拠を一言も使っていなければ、1回だけ書き直させる */
     /* 1文目で結論を言っていない、または鑑定メモの根拠を使っていなければ、1回だけ書き直させる */
     const head=(a.match(/[^。！？!?]+[。！？!?]?/g)||[a]).slice(0,2).join('');
-    if(sy.m&&(!/結論/.test(head)||!READING.grounded(a,sy.m)))a=String(await AI.chat(sy.text+'\n\n【書き直し】前の答えは、1文目で結論を言っていないか、鑑定メモの根拠を使っていなかった。1文目を「結論から言うと、」で始めて質問に答え、メモの占術の言葉を使った根拠→一手の順で答え直す。',hist.slice(-12),turn)).trim();
+    if(sy.m&&(!/結論|限り|申し上げますと|から言えば|から言うと|答えは/.test(head)||/あるいは|どちらも/.test(head)||!READING.grounded(a,sy.m)))a=String(await AI.chat(sy.text+'\n\n【書き直し】前の答えは、1文目で結論を言っていないか、鑑定メモの根拠を使っていなかった。1文目の決まった書き出しで質問に答え（二択なら一方だけを選ぶ）、メモの占術の言葉を使った根拠→一手の順で答え直す。',hist.slice(-12),turn)).trim();
     a=trim(a);ty.remove();hist.push({role:'assistant',content:a});teller(a);basis(sy.m);count();tonight(a);
     if(night>=MAX){keep(a);$('#bar').style.display='none';bubble('sys','今夜のお話は、ここまでです。「今夜の書き付け」を鑑定帖にしまいました。続きは、また明日の夜に。');}}
   catch(e){ty.remove();if(e&&e.error==='need_pass'){hist.pop();log.lastChild.remove();$('#in').value=t;member=false;if(e.why==='trial_used'||e.why==='trial_full')LS('yosuga_trial','1');busy=false;plans();return;}
@@ -217,7 +218,7 @@ async function send(){const t=$('#in').value.trim();if(!t||busy)return;$('#in').
   busy=false;}
 /* 長すぎる返事は、文の切れ目で短くする（最後の締めのひと言は残す） */
 function trim(a){a=String(a).replace(/必ず|絶対に|絶対/g,'きっと');if(a.length<=280)return a;const ss=a.match(/[^。！？!?]+[。！？!?」』]*/g)||[a];if(ss.length<=4)return a;const keep=[ss[0],...ss.slice(-3)];return keep.join('').trim();}
-function basis(m){if(!m)return;const d=document.createElement('details');d.className='why';const it=[...m.facts.filter(x=>/^この相談は|第\d+ハウス|線は|格（/.test(x)),...m.keys,...m.timing.filter(x=>!/^(鑑定書で|この占術では)/.test(x))].map(x=>String(x).replace(/（\d+点）/g,'').replace(/（この3つ以外の月の話はしない）/g,'').replace(/この方/g,'あなた'));
+function basis(m){if(!m)return;const d=document.createElement('details');d.className='why';const it=[...m.facts.filter(x=>/^この相談は|第\d+ハウス|線は|格（/.test(x)),...m.keys,...m.timing.filter(x=>!/^(鑑定書で|この占術では|この相談（人との関係）では)/.test(x))].map(x=>String(x).replace(/（\d+点）/g,'').replace(/（この3つ以外の月の話はしない）/g,'').replace(/この方/g,'あなた'));
   d.innerHTML='<summary>この答えの根拠（'+m.tname+'）</summary><ul>'+it.map(x=>'<li>'+x.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'})[c])+'</li>').join('')+'</ul>';setTimeout(()=>{log.appendChild(d);log.scrollTop=log.scrollHeight;},1200);}
 function tonight(a){try{const n=JSON.parse(localStorage.getItem('yosuga_notes')||'[]');if(n[0]&&n[0].room===room&&n[0].d===today)n.shift();const q=hist.filter(x=>x.role==='user').map(x=>x.content).slice(0,2).join('／');n.unshift({t:Date.now(),d:today,room,text:('相談：'+q).slice(0,80)+'／先生の答え：'+String(a).slice(-90)});localStorage.setItem('yosuga_notes',JSON.stringify(n.slice(0,20)));}catch(e){}}
 function note(a){try{const q=hist.filter(x=>x.role==='user').map(x=>x.content).slice(0,2).join('／');const n=JSON.parse(localStorage.getItem('yosuga_notes')||'[]');n.unshift({t:Date.now(),room,text:('相談：'+q).slice(0,80)+'／先生の一手：'+String(a).slice(-90)});localStorage.setItem('yosuga_notes',JSON.stringify(n.slice(0,20)));}catch(e){}}

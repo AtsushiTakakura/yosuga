@@ -6,7 +6,7 @@
 <title>星の間 — 星読みの書斎（試作）</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,500&family=Shippori+Mincho:wght@500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/base.css?v=20261205h">
+<link rel="stylesheet" href="assets/base.css?v=20261205i">
 <style>
 /* 星読みの書斎：紫紺と真鍮の金、羊皮紙。語りは夜空を閉じこめた硝子のような枠 */
 :root{--font:"Shippori Mincho","Cormorant Garamond","Hiragino Mincho ProN",serif;--shade:linear-gradient(rgba(8,6,28,.1),rgba(8,6,28,.5) 45%,rgba(6,4,22,.78));--brass:#d8b76e}
@@ -66,10 +66,10 @@ button.main,button.opt{border-radius:999px;border:1px solid var(--brass);backgro
   <div id="read"></div>
 </div>
 <script>window.ROOM={still:'assets/astro.jpg',idle:'assets/astro_idle_pp.mp4',clips:{draw:'assets/astro_act.mp4'},fx:'star',ambient:.05};</script>
-<script src="assets/stage.js?v=20261205h"></script>
-<script src="assets/reading.js?v=20261205h"></script>
-<script src="assets/consult.js?v=20261205h"></script>
-<script src="assets/bazi.js?v=20261205h"></script>
+<script src="assets/stage.js?v=20261205i"></script>
+<script src="assets/reading.js?v=20261205i"></script>
+<script src="assets/consult.js?v=20261205i"></script>
+<script src="assets/bazi.js?v=20261205i"></script>
 <script>
 {
 const SG=['牡羊座','牡牛座','双子座','蟹座','獅子座','乙女座','天秤座','蠍座','射手座','山羊座','水瓶座','魚座'];
@@ -129,7 +129,7 @@ async function run(){
   [...M.children].forEach(c=>c.onclick=()=>{const b=B[+c.dataset.i];[...M.children].forEach(x=>x.classList.toggle('sel',x===c));c.animate([{transform:'scale(1)'},{transform:'scale(1.12) rotate(360deg)'},{transform:'scale(1)'}],{duration:800});burstAt(c,600);
     say(`${b.k}は${SG[sign(b.l)]}（${b.role}）`,txt(b),fin);$('#go2').onclick=final;});
   say('三つの星が、あなたの前に','気になる星に触れてごらんなさい',fin);$('#go2').onclick=final;
-  function final(){const now=new Date(),tm=sign(moonLon(jdFromJst(now.getFullYear(),now.getMonth()+1,now.getDate(),now.getHours()+now.getMinutes()/60))),ss=sign(B[0].l),df=(tm-ss+12)%12;
+  function final(){const now=new Date(),tm=sign(moonLon(now.getTime()/86400000+2440587.5))/* 端末の時計の時刻そのもの（時差に左右されない） */,ss=sign(B[0].l),df=(tm-ss+12)%12;
     const sky=df===0?['月があなたの星座に入る日','自分らしさが自然に伝わります。気になっていた人に声をかけてみて。']:[4,8].includes(df)?['追い風の日','頼まれごとは早めに引き受けて。動いた分だけ返ってきます。']:
       [2,10].includes(df)?['小さな追い風の日','新しい人と話すと、いい知らせにつながります。']:[3,9].includes(df)?['少し向かい風の日','言葉が強く出やすい日。返事はひと呼吸おいてから。']:df===6?['人との間で揺れる日','相手の話を最後まで聞くと、話がまとまります。']:['穏やかな日','いつもの段取りを丁寧に。小さな整理が明日を軽くします。'];
     const WE=['火','地','風','水'],el=WE[ss%4];

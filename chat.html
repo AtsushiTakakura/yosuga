@@ -59,13 +59,13 @@ details.why{align-self:flex-start;max-width:86%;margin:-4px 0 6px 6px;font-size:
   <div id="bar"><textarea id="in" rows="1" placeholder="ここに書くか、マイクで話してください"></textarea><button id="mic" title="声で入力" aria-label="声で入力">🎙</button><button id="send" title="送る" aria-label="送る">➤</button></div>
   <div id="plans"></div>
 </div>
-<script src="assets/config.js?v=20261206f"></script>
-<script src="assets/ai.js?v=20261206f"></script>
-<script src="assets/pay.js?v=20261206f"></script>
-<script src="assets/bazi.js?v=20261206f"></script>
-<script src="assets/reading.js?v=20261206f"></script>
-<script src="assets/puppet.js?v=20261206f"></script>
-<script src="assets/faces.js?v=20261206f"></script>
+<script src="assets/config.js?v=20261206g"></script>
+<script src="assets/ai.js?v=20261206g"></script>
+<script src="assets/pay.js?v=20261206g"></script>
+<script src="assets/bazi.js?v=20261206g"></script>
+<script src="assets/reading.js?v=20261206g"></script>
+<script src="assets/puppet.js?v=20261206g"></script>
+<script src="assets/faces.js?v=20261206g"></script>
 <script>
 {
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -147,7 +147,7 @@ function plans(){const draft=$('#in').value,cur=PAY.pass(),up=cur&&cur.plan==='n
   どれも1回きりのお支払いで、自動で更新・引き落としされることはありません。解約の手続きも要りません。表示はすべて税込です。<br>
   ご相談は、ひと晩あたり最大12往復までです。上限が近づくと、先生がその夜の「一手」をまとめて締めくくります（画面に残り回数は出しません）。<br>
   人の占い師に相談するチャット占いは、1分100円台からが一般的です（2026年12月時点の各社の料金表示より）。よすがの先生はAIで、鑑定の決まりに沿って答えます。夜11時を過ぎたら、先生は早めにお話を締めくくり、休むことをおすすめします。<br>
-  <a href="tokushoho.html">特定商取引法に基づく表示</a></p>
+  <a href="tokushoho.html">特定商取引法に基づく表示</a>　<a href="kiyaku.html">ご利用にあたって</a>　<a href="privacy.html">プライバシー</a></p>
   <button class="x" id="demo" hidden>試作なので、会員として続けてみる</button><button class="x" id="close">今日はここまでにする</button>`;
   $('#plans').classList.add('on');
   $('#plans').querySelectorAll('.buy').forEach(b=>b.onclick=async()=>{const all=$('#plans').querySelectorAll('.buy');all.forEach(x=>x.disabled=true);$('#paymsg').textContent='PayPayのお支払い画面を開いています…';

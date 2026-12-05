@@ -300,6 +300,8 @@ function overall(){const names=POS(genre),sh=SHORT(genre);
   const by=k=>dealt[k];
   const hard=dealt.map((d,i)=>[d,i]).filter(([d])=>tough(d)), soft=dealt.map((d,i)=>[d,i]).filter(([d])=>!tough(d));
   const G={全般:'暮らし',仕事:'仕事',恋愛:'恋'}[genre];
+  const nb=soft.length,nh=hard.length;
+  const p0=nh===0?`7枚のうち、重い札は一枚もありません。流れはまっすぐですよ。`:nb===0?`7枚すべてに重さが出ています。今は動くより、自分をいたわる時ですよ。`:`7枚のうち、明るい札が${nb}枚、重い札が${nh}枚。良い兆しと重さが同時に出ているのは、気持ちが揺れているしるし。白黒を急がず、一つずつ確かめていく時ですよ。`;
   let p1=`いまのあなたの${G}は、「${kw(by(0))}」の流れの中にありますよ。`;
   p1+=`少し前の「${kw(by(1))}」が、今につながっているのでしょうね。`;
   let p2='';
@@ -312,9 +314,9 @@ function overall(){const names=POS(genre),sh=SHORT(genre);
   const top=Object.entries(cnt).sort((a,b)=>b[1]-a[1])[0][0];const L=LUCKY[top][dealt.reduce((a,d)=>a+d.idx,0)%3];
   const majors=dealt.filter(d=>d.idx<22).length;
   return `<div class="ov"><h1>総合結果</h1><p class="sub">${esc(GN[genre])}についての読み解き</p>
-   <h2>7枚のカードが告げること</h2><ul>${dealt.map((d,i)=>`<li><img src="${img(d.idx)}" class="${d.rev?'r':''}" alt=""><div><b>${esc(names[i])}｜${esc(CARDS[d.idx].n)}${d.rev?'（逆）':''}</b>${esc(text(d.idx,d.rev).m)}${i===3&&!tough(d)?'<em class="pz">妨げの位置に出た明るいカードは、「この良さが行き過ぎること・頼りすぎること」がつまずきの元、と読みます。</em>':''}</div></li>`).join('')}</ul>
+   <h2>7枚のカードが告げること</h2><ul>${dealt.map((d,i)=>`<li><img src="${img(d.idx)}" class="${d.rev?'r':''}" alt=""><div><b>${esc(names[i])}｜${esc(CARDS[d.idx].n)}${d.rev?'（逆）':''}</b>${/相手/.test(names[i])?esc(`お相手の心に映っているのは「${kw(d)}」。`):esc(text(d.idx,d.rev).m)}${i===3&&!tough(d)?'<em class="pz">妨げの位置に出た明るいカードは、「この良さが行き過ぎること・頼りすぎること」がつまずきの元、と読みます。</em>':''}</div></li>`).join('')}</ul>
    <h2>今日のあなたへ</h2>${majors>=4?`<p class="msgp">大アルカナが${majors}枚。今回のことは、あなたの暮らしの大きな節目に関わっていますよ。</p>`:''}
-   <p class="msgp">${esc(p1)}</p><p class="msgp">${esc(p2)}</p><p class="msgp">${esc(p3)}</p>
+   <p class="msgp">${esc(p0)}</p><p class="msgp">${esc(p1)}</p><p class="msgp">${esc(p2)}</p><p class="msgp">${esc(p3)}</p>
    <div class="lucky"><div class="t">今日の開運アイテム</div><div class="n">${esc(L[0])}</div><p>${esc(L[1])}</p></div>
    <h2>1枚ずつの読み解き</h2></div>`;}
 async function result(){

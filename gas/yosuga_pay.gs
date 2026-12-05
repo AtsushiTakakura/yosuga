@@ -153,13 +153,13 @@ function testPayCreate() {
 
 /* ---- チャットの利用確認（サーバー側）----
  * スクリプトプロパティ PAY_ENFORCE が '1' のときだけ働く（PayPay本番開始と同時に '1' にする。試作中は空のまま）。
- * ・無料：その端末の最初の夜（日本時間の1日）だけ、FREE_TURNS 回まで
+ * ・無料：その端末の最初の夜（日本時間の1日）だけ、FREE_TURNS 回（3往復）まで
  * ・ひと晩／会員：通行証の期限内、1日 NIGHT_TURNS 回まで
  * ・回数券：通行証の期限内、使った夜が nights 夜まで（夜ごとに NIGHT_TURNS 回）
  * ・書き直し（同じ質問への2回目の呼び出し）は1回まで同じ質問として数える
  * 限界：端末の識別はページが作る乱数なので、ブラウザのデータを消せば無料をもう一度使える。全体の上限 DAILY_LIMIT で費用は抑える。
  */
-const FREE_TURNS = 12, NIGHT_TURNS = 12, GATE_KEEP_DAYS = 60;
+const FREE_TURNS = 3, NIGHT_TURNS = 12, GATE_KEEP_DAYS = 60;
 function gate_(p, req, enforce) {
   if (!enforce) return null;
   const did = String(req.did || '');

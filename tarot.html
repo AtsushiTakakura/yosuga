@@ -327,7 +327,7 @@ async function result(){
   r.innerHTML=overall()+dealt.map((d,i)=>cardBlock(d,i,false)).join('')+
    `<div class="note2">タロットは、引くたびに結果が変わる占いです。生年月日や名前の占いと違い、その夜のあなたの気持ちと流れを映します。同じことを何度も引き直すより、一晩おいてからまた引いてみてください。</div>
     <p class="qh">このカードの続きを、先生に聞いてみる</p><div class="qs">${qs.map(q=>`<a class="q" href="chat.html?room=tarot&q=${encodeURIComponent(q)}">${esc(q)}</a>`).join('')}</div>
-    <div class="acts"><a class="main" href="chat.html?room=tarot" style="display:inline-block;line-height:26px">自分の言葉で相談する</a><p class="end" style="margin:0"><span style="font-size:12px;color:#bfb390">最初のご相談は無料です</span></p>
+    <div class="acts"><a class="main" href="chat.html?room=tarot" style="display:inline-block;line-height:26px">自分の言葉で相談する</a><p class="end" style="margin:0"><span style="font-size:12px;color:#bfb390">最初の夜は3往復まで無料です</span></p>
     <button class="sub2" id="savebk">この7枚を鑑定帖にしまう</button><a class="sub2" href="index.html">館の入口へ戻る</a></div>`;
   try{const all=JSON.parse(localStorage.getItem('yosuga_last')||'{}');
     all.tarot={room:'タロット',worry:ws,el:null,chart:{sys:'tarot',genre:GN[genre],cards},t:Date.now(),text:cards.map(c=>`${c.pos}：${c.n}${c.rev?'（逆）':''}＝${c.m}`).join(' ／ ').slice(0,700)};

@@ -4,7 +4,8 @@
 <link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="assets/icon180.png"><meta name="theme-color" content="#0b0907"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="よすが">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>占い処 よすが（試作）</title>
+<title>占い処 よすが｜手相・四柱推命・姓名判断・西洋占星術・タロット</title>
+<!--og--><meta name="description" content="五つの部屋で占い、先生に続きを相談できるスマホの占い処。毎晩「今宵のひと言」が変わります。最初の相談は無料。"><link rel="canonical" href="https://atsushitakakura.github.io/yosuga/"><meta property="og:type" content="website"><meta property="og:site_name" content="占い処 よすが"><meta property="og:title" content="占い処 よすが｜手相・四柱推命・姓名判断・西洋占星術・タロット"><meta property="og:description" content="五つの部屋で占い、先生に続きを相談できるスマホの占い処。毎晩「今宵のひと言」が変わります。最初の相談は無料。"><meta property="og:url" content="https://atsushitakakura.github.io/yosuga/"><meta property="og:image" content="https://atsushitakakura.github.io/yosuga/assets/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><!--/og-->
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
@@ -105,7 +106,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b0907;font-family:"S
     <a class="room" href="astro.html" style="animation-delay:0.35s"><span class="face"><img src="assets/face_astro.jpg" alt=""></span><b>西洋占星術</b><span class="go" aria-hidden="true">›</span></a>
     <a class="room" href="tarot.html" style="animation-delay:0.45s"><span class="face"><img src="assets/face_tarot.jpg" alt=""></span><b>タロット占い</b><span class="go" aria-hidden="true">›</span></a>
     <div class="room soon" style="animation-delay:.55s"><span class="face"><span>？</span></span><b>次の部屋を 支度中</b></div>
-    <p class="foot"><a href="kiyaku.html">ご利用にあたって</a>　<a href="privacy.html">プライバシー</a>　<a href="tokushoho.html">特定商取引法の表示</a></p>
+    <p class="foot"><a href="kiyaku.html">ご利用にあたって</a>　<a href="privacy.html">プライバシー</a>　<a href="tokushoho.html">特定商取引法の表示</a><br><a href="cards/">タロット78枚の意味</a></p>
   </div>
   <div id="book"></div>
   <canvas id="fx"></canvas>
@@ -121,7 +122,7 @@ const DAILY=['答えを急がなくていい夜です。明日の自分に、少
  '迷っているのは、どちらも大切だから。今夜は決めなくていいのです。','誰かに優しくできた日は、それだけで十分な一日です。','明日は、いつもより五分だけ早く起きて、窓を開けてみて。','言えなかった言葉は、手紙のつもりで書き留めておきましょう。',
  '疲れているときに見える景色は、本当より少し暗く見えるもの。','今のあなたに必要なのは、正解より、温かい飲み物かもしれません。','変わらない毎日も、少しずつ根を張っている時間です。','一人で抱えてきたものを、誰か一人にだけ話してみて。',
  '今夜の月は、あなたが思うより、ずっと近くにあります。','好きなことを一つ、明日の予定に書き足してみましょう。','頑張りすぎた日は、早く眠ることがいちばんの開運です。'];
-{const d=new Date(),k=(d.getFullYear()*372+d.getMonth()*31+d.getDate())%DAILY.length;$('#daily span').textContent=DAILY[k];}
+const TODAY_LINE=(()=>{const d=new Date(),k=(d.getFullYear()*372+d.getMonth()*31+d.getDate())%DAILY.length;return DAILY[k];})();$('#daily span').textContent=TODAY_LINE;
 /* 今日のあなた：各部屋で出た「あなたの要素」と、今日の日の気（日干支）・今日の月の星座から、毎日変わるひと言を出す */
 const GEN=['木','火','土','金','水'],relE=(me,mo)=>{const a=GEN.indexOf(me),b=GEN.indexOf(mo);if(a===b)return'self';if((b+1)%5===a)return'help';if((a+1)%5===b)return'give';if((a+2)%5===b)return'take';return'press';};
 const relW=(me,mo)=>{if(me===mo)return'self';const ok={火:'風',風:'火',地:'水',水:'地'},sq={火:'水',水:'火',地:'風',風:'地'};if(ok[me]===mo)return'help';if(sq[me]===mo)return'press';return me==='火'||me==='風'?'take':'give';};
@@ -142,13 +143,16 @@ function todayHtml(){const now=new Date(),y=now.getFullYear(),m=now.getMonth()+1
   if(L.astro){const k=relW(L.astro.el,mEl);rows.push(['西洋占星術',`今日の月は${SG[ms]}（${mEl}）。あなたの「${L.astro.el}」とは【${KN[k]}】`,DK[k][1-v]]);}
   if(L.seimei){const k=relE(L.seimei.el,tEl);rows.push(['姓名判断',`今日の日の気「${tEl}」と、あなたの名の五行「${L.seimei.el}」は【${KN[k]}】`,DK[k][v]]);}
   if(L.palm){const k=relW(L.palm.el,mEl);rows.push(['手相',`今日の月は${SG[ms]}（${mEl}）。${L.palm.el}の手のあなたとは【${KN[k]}】`,DK[k][v]]);}
-  let visits=1;try{const vv=JSON.parse(localStorage.getItem('yosuga_visit')||'{}');visits=vv.n||1;}catch(e){}
+  let visits=1;if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+try{const vv=JSON.parse(localStorage.getItem('yosuga_visit')||'{}');visits=vv.n||1;}catch(e){}
   return `<h2>今日のあなた</h2><p style="text-align:center;font-size:13px;color:#cdb688">${m}月${d}日・今日の日の干支「${dp.text}」・月は${SG[ms]}<br>この館に来てくださった日：${visits}日目</p>`+
    (rows.length?rows.map(r=>`<div class="it" style="cursor:default"><small>${r[0]}</small>${r[1]}<br>${r[2]}</div>`).join('')+
     `<p style="font-size:12.5px;text-align:center;color:#b9a985">あなたの要素は、各部屋の鑑定で出たものを使っています。ひと言は毎日かわります。<br>まだ受けていない部屋で鑑定すると、ここに増えていきます。</p>`
-   :'<p style="text-align:center">どれか一つの部屋で鑑定を受けると、<br>ここに毎日「今日のあなた」が届くようになります。</p>')+'<button class="x">閉じる</button>';}
+   :'<p style="text-align:center">どれか一つの部屋で鑑定を受けると、<br>ここに毎日「今日のあなた」が届くようになります。</p>')+`<p style="text-align:center;margin:14px 0 0"><small style="color:#cdb688">今宵のよすが</small><br>「${TODAY_LINE}」</p><button class="x" id="share">このひと言を誰かに送る</button>`+(matchMedia('(display-mode: standalone)').matches||navigator.standalone?'':`<p style="font-size:12.5px;text-align:center;color:#b9a985;margin-top:14px">毎晩のひと言を開きやすくするには、ホーム画面に追加してください。<br>iPhone：共有ボタン → 「ホーム画面に追加」／Android：︙ → 「ホーム画面に追加」</p>`)+'<button class="x">閉じる</button>';}
 try{const vv=JSON.parse(localStorage.getItem('yosuga_visit')||'{}'),td=new Date().toDateString();if(vv.d!==td)localStorage.setItem('yosuga_visit',JSON.stringify({d:td,n:(vv.n||0)+1}));}catch(e){}
-$('#daily').onclick=()=>{book.innerHTML=todayHtml();book.classList.add('on');book.scrollTop=0;book.querySelector('.x').onclick=()=>book.classList.remove('on');};
+$('#daily').onclick=()=>{book.innerHTML=todayHtml();book.classList.add('on');book.scrollTop=0;book.querySelector('.x:not(#share)').onclick=()=>book.classList.remove('on');book.querySelector('#share').onclick=shareLine;};
+/* ひと言を送る：スマホの共有メニュー（LINE・X・メッセージ等）。無い端末ではLINEの送る画面を開く。送るのは今日のひと言とURLだけ（鑑定内容や名前は送らない） */
+function shareLine(){const url='https://atsushitakakura.github.io/yosuga/',text=`今宵のよすが「${TODAY_LINE}」\n占い処 よすが`;if(navigator.share){navigator.share({title:'占い処 よすが',text,url}).catch(()=>{});}else{window.open('https://social-plugins.line.me/lineit/share?url='+encodeURIComponent(url)+'&text='+encodeURIComponent(text),'_blank','noopener');}}
 /* 答え合わせ：前の日に先生がくれた「今宵のひと言」が当たったかを聞く。外れた日こそ、先生に理由を聞ける */
 (function(){const el=$('#check');let a=[];try{a=JSON.parse(localStorage.getItem('yosuga_lines')||'[]');}catch(e){}
   const today=new Date().toDateString(),x=a.find(o=>o.d!==today&&!o.ans&&Date.now()-o.t<7*864e5);if(!x)return;

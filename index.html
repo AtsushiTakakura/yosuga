@@ -90,7 +90,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b0907;font-family:"S
   <div id="book"></div>
   <canvas id="fx"></canvas>
 </div>
-<script src="assets/bazi.js?v=20261205e"></script>
+<script src="assets/bazi.js?v=20261205f"></script>
 <script>
 {
 const $=s=>document.querySelector(s),gate=$('#gate'),hall=$('#hall');
@@ -133,10 +133,10 @@ $('#daily').onclick=()=>{book.innerHTML=todayHtml();book.classList.add('on');boo
 (function(){const el=$('#check');let a=[];try{a=JSON.parse(localStorage.getItem('yosuga_lines')||'[]');}catch(e){}
   const today=new Date().toDateString(),x=a.find(o=>o.d!==today&&!o.ans&&Date.now()-o.t<7*864e5);if(!x)return;
   const dd=new Date(x.t),hit=a.filter(o=>o.ans==='hit').length,done=a.filter(o=>o.ans).length;
-  el.innerHTML=`<div class="chk"><small>${dd.getMonth()+1}月${dd.getDate()}日、${x.room}の先生のひと言</small><p>「${x.line}」</p><b>どうでしたか？</b><div class="row2"><button data-a="hit">当たっていた</button><button data-a="miss">ちょっと違った</button></div>${done?`<small>これまでの答え合わせ：${done}回中${hit}回「当たっていた」</small>`:''}</div>`;
+  el.innerHTML=`<div class="chk"><small>${dd.getMonth()+1}月${dd.getDate()}日、${x.room}の先生のひと言</small><p>「${x.line}」</p>${x.tip?`<p>今日の一歩：${x.tip}</p>`:''}<b>どうでしたか？</b><div class="row2"><button data-a="hit">やってみた・当てはまった</button><button data-a="miss">まだ・違った</button></div>${done?`<small>これまでの答え合わせ：${done}回中${hit}回「やってみた・当てはまった」</small>`:''}</div>`;
   el.querySelectorAll('button').forEach(b=>b.onclick=()=>{x.ans=b.dataset.a;try{localStorage.setItem('yosuga_lines',JSON.stringify(a));}catch(e){}
-    const q=encodeURIComponent(`${dd.getMonth()+1}月${dd.getDate()}日のひと言「${x.line}」が、${x.ans==='hit'?'当たっていました。この流れを続けるには？':'ちょっと違った気がします。なぜでしょう？'}`);
-    el.innerHTML=`<div class="chk"><p>${x.ans==='hit'?'よかった。その流れを、今日も少しだけ続けてみてください。':'教えてくださって、ありがとうございます。違った理由は、先生に聞くと分かることがあります。'}</p><a class="go2" href="chat.html?room=${x.r}&q=${q}">${x.ans==='hit'?'この流れの続きを先生に聞く':'違った理由を先生に聞く'}</a><small>最初のご相談は無料です</small></div>`;});})();
+    const q=encodeURIComponent(`${dd.getMonth()+1}月${dd.getDate()}日のひと言「${x.line}」が、${x.ans==='hit'?'やってみました（当てはまりました）。この続きは？':'まだできていない／違った気がします。どうしたらいい？'}`);
+    el.innerHTML=`<div class="chk"><p>${x.ans==='hit'?'よかった。次に来たとき、先生はこの続きから読みます。':'教えてくださって、ありがとうございます。次は無理のない一歩から読みます。'}</p><a class="go2" href="chat.html?room=${x.r}&q=${q}">${x.ans==='hit'?'この流れの続きを先生に聞く':'どうしたらいいか先生に聞く'}</a><small>最初のご相談は無料です</small></div>`;});})();
 /* 鑑定帖：この端末にしまった鑑定書を読み返す */
 const book=$('#book');
 function bookList(){let a=[];try{a=JSON.parse(localStorage.getItem('yosuga_book')||'[]');}catch(e){}

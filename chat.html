@@ -7,6 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Zen+Old+Mincho:wght@400;700&display=swap" rel="stylesheet">
 <style>
+.talk .qs{display:flex;flex-direction:column;gap:8px}.talk .q{display:block;padding:11px 14px;border:1.5px solid #d9b977;border-radius:12px;text-decoration:none;color:#f3e3bd;background:rgba(20,12,4,.6);font-size:14.5px;line-height:1.5}.talk .q::before{content:"💬 "}
 /* 占い師が正面に座り、下半分が会話の窓。文字でも声でも聞ける */
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%;background:#000;overflow:hidden;font-family:"Zen Old Mincho","Hiragino Mincho ProN","Yu Mincho",serif;color:#f1e6cc}
@@ -57,13 +58,13 @@ details.why{align-self:flex-start;max-width:86%;margin:-4px 0 6px 6px;font-size:
   <div id="bar"><textarea id="in" rows="1" placeholder="ここに書くか、マイクで話してください"></textarea><button id="mic" title="声で入力" aria-label="声で入力">🎙</button><button id="send" title="送る" aria-label="送る">➤</button></div>
   <div id="plans"></div>
 </div>
-<script src="assets/config.js?v=20261205e"></script>
-<script src="assets/ai.js?v=20261205e"></script>
-<script src="assets/pay.js?v=20261205e"></script>
-<script src="assets/bazi.js?v=20261205e"></script>
-<script src="assets/reading.js?v=20261205e"></script>
-<script src="assets/puppet.js?v=20261205e"></script>
-<script src="assets/faces.js?v=20261205e"></script>
+<script src="assets/config.js?v=20261205f"></script>
+<script src="assets/ai.js?v=20261205f"></script>
+<script src="assets/pay.js?v=20261205f"></script>
+<script src="assets/bazi.js?v=20261205f"></script>
+<script src="assets/reading.js?v=20261205f"></script>
+<script src="assets/puppet.js?v=20261205f"></script>
+<script src="assets/faces.js?v=20261205f"></script>
 <script>
 {
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -161,18 +162,19 @@ async function paidBack(){const id=PAY.pending();if(!id)return;const s=bubble('s
   if(r.ok){member=true;s.textContent=`お支払いが確認できました（${PAY.PLANS[r.plan].name}・${r.yen}円）。ありがとうございます。続きをどうぞ。`;const d=PAY.draft();if(d)$('#in').value=d;$('#bar').style.display='';}
   else s.textContent=r.why==='canceled'?'お支払いは完了していません（取り消し、または期限切れ）。もう一度お試しください。':'まだお支払いが確認できません。PayPayで払い終えていれば、少し待ってからこのページを開き直してください（二重には請求されません）。';}
 const bye=()=>({palm:'今夜はここまでだ。あったかくして寝な。また明日、顔を見せておくれ。',shichu:'本日はここまでといたしましょう。どうぞ、ごゆっくりお休みくださいませ。また明日、お待ちしております。',
-  seimei:'今日はここまでにしよう。名を大切に。また明日、続きを話しましょう。',astro:'今夜はここまでにしましょうね。窓の外の月を見てから、おやすみなさい。また明日の空の下で。'})[room]||'今日はここまでにしましょう。';
+  seimei:'今日はここまでにしよう。名を大切に。また明日、続きを話しましょう。',astro:'今夜はここまでにしましょうね。窓の外の月を見てから、おやすみなさい。また明日の空の下で。',tarot:'今夜はここまでにしましょうね。カードは一晩おいてから、また引きましょう。おやすみなさい。'})[room]||'今日はここまでにしましょう。';
 /* 占い師としての答え方。答えの中身は、質問ごとに占術の決まりで先に出した「鑑定メモ」から作らせる（AIに自由に一般論を言わせない） */
 const RULES=`【答え方（必ず守る）】
-- あなたは占い師。答えは必ず下の「鑑定メモ」に基づく。メモはこの方の${({palm:'手',shichu:'命式',seimei:'名前',astro:'星の配置'})[room]||'鑑定'}から、占術の決まりで導いた見立てである。
-- 次の順で、話し言葉の4文以内（全体で200字以内。スマホの吹き出し1つに収まる長さ）。箇条書き・記号・見出しは使わない。
-  1. 気持ちをひと言だけ受けとめる。
-  2. 鑑定の根拠：メモにある占術の言葉を1つか2つ使い（例：命式の「正官」、感情線、外格、土星）、すぐにやさしく言い換える。
-  3. 今の時期：メモの「時期」から、今どういう巡りかを言う。
-  4. この方の${({palm:'手',shichu:'命式',seimei:'名前',astro:'星'})[room]||'鑑定'}だからこその一手：メモの「占術の見立て」から導いた行動を1つ。「いつ（今夜・明日の朝・来月など、メモの時期に合わせて）」「誰に／何に」「何をするか」まで具体的に。言葉で伝える行動なら、そのまま使える一言の例を「」で添える。根拠と行動のつながりが分かるように言う。「信頼できる人に相談する」「一呼吸置く」のような誰にでも言える助言だけで終わらせない。
-  5. 前向きなひと言で締める。
+- あなたは占い師。答えは必ず下の「鑑定メモ」に基づく。メモはこの方の${({palm:'手',shichu:'命式',seimei:'名前',astro:'星の配置',tarot:'7枚のカード'})[room]||'鑑定'}から、占術の決まりで導いた見立てである。
+- 次の順で、話し言葉の4文以内（全体で220字以内。スマホの吹き出し1つに収まる長さ）。箇条書き・記号・見出しは使わない。
+  1. 最初の1文で、質問そのものに答える。「進める／待つ／いったん確かめる」「残る寄り／動く寄り」「脈はある／まだ読めない」のように、どちらに傾くかと、その条件を言い切る（断定はせず「〜寄り」「〜なら」で）。気持ちの受けとめは、この文の頭に短く添えるだけ。
+  2. その答えの根拠：メモにある占術の言葉を1つか2つ使い、すぐにやさしく言い換える。鑑定書に書いた文をそのまま言い直さず、メモの中でまだ使っていない要素（${({palm:'線の細部（向き・長さ・枝）',shichu:'日支・食神・大運など官星以外の星',seimei:'総格・地格など、まだ触れていない格',astro:'月星座・まだ触れていない天体やハウス',tarot:'位置どうしの組み合わせ（例：妨げと助言）'})[room]||'まだ使っていない要素'}）を優先する。
+  3. この方だからこその一手：根拠から導いた行動を1つ。「いつ」「誰に／何に」「何をするか」まで具体的に。言葉で伝える行動なら、そのまま使える一言の例を「」で添える。相談者が話した事情（相手・家族・仕事など）に合わせる。
+  4. 必要なときだけ、時期をひと言（メモの「時期」が質問に関係するときに限る）。時期を言わない答えでもよい。
+- 締めの決まり文句（「きっと道は開けます」「〜はずです」「温かい関係が築けます」など誰にでも言える励まし）で終わらない。一手か、次に確かめることで終わる。
+- 毎回同じ型・同じ言い回しにしない。とくに「追い風」「明日の朝」は、前の答えで使ったら次は使わない。
 - メモに無い占術の事実（ない星・ない線・ない画数・ない配置）を作らない。
-- 時期は、メモの「時期」に書かれたことだけを言う。月は「12月」「1月」のように月の名前で言い、メモにその月の巡りとして書かれた言葉だけを使う。メモにない月の話や、メモと違う巡り（追い風・守り・攻め・助けなど）を言わない。手相や姓名判断のように時期を示さない占術では、時期を作らず「今の手（名前）の状態」として言う。
+- 時期は、メモの「時期」に書かれたことだけを言う。月は「12月」「1月」のように月の名前で言い、メモにその月の巡りとして書かれた言葉だけを使う。メモにない月の話や、メモと違う巡り（追い風・守り・攻め・助けなど）を言わない。手相や姓名判断のように時期を示さない占術では、時期を作らず「今の手（名前）の性質」として言う。メモの時期が仕事向けの巡りでも、恋愛・家族の質問にそのまま流用しない。
 - 占術の根拠と結びつかない一般論（「コミュニケーションを大切に」「相手の立場に立って」など）だけで答えない。一般的な助言を言うなら、必ず根拠から言い換える。
 - 質問が漠然としていて深められないときは、相手の状況を1つだけ尋ねてよい（例：上司はどんなときに厳しいか）。
 - 相談者の名前（{NAME}）を時々呼ぶ。
@@ -190,7 +192,7 @@ function cross(q){try{const all=JSON.parse(localStorage.getItem('yosuga_last')||
 function system(q){const m=last&&last.chart?READING.memo(last.chart,q):null;const ns=notes(),xs=cross(q);
   const r=last?`\n【この方の直近の鑑定】部屋：${last.room}／そのときのご相談：${last.worry}`:'';
   const past=ns.length?`\n【これまでのご相談（先生が覚えていること）】\n${ns.map(x=>'- '+new Date(x.t).toLocaleDateString('ja-JP',{month:'numeric',day:'numeric'})+'：'+x.text).join('\n')}\n前回の一手がどうだったか、自然に一度だけ尋ねてよい。`:'';
-  const xr=xs.length?`\n【ほかの部屋でこの方が受けた鑑定】\n- ${xs.join('\n- ')}\n答えの根拠は必ずこの部屋の占術だけで述べる。ほかの部屋の言葉（感情線・画数・命式・星座・カードなど）を、自分の占術の言葉として混ぜない。同じことを示している場合だけ、最後に「（〇〇の部屋の見立てとも重なります）」と括弧で一言添える。重ならなければ触れない。`:'';
+  const xr=xs.length?`\n【ほかの部屋でこの方が受けた鑑定】\n- ${xs.join('\n- ')}\nこれは参考情報。答えの根拠は必ずこの部屋の占術だけで述べ、ほかの部屋の言葉（感情線・画数・命式・星座・カードなど）や「ほかの部屋の見立て」には触れない。`:'';
   return {m,text:`${C.sys}\nいまは占いの館「よすが」で、相談者と一対一で話している。${r}${past}${xr}\n\n${m?m.text:''}\n\n${RULES.replace('{NAME}',C.call(name||'お客'))}`};}
 const hist=[];let busy=false;
 async function send(){const t=$('#in').value.trim();if(!t||busy)return;$('#in').value='';if(rec)rec.stop();
@@ -202,7 +204,7 @@ async function send(){const t=$('#in').value.trim();if(!t||busy)return;$('#in').
     if(night+1>=WRAP||late&&night+1>=6)sy.text+=`\n【今夜の締めくくり】${night+1>=MAX-1?'これが今夜の最後の返事。':'そろそろ今夜のまとめに入る。'}質問に答えたうえで、今夜の話から「今夜の一手」を1つにまとめて伝え、続きは明日の夜にゆっくり聞くと、やさしく言って締める。${late?'夜も遅いので、休むことをすすめる。':''}`;
     let a=String(await AI.chat(sy.text,hist.slice(-12))).trim();
     /* 鑑定メモの根拠を一言も使っていなければ、1回だけ書き直させる */
-    if(sy.m&&!READING.grounded(a,sy.m))a=String(await AI.chat(sy.text+'\n\n【書き直し】前の答えは鑑定メモの根拠を使っていなかった。メモの占術の言葉を必ず使い、根拠→時期→一手の順で答え直す。',hist.slice(-12))).trim();
+    if(sy.m&&!READING.grounded(a,sy.m))a=String(await AI.chat(sy.text+'\n\n【書き直し】前の答えは鑑定メモの根拠を使っていなかった。メモの占術の言葉を必ず使い、質問への答え→根拠→一手の順で答え直す。',hist.slice(-12))).trim();
     a=trim(a);ty.remove();hist.push({role:'assistant',content:a});teller(a);basis(sy.m);count();tonight(a);
     if(night>=MAX){keep(a);$('#bar').style.display='none';bubble('sys','今夜のお話は、ここまでです。「今夜の書き付け」を鑑定帖にしまいました。続きは、また明日の夜に。');}}
   catch(e){ty.remove();bubble('sys',e&&e.code==='unavailable'?'いまは先生とお話しする回線がつながっていません（試作：AIのつなぎ先が未設定です）。':'少し混みあっているようです。時間をおいて、もう一度送ってください。');}
@@ -219,13 +221,17 @@ $('#send').onclick=send;$('#in').addEventListener('keydown',e=>{if(e.key==='Ente
 /* はじまり */
 (async()=>{await pause(600);
   if(!last||!last.chart){const RM={palm:'palm.html',shichu:'shichu.html',seimei:'seimei.html',astro:'astro.html',tarot:'tarot.html'};
-    teller(({palm:'話す前に、まず手を見せてくれるかい。手を見ないで何か言うのは、ただの世間話だからね。',shichu:'お話の前に、まず命式を拝見させてくださいませ。命式を見ずに申し上げるのは、占いではございませんので。',seimei:'まず、お名前を拝見させてください。名を見ずに答えるのは、占いではないからね。',astro:'お話の前に、あなたの生まれた日の星を見せてくださいね。星を見ずにお答えするのは、占いではありませんもの。'})[room]);
+    teller(({palm:'話す前に、まず手を見せてくれるかい。手を見ないで何か言うのは、ただの世間話だからね。',shichu:'お話の前に、まず命式を拝見させてくださいませ。命式を見ずに申し上げるのは、占いではございませんので。',seimei:'まず、お名前を拝見させてください。名を見ずに答えるのは、占いではないからね。',astro:'お話の前に、あなたの生まれた日の星を見せてくださいね。星を見ずにお答えするのは、占いではありませんもの。',tarot:'まずはカードを引いてからにしましょうね。カードを見ずにお話しするのは、占いではありませんから。'})[room]);
     const a=document.createElement('a');a.className='nav';a.href=(RM[room]||'index.html')+'?then=chat';a.textContent='先に鑑定を受ける';a.style.cssText='align-self:center;margin:8px 0';log.appendChild(a);$('#bar').style.display='none';return;}
   bubble('sys',`さきほどの鑑定（${last.room}）をもとにお話しします。鑑定書でのご相談は「${last.worry}」でしたが、今夜はほかのことでも大丈夫です。この部屋の先生はAIで、あなたの鑑定の結果に沿って答えます`);
   await paidBack();
   if(name){teller(`${C.call(name)}、${({palm:'また来たね。今夜は何を聞きたい？',shichu:'お待ちしておりました。ご質問の内容をどうぞ。',seimei:'ようこそ。今日は何を考えましょうか。',astro:'今夜もようこそ。星に尋ねたいことをどうぞ。',tarot:'今夜もいらっしゃい。カードの続きを話しましょうね。'})[room]}`);}
   else teller(C.ask);
   if(Q0&&name){$('#in').value=Q0;}
+  else if(name){const X=({palm:'手',shichu:'命式',seimei:'名前',astro:'星',tarot:'カード'})[room]||'鑑定',W=String(last.worry||'').replace('とくに決めずに全体を','全体の運');
+    const qs=document.createElement('div');qs.className='talk';qs.style.cssText='align-self:stretch;margin:4px 0';
+    qs.innerHTML='<div class="qs">'+[`「${W}」について、結論から教えてください`,`私の${X}で、いちばん頼りになるところは？`,`今の私が、いちばん気をつけることは？`].map(q=>`<a class="q" href="#">${q.replace(/[&<>]/g,'')}</a>`).join('')+'</div>';
+    qs.querySelectorAll('a').forEach(a=>a.onclick=e=>{e.preventDefault();$('#in').value=a.textContent;qs.remove();$('#in').focus();});setTimeout(()=>{log.appendChild(qs);log.scrollTop=log.scrollHeight;},900);}
   if(!(await AI.available()))bubble('sys','※試作：AIのつなぎ先が未設定のため、ここから先の会話はまだ動きません。');})();
 }
 </script>

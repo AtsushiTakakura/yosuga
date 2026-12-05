@@ -94,6 +94,7 @@
   #read .sub2{background:transparent;border:1px solid rgba(216,184,120,.6);color:#ecd59c;border-radius:99px;padding:10px 16px;font:inherit;font-size:14px;cursor:pointer}
   #read a.main{display:inline-block;min-width:70%;padding:12px 18px;border-radius:999px;border:1.5px solid var(--gold);background:linear-gradient(#2a1d0c,#140d05);color:#f3dfa8;font-weight:700}
   #read .note2{font-size:12.5px;color:#bfb390;border:1px dashed rgba(216,184,120,.45);border-radius:10px;padding:8px 10px;margin:0 0 14px;line-height:1.7}
+.pz{display:block;margin-top:4px;font-size:12.5px;opacity:.85;font-style:normal}
 </style>
 </head>
 <body>
@@ -298,16 +299,16 @@ function overall(){const names=POS(genre),sh=SHORT(genre);
   let p1=`いまのあなたの${G}は、「${kw(by(0))}」の流れの中にありますよ。`;
   p1+=`少し前の「${kw(by(1))}」が、今につながっているのでしょうね。`;
   let p2='';
-  if(hard.length){const h=hard.filter(([,i])=>i!==0).slice(0,2).map(([d])=>`「${kw(d)}」`).join('や');
-    p2=(h?`ただ、${h}の気配が重なりやすいときです。`:'ただ、少し気持ちが重くなりやすいときです。')+'焦って結論を出したり、ひとりで抱え込んだりするのは、あまり良くないでしょう。';
-    p2+=`しかし、${sh[6]}のカードが告げる「${kw(by(6))}」${tough(by(6))?'に気をつけて動けば':'を心に置けば'}、流れは${tough(by(2))?'少しずつ':'すっと'}良い方へ向かいますよ。`;}
-  else p2=`道をふさぐものは見当たりませんね。「${kw(by(6))}」を合言葉に、このまま進んでごらんなさい。`;
+  if(hard.length){const hs=hard.filter(([,i])=>i!==0).slice(0,2);
+    p2=hs.length?`ただ、${hs.map(([d,i])=>`${names[i]}の${CARDS[d.idx].n}${d.rev?'（逆）':''}`).join('と、')}が、心の重さを映しています。急いで結論を出さず、ひとりで抱え込まないでくださいね。`:'ただ、今のカードに少し重さが出ています。急いで結論を出さないでくださいね。';
+    p2+=`そのうえで、${sh[6]}の${CARDS[by(6).idx].n}${by(6).rev?'（逆）':''}が示すのは「${kw(by(6))}」。これを心に置いて動けば、流れは${tough(by(2))?'少しずつ':'すっと'}ほどけていきますよ。`;}
+  else p2=`道をふさぐものは見当たりませんね。${sh[6]}の${CARDS[by(6).idx].n}が示す「${kw(by(6))}」を合言葉に、このまま進んでごらんなさい。`;
   const p3=`${sh[5]}のカードは「${kw(by(5))}」、あなたの本心は「${kw(by(4))}」。${tough(by(4))||tough(by(5))?'気持ちの行き違いは、言葉ひとつでほどけるものですよ。':'心の向きはそろっていますよ。'}`;
   const cnt={};dealt.forEach(d=>{const s=suitOf(d.idx);cnt[s]=(cnt[s]||0)+1;});
   const top=Object.entries(cnt).sort((a,b)=>b[1]-a[1])[0][0];const L=LUCKY[top][dealt.reduce((a,d)=>a+d.idx,0)%3];
   const majors=dealt.filter(d=>d.idx<22).length;
   return `<div class="ov"><h1>総合結果</h1><p class="sub">${esc(GN[genre])}についての読み解き</p>
-   <h2>7枚のカードが告げること</h2><ul>${dealt.map((d,i)=>`<li><img src="${img(d.idx)}" class="${d.rev?'r':''}" alt=""><div><b>${esc(names[i])}｜${esc(CARDS[d.idx].n)}${d.rev?'（逆）':''}</b>${esc(text(d.idx,d.rev).m)}</div></li>`).join('')}</ul>
+   <h2>7枚のカードが告げること</h2><ul>${dealt.map((d,i)=>`<li><img src="${img(d.idx)}" class="${d.rev?'r':''}" alt=""><div><b>${esc(names[i])}｜${esc(CARDS[d.idx].n)}${d.rev?'（逆）':''}</b>${esc(text(d.idx,d.rev).m)}${i===3&&!tough(d)?'<em class="pz">妨げの位置に出た明るいカードは、「この良さが行き過ぎること・頼りすぎること」がつまずきの元、と読みます。</em>':''}</div></li>`).join('')}</ul>
    <h2>今日のあなたへ</h2>${majors>=4?`<p class="msgp">大アルカナが${majors}枚。今回のことは、あなたの暮らしの大きな節目に関わっていますよ。</p>`:''}
    <p class="msgp">${esc(p1)}</p><p class="msgp">${esc(p2)}</p><p class="msgp">${esc(p3)}</p>
    <div class="lucky"><div class="t">今日の開運アイテム</div><div class="n">${esc(L[0])}</div><p>${esc(L[1])}</p></div>

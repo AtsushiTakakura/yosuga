@@ -44,6 +44,8 @@ function doPost(e) {
     if (pay) return out_(pay);
     const key = key_(p);
     if (!key) return out_({ error: 'not_configured' });
+    // チャットの利用確認（PAY_ENFORCE='1' のときだけ。無料の夜・通行証・回数券をサーバーで確かめる）
+    if (req.kind === 'chat') { const g = gate_(p, req, p.getProperty('PAY_ENFORCE') === '1'); if (g) return out_(g); }
 
     // 1日の上限（全体）。超えたら止める
     const today = Utilities.formatDate(new Date(), 'Asia/Tokyo', 'yyyyMMdd');

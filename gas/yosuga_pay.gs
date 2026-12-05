@@ -150,3 +150,87 @@ function testPayCreate() {
   const p = PropertiesService.getScriptProperties();
   Logger.log(JSON.stringify(payCreate_(p, { plan: 'night', room: 'shichu', back: 'https://atsushitakakura.github.io/yosuga/chat.html' })));
 }
+
+/* ---- チャットの利用確認（サーバー側）----
+ * スクリプトプロパティ PAY_ENFORCE が '1' のときだけ働く（PayPay本番開始と同時に '1' にする。試作中は空のまま）。
+ * ・無料：その端末の最初の夜（日本時間の1日）だけ、FREE_TURNS 回まで
+ * ・ひと晩／会員：通行証の期限内、1日 NIGHT_TURNS 回まで
+ * ・回数券：通行証の期限内、使った夜が nights 夜まで（夜ごとに NIGHT_TURNS 回）
+ * ・書き直し（同じ質問への2回目の呼び出し）は1回まで同じ質問として数える
+ * 限界：端末の識別はページが作る乱数なので、ブラウザのデータを消せば無料をもう一度使える。全体の上限 DAILY_LIMIT で費用は抑える。
+ */
+const FREE_TURNS = 12, NIGHT_TURNS = 12, GATE_KEEP_DAYS = 60;
+function gate_(p, req, enforce) {
+  if (!enforce) return null;
+  const did = String(req.did || '');
+  if (!/^[0-9a-f]{32}$/.test(did)) return { error: 'need_pass', why: 'no_device' };
+  const day = Utilities.formatDate(new Date(), 'Asia/Tokyo', 'yyyyMMdd');
+  const turn = String(req.turn || '').slice(0, 40);
+  const lock = LockService.getScriptLock(); lock.waitLock(5000);
+  try {
+    gateClean_(p, day);
+    let pass = null;
+    if (req.pass) { const o = verify_(p, String(req.pass)); if (o && o.exp > Date.now()) pass = o; }
+    let key, limit;
+    if (pass) {
+      if (pass.plan === 'pack') {
+        const k = 'pn_' + pass.id, v = JSON.parse(p.getProperty(k) || '{"d":[]}');
+        if (v.d.indexOf(day) < 0) {
+          if (v.d.length >= pass.nights) return { error: 'need_pass', why: 'pack_used' };
+          v.d.push(day); v.exp = pass.exp; p.setProperty(k, JSON.stringify(v));
+        }
+      }
+      key = 'pt_' + pass.id + '_' + day; limit = NIGHT_TURNS;
+    } else {
+      const dk = 'd_' + did; let first = p.getProperty(dk);
+      if (!first) { first = day; p.setProperty(dk, day); }
+      if (first !== day) return { error: 'need_pass', why: 'trial_used' };
+      key = 'ft_' + did + '_' + day; limit = FREE_TURNS;
+    }
+    const a = String(p.getProperty(key) || '0||0').split('|');
+    let n = Number(a[0]), last = a[1], calls = Number(a[2]);
+    if (turn && turn === last) { if (calls >= 2) return { error: 'need_pass', why: 'retry_limit' }; calls++; }
+    else { if (n >= limit) return { error: 'need_pass', why: pass ? 'night_full' : 'trial_full' }; n++; last = turn; calls = 1; }
+    p.setProperty(key, [n, last, calls].join('|'));
+    return null;
+  } finally { lock.releaseLock(); }
+}
+/* 1日1回、古い記録を消す（当日以外の回数、期限切れの回数券、GATE_KEEP_DAYS日より前の端末記録） */
+function gateClean_(p, day) {
+  if (p.getProperty('gate_gc') === day) return;
+  const all = p.getProperties(), old = Utilities.formatDate(new Date(Date.now() - GATE_KEEP_DAYS * 86400000), 'Asia/Tokyo', 'yyyyMMdd');
+  Object.keys(all).forEach(function (k) {
+    if (/^(ft|pt)_/.test(k) && k.slice(-8) !== day) p.deleteProperty(k);
+    else if (/^pn_/.test(k)) { try { if (JSON.parse(all[k]).exp < Date.now()) p.deleteProperty(k); } catch (e) { p.deleteProperty(k); } }
+    else if (/^d_/.test(k) && all[k] < old) p.deleteProperty(k);
+  });
+  p.setProperty('gate_gc', day);
+}
+/** 動作確認：エディタから実行。試験用の端末・通行証で無料／ひと晩／回数券の判定を確かめ、試験の記録は消す */
+function testGate() {
+  const p = PropertiesService.getScriptProperties(), log = [];
+  const did = 'f'.repeat(31) + '0', did2 = 'e'.repeat(31) + '0';
+  const day = Utilities.formatDate(new Date(), 'Asia/Tokyo', 'yyyyMMdd');
+  const r = (req) => { const g = gate_(p, req, true); return g ? g.why : 'ok'; };
+  log.push('端末IDなし→' + r({}));
+  log.push('無料1回目→' + r({ did: did, turn: 't1' }));
+  log.push('同じ質問の書き直し→' + r({ did: did, turn: 't1' }));
+  log.push('書き直し2回目→' + r({ did: did, turn: 't1' }));
+  for (let i = 2; i <= FREE_TURNS; i++) r({ did: did, turn: 't' + i });
+  log.push('無料の上限超え→' + r({ did: did, turn: 'tx' }));
+  p.setProperty('d_' + did2, '20000101');
+  log.push('2日目以降の無料→' + r({ did: did2, turn: 'a' }));
+  log.push('にせの通行証→' + r({ did: did2, turn: 'b', pass: 'abc.def' }));
+  const night = sign_(p, { id: 'testnight001', plan: 'night', exp: Date.now() + 86400000, nights: 0 });
+  log.push('ひと晩の通行証→' + r({ did: did2, turn: 'c', pass: night }));
+  const expd = sign_(p, { id: 'testexpd0001', plan: 'night', exp: Date.now() - 1000, nights: 0 });
+  log.push('期限切れの通行証→' + r({ did: did2, turn: 'd', pass: expd }));
+  const pack = sign_(p, { id: 'testpack0001', plan: 'pack', exp: Date.now() + 86400000, nights: 4 });
+  p.setProperty('pn_testpack0001', JSON.stringify({ d: ['20000101', '20000102', '20000103', '20000104'], exp: Date.now() + 86400000 }));
+  log.push('4夜使い切った回数券→' + r({ did: did2, turn: 'e', pass: pack }));
+  p.setProperty('pn_testpack0001', JSON.stringify({ d: ['20000101'], exp: Date.now() + 86400000 }));
+  log.push('残りのある回数券→' + r({ did: did2, turn: 'f', pass: pack }));
+  ['d_' + did, 'd_' + did2, 'ft_' + did + '_' + day, 'ft_' + did2 + '_' + day, 'pt_testnight001_' + day, 'pt_testpack0001_' + day, 'pn_testpack0001'].forEach(k => p.deleteProperty(k));
+  Logger.log(log.join('\n'));
+  return log;
+}

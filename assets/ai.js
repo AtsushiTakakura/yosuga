@@ -14,8 +14,11 @@ async function shrink(file,max=1024){const img=await createImageBitmap(file);con
 let apiOK=true;
 async function post(body){if(!window.YOSUGA_API||!apiOK)return null;
   try{const r=await fetch(window.YOSUGA_API,{method:'POST',body:JSON.stringify(body)});return await r.json();}catch(e){apiOK=false;return null;}}
-async function chat(system,messages){/* messages:[{role:'user'|'assistant',content}] */
-  const j=await post({kind:'chat',tag:window.YOSUGA_TAG||'',system,messages});if(j){if(j.error)throw j;return j.text;}
+/* この端末の識別（乱数。サーバーが無料の夜と回数を確かめるのに使う。個人を特定する情報ではない） */
+function did(){try{let d=localStorage.getItem('yosuga_did');if(!/^[0-9a-f]{32}$/.test(d||'')){const a=new Uint8Array(16);crypto.getRandomValues(a);d=[...a].map(x=>x.toString(16).padStart(2,'0')).join('');localStorage.setItem('yosuga_did',d);}return d;}catch(e){return'';}}
+async function chat(system,messages,turn){/* messages:[{role:'user'|'assistant',content}]。turn：同じ質問の書き直しは同じ値 */
+  let pass='';try{pass=localStorage.getItem('yosuga_pass')||'';}catch(e){}
+  const j=await post({kind:'chat',tag:window.YOSUGA_TAG||'',system,messages,did:did(),pass,turn:turn||''});if(j){if(j.error)throw j;return j.text;}
   const s=await sample();if(!s)throw{code:'unavailable'};
   const res=await s([{role:'user',content:system+'\n\n（ここから会話）'},{role:'assistant',content:'承知しました。'},...messages],{modelTier:'quick',cache:false});return res.text;}
 async function vision(prompt,blob){

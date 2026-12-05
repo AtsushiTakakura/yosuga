@@ -7,6 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Zen+Old+Mincho:wght@400;700&display=swap" rel="stylesheet">
 <style>
+.hear{margin-top:6px;padding:4px 10px;border:1px solid currentColor;border-radius:99px;background:transparent;color:inherit;font:inherit;font-size:12.5px;opacity:.8;cursor:pointer}
 .talk .qs{display:flex;flex-direction:column;gap:8px}.talk .q{display:block;padding:11px 14px;border:1.5px solid #d9b977;border-radius:12px;text-decoration:none;color:#f3e3bd;background:rgba(20,12,4,.6);font-size:14.5px;line-height:1.5}.talk .q::before{content:"💬 "}
 /* 占い師が正面に座り、下半分が会話の窓。文字でも声でも聞ける */
 *{box-sizing:border-box;min-width:0}
@@ -58,13 +59,13 @@ details.why{align-self:flex-start;max-width:86%;margin:-4px 0 6px 6px;font-size:
   <div id="bar"><textarea id="in" rows="1" placeholder="ここに書くか、マイクで話してください"></textarea><button id="mic" title="声で入力" aria-label="声で入力">🎙</button><button id="send" title="送る" aria-label="送る">➤</button></div>
   <div id="plans"></div>
 </div>
-<script src="assets/config.js?v=20261205f"></script>
-<script src="assets/ai.js?v=20261205f"></script>
-<script src="assets/pay.js?v=20261205f"></script>
-<script src="assets/bazi.js?v=20261205f"></script>
-<script src="assets/reading.js?v=20261205f"></script>
-<script src="assets/puppet.js?v=20261205f"></script>
-<script src="assets/faces.js?v=20261205f"></script>
+<script src="assets/config.js?v=20261205g"></script>
+<script src="assets/ai.js?v=20261205g"></script>
+<script src="assets/pay.js?v=20261205g"></script>
+<script src="assets/bazi.js?v=20261205g"></script>
+<script src="assets/reading.js?v=20261205g"></script>
+<script src="assets/puppet.js?v=20261205g"></script>
+<script src="assets/faces.js?v=20261205g"></script>
 <script>
 {
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -103,7 +104,7 @@ $('#say').onclick=()=>{voiceOn=!voiceOn;try{localStorage.setItem('yosuga_voice',
 function speak(t){if(!voiceOn||!synth)return;synth.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='ja-JP';u.pitch=C.pitch;u.rate=C.rate;
   const ja=synth.getVoices().filter(v=>/ja/i.test(v.lang));if(ja.length)u.voice=ja[0];u.onstart=()=>{$('#who').classList.add('talk');if(pup)pup.talk(true);};u.onend=()=>{$('#who').classList.remove('talk');if(pup)pup.talk(false);};synth.speak(u);}
 function teller(t){const d=bubble('t','');speak(t);let i=0;if(pup)pup.talk(true);
-  const step=()=>{i+=2;d.textContent=t.slice(0,i);log.scrollTop=log.scrollHeight;if(i<t.length)setTimeout(step,70);else if(pup&&!(voiceOn&&synth&&synth.speaking))pup.talk(false);};step();return d;}
+  const step=()=>{i+=2;d.textContent=t.slice(0,i);log.scrollTop=log.scrollHeight;if(i<t.length)setTimeout(step,70);else{if(pup&&!(voiceOn&&synth&&synth.speaking))pup.talk(false);if(synth&&t.length>20){const b=document.createElement('button');b.className='hear';b.type='button';b.textContent='🔈 読み上げる';b.onclick=()=>{const o=voiceOn;voiceOn=true;speak(t);voiceOn=o;};d.appendChild(document.createElement('br'));d.appendChild(b);}}};step();return d;}
 /* 声で入力（端末の音声認識） */
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rec=null,dict=null,dOn=false;
 /* claude.ai の中で見ているときは、その音声入力を使う（埋め込み画面ではマイクが使えないことがあるため） */
@@ -200,18 +201,20 @@ async function send(){const t=$('#in').value.trim();if(!t||busy)return;$('#in').
   if(!canTalk()){if(member){teller(bye());$('#bar').style.display='none';return;}bubble('u',t);$('#in').value=t;log.lastChild.remove();plans();return;}
   if(!member&&!trialUsed&&night===0)LS('yosuga_trialday',today);
   bubble('u',t);hist.push({role:'user',content:t});busy=true;const ty=bubble('t typing','');
+  const turn=Date.now().toString(36);
   try{const sy=system(t);const late=new Date().getHours()>=23||new Date().getHours()<5;
     if(night+1>=WRAP||late&&night+1>=6)sy.text+=`\n【今夜の締めくくり】${night+1>=MAX-1?'これが今夜の最後の返事。':'そろそろ今夜のまとめに入る。'}質問に答えたうえで、今夜の話から「今夜の一手」を1つにまとめて伝え、続きは明日の夜にゆっくり聞くと、やさしく言って締める。${late?'夜も遅いので、休むことをすすめる。':''}`;
-    let a=String(await AI.chat(sy.text,hist.slice(-12))).trim();
+    let a=String(await AI.chat(sy.text,hist.slice(-12),turn)).trim();
     /* 鑑定メモの根拠を一言も使っていなければ、1回だけ書き直させる */
-    if(sy.m&&!READING.grounded(a,sy.m))a=String(await AI.chat(sy.text+'\n\n【書き直し】前の答えは鑑定メモの根拠を使っていなかった。メモの占術の言葉を必ず使い、質問への答え→根拠→一手の順で答え直す。',hist.slice(-12))).trim();
+    if(sy.m&&!READING.grounded(a,sy.m))a=String(await AI.chat(sy.text+'\n\n【書き直し】前の答えは鑑定メモの根拠を使っていなかった。メモの占術の言葉を必ず使い、質問への答え→根拠→一手の順で答え直す。',hist.slice(-12),turn)).trim();
     a=trim(a);ty.remove();hist.push({role:'assistant',content:a});teller(a);basis(sy.m);count();tonight(a);
     if(night>=MAX){keep(a);$('#bar').style.display='none';bubble('sys','今夜のお話は、ここまでです。「今夜の書き付け」を鑑定帖にしまいました。続きは、また明日の夜に。');}}
-  catch(e){ty.remove();bubble('sys',e&&e.code==='unavailable'?'いまは先生とお話しする回線がつながっていません（試作：AIのつなぎ先が未設定です）。':'少し混みあっているようです。時間をおいて、もう一度送ってください。');}
+  catch(e){ty.remove();if(e&&e.error==='need_pass'){hist.pop();log.lastChild.remove();$('#in').value=t;member=false;if(e.why==='trial_used'||e.why==='trial_full')LS('yosuga_trial','1');busy=false;plans();return;}
+    bubble('sys',e&&e.code==='unavailable'?'いまは先生とお話しする回線がつながっていません（試作：AIのつなぎ先が未設定です）。':'少し混みあっているようです。時間をおいて、もう一度送ってください。');}
   busy=false;}
 /* 長すぎる返事は、文の切れ目で短くする（最後の締めのひと言は残す） */
 function trim(a){a=String(a).replace(/必ず|絶対に|絶対/g,'きっと');if(a.length<=280)return a;const ss=a.match(/[^。！？!?]+[。！？!?」』]*/g)||[a];if(ss.length<=4)return a;const keep=[ss[0],...ss.slice(-3)];return keep.join('').trim();}
-function basis(m){if(!m)return;const d=document.createElement('details');d.className='why';const it=[...m.facts.filter(x=>/^この相談は|第\d+ハウス|線は|格（/.test(x)),...m.keys,...m.timing.filter(x=>!/^鑑定書で/.test(x))].map(x=>String(x).replace(/（\d+点）/g,'').replace(/（この3つ以外の月の話はしない）/g,'').replace(/この方/g,'あなた'));
+function basis(m){if(!m)return;const d=document.createElement('details');d.className='why';const it=[...m.facts.filter(x=>/^この相談は|第\d+ハウス|線は|格（/.test(x)),...m.keys,...m.timing.filter(x=>!/^(鑑定書で|この占術では)/.test(x))].map(x=>String(x).replace(/（\d+点）/g,'').replace(/（この3つ以外の月の話はしない）/g,'').replace(/この方/g,'あなた'));
   d.innerHTML='<summary>この答えの根拠（'+m.tname+'）</summary><ul>'+it.map(x=>'<li>'+x.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'})[c])+'</li>').join('')+'</ul>';setTimeout(()=>{log.appendChild(d);log.scrollTop=log.scrollHeight;},1200);}
 function tonight(a){try{const n=JSON.parse(localStorage.getItem('yosuga_notes')||'[]');if(n[0]&&n[0].room===room&&n[0].d===today)n.shift();const q=hist.filter(x=>x.role==='user').map(x=>x.content).slice(0,2).join('／');n.unshift({t:Date.now(),d:today,room,text:('相談：'+q).slice(0,80)+'／先生の答え：'+String(a).slice(-90)});localStorage.setItem('yosuga_notes',JSON.stringify(n.slice(0,20)));}catch(e){}}
 function note(a){try{const q=hist.filter(x=>x.role==='user').map(x=>x.content).slice(0,2).join('／');const n=JSON.parse(localStorage.getItem('yosuga_notes')||'[]');n.unshift({t:Date.now(),room,text:('相談：'+q).slice(0,80)+'／先生の一手：'+String(a).slice(-90)});localStorage.setItem('yosuga_notes',JSON.stringify(n.slice(0,20)));}catch(e){}}

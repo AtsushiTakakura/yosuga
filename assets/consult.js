@@ -103,6 +103,7 @@ function worryHtml(ctx,w){const tm=timing(ctx.sys,ctx.el),e=EL[ctx.el];
   return`<div class="cons" id="cons" data-w="${w}"><h2>ご相談「${w}」について</h2>
    <p class="msgp">${ctx.voice.pre.replace('{w}',w)}</p>
    <p class="msgp"><b>あなたの持ち味：</b>${ctx.trait||e.s+'。'}</p>
+   ${(ctx.chart&&/^(palm|seimei)$/.test(ctx.chart.sys))?`<p class="fine">${ctx.chart.sys==='palm'?'手相':'姓名判断'}そのものは、時期ではなく持ち味を見る占いです。下の月の巡りは、あなたの${ctx.sys==='east'?'五行':'元素'}「${ctx.el}」と暦の相性から見た、暮らしの目安として添えています。</p>`:''}
    <div class="when"><div><span>この1か月（${mn(tm[0].d)}〜）</span><b>${KNAME[tm[0].k]}</b></div><div><span>来月（${mn(tm[1].d)}）</span><b>${KNAME[tm[1].k]}</b></div><div><span>3か月後（${mn(tm[2].d)}）</span><b>${KNAME[tm[2].k]}</b></div></div>
    <p class="msgp"><b>この1か月</b><small>（${ctx.el}のあなた × ${mn(tm[0].d)}の巡り）</small><b>：</b>${KIND[tm[0].k]}。${T[w][tm[0].k]}</p>
    <p class="msgp"><b>3か月後に向けて</b><small>（${ctx.el}のあなた × ${mn(tm[2].d)}の巡り）</small><b>：</b>${KIND[tm[2].k]}。${T[w][tm[2].k].split('。')[0]}。</p>
@@ -142,7 +143,7 @@ function body(ctx){const tm=timing(ctx.sys,ctx.el);
    <details class="basis" open><summary>今回の鑑定の根拠</summary><ul>${ctx.basis.map(b=>`<li>${b}</li>`).join('')}
    <li>時期の読み：${ctx.sys==='east'?`あなたの五行「${ctx.el}」と、各月の十二支の五行との生剋（相生・相剋）で見ています。${tm[0].src}、${tm[2].src}。月の切り替わりは節入り（毎月5〜8日ごろ）の目安です`:`あなたの元素「${ctx.el}」と、各月に太陽が通る星座の元素との相性で見ています。${tm[0].src}、${tm[2].src}`}。</li>
    <li>入力したお名前や生年月日は、この端末の中だけで計算し、どこにも送っていません。</li></ul></details>
-   <div class="talk"><p class="qh">この鑑定の続きを、先生に聞いてみる</p><div class="qs">${[`${mn(tm[1].d)}が「${KNAME[tm[1].k]}」なのは、私の${({shichu:'命式',palm:'手',seimei:'名前',astro:'星'}[ctx.chart&&ctx.chart.sys]||'鑑定')}のどこから？`,`「${ctx.worry.replace('とくに決めずに全体を','全体の運')}」で、今月まず何をすればいい？`,`今の私が、いちばん気をつけることは？`].map(q=>`<a class="q" href="chat.html?room=${KEY[ctx.room]}&q=${encodeURIComponent(q)}">${q}</a>`).join('')}</div><a class="chatgo" href="chat.html?room=${KEY[ctx.room]}">自分の言葉で相談する</a><p class="fine">最初のご相談は無料です。</p></div>
+   <div class="talk"><p class="qh">この鑑定の続きを、先生に聞いてみる</p><div class="qs">${[(ctx.chart&&/^(palm|seimei)$/.test(ctx.chart.sys))?`「${ctx.worry.replace('とくに決めずに全体を','全体の運')}」に、私の${ctx.chart.sys==='palm'?'手':'名前'}のどこがいちばん効いている？`:`${mn(tm[1].d)}が「${KNAME[tm[1].k]}」なのは、私の${({shichu:'命式',palm:'手',seimei:'名前',astro:'星'}[ctx.chart&&ctx.chart.sys]||'鑑定')}のどこから？`,`「${ctx.worry.replace('とくに決めずに全体を','全体の運')}」で、今月まず何をすればいい？`,`今の私が、いちばん気をつけることは？`].map(q=>`<a class="q" href="chat.html?room=${KEY[ctx.room]}&q=${encodeURIComponent(q)}">${q}</a>`).join('')}</div><a class="chatgo" href="chat.html?room=${KEY[ctx.room]}">自分の言葉で相談する</a><p class="fine">最初のご相談は無料です。</p></div>
    <div class="acts"><button class="save">この${ctx.title}を鑑定帖にしまう</button><button class="night">${nightOn()?'明るい紙で読む':'夜の紙（暗め）で読む'}</button></div>`;}
 const ROOMS=[['手相','palm.html'],['四柱推命','shichu.html'],['姓名判断','seimei.html'],['西洋占星術','astro.html'],['タロット','tarot.html']];
 const KEY={'手相':'palm','四柱推命':'shichu','姓名判断':'seimei','西洋占星術':'astro','タロット':'tarot'};

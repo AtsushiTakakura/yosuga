@@ -6,7 +6,7 @@
 <title>名の間 — 路地裏の姓名鑑定所（試作）</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Yuji+Boku&family=Zen+Old+Mincho:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/base.css?v=20261204f">
+<link rel="stylesheet" href="assets/base.css?v=20261205c">
 <style>
 /* 路地裏の鑑定所：裸電球の黄、半紙の白、墨の黒、朱鉛筆の赤。語りは半紙そのもの */
 :root{--font:"Zen Old Mincho","Hiragino Mincho ProN","Yu Mincho",serif;--brush:"Yuji Boku","Zen Old Mincho",serif;--shade:linear-gradient(rgba(30,20,6,.05),rgba(30,20,6,.42) 45%,rgba(20,14,4,.7));--shu:#c8321f}
@@ -54,6 +54,7 @@ button.sub{color:#4a4032}
 .note{border:1px solid #c9bda4;padding:8px 10px;font-size:13.5px;line-height:1.7;margin:0 0 14px;background:#fff}
 .lucky{background:#fff;border:1px solid #c9bda4}.lucky .t{color:#6b5e48}.lucky .n{color:var(--shu)}
 .fine{color:#7a6e58}#read .back{position:static;display:inline-flex;border-color:#2a241c;background:#fff;color:#2a241c}
+.mei{width:100%;border-collapse:collapse;margin:6px 0 14px;text-align:center}.mei th{font-size:12px;color:#7a5a32;font-weight:500;padding:4px}.mei td{font-size:20px;font-weight:800;padding:4px;border:1px solid #c7ad7c}.mei td small{display:block;font-size:10.5px;font-weight:500;color:#7a5a32}
 </style>
 </head>
 <body>
@@ -66,10 +67,10 @@ button.sub{color:#4a4032}
   <div id="read"></div>
 </div>
 <script>window.ROOM={still:'assets/seimei.jpg',idle:null,clips:{write:'assets/seimei_act.mp4'},fx:'ink',ambient:0};</script>
-<script src="assets/stage.js?v=20261204f"></script>
-<script src="assets/reading.js?v=20261204f"></script>
-<script src="assets/consult.js?v=20261204f"></script>
-<script src="assets/seimei_core.js?v=20261204f"></script>
+<script src="assets/stage.js?v=20261205c"></script>
+<script src="assets/reading.js?v=20261205c"></script>
+<script src="assets/consult.js?v=20261205c"></script>
+<script src="assets/seimei_core.js?v=20261205c"></script>
 <script>
 {
 const desk=$('#desk'),svg=$('#lines');
@@ -106,9 +107,11 @@ async function pair(p1,p2){desk.classList.add('in');desk.classList.add('sm');con
     await writeName(col,[...p[0]+p[1]]);rs.push(calc(p[0],p[1]));}
   const cs=[...desk.querySelectorAll('.name')].map(rel),y=Math.max(...cs.map(c=>c.y+c.h))*.5;
   line(`M${cs[0].x+cs[0].w+26} ${y}C${desk.clientWidth*.42} ${y+120},${desk.clientWidth*.58} ${y-120},${cs[1].x-26} ${y}`,'ito',1600);await wait(1500);
-  const e=x=>['水','木','木','火','火','土','土','金','金','水'][x%10],E=['木','火','土','金','水'],a=E.indexOf(e(rs[0].jin)),b=E.indexOf(e(rs[1].jin));
-  const kind=a===b?1:((a+1)%5===b||(b+1)%5===a)?0:2,score=Math.min(99,[88,78,62][kind]+((rs[0].sou+rs[1].sou)%9));
-  const sc=$('#score');sc.style.opacity=1;sc.innerHTML=`<span>0</span>%<small>ふたりのお名前の相性</small>`;await countUp(sc.querySelector('span'),score,1300);return{rs,kind,score};}
+  const e=x=>['水','木','木','火','火','土','土','金','金','水'][x%10],E=['木','火','土','金','水'],R=(x,y)=>{const a=E.indexOf(e(x)),b=E.indexOf(e(y));return a===b?1:((a+1)%5===b||(b+1)%5===a)?0:2;};
+  /* 相性：人格どうし（いちばん重い）、地格どうし（暮らしの土台）、総格の吉凶（ふたりの先行き）を合わせて見る */
+  const kind=R(rs[0].jin,rs[1].jin),k2=R(rs[0].chi,rs[1].chi),t0=tier(rs[0].sou),t1=tier(rs[1].sou);
+  const score=Math.max(52,Math.min(98,[80,72,60][kind]+[9,5,1][k2]+(t0<=1?4:0)+(t1<=1?4:0)+(rs[0].gai+rs[1].gai)%3));
+  const sc=$('#score');sc.style.opacity=1;sc.innerHTML=`<span>0</span>%<small>ふたりのお名前の相性</small>`;await countUp(sc.querySelector('span'),score,1300);return{rs,kind,k2,score};}
 async function company(name){desk.classList.add('in');const clean=name.replace(/株式会社|有限会社|合同会社|\(株\)|（株）/g,'').trim()||name;
   sheet('4%','6%','92%','52%');await wait(450);const row=document.createElement('div');row.className='name h';row.style.cssText='left:0;right:0;top:14%;justify-content:center;flex-wrap:wrap';desk.appendChild(row);
   await writeName(row,[...clean],true);const tot=[...clean].reduce((s,c)=>s+strokes(c),0);
@@ -121,40 +124,47 @@ const KT={天格:['家の運が後押ししてくれる名。受け継いだも�
  地格:['若いころから才が出やすい名。得意なことを早めに磨くと伸びる。','基礎がしっかりした名。学んだことが後でよく効く。','器用で多才だが、目移りしやすい。一つを決めて続けると化ける。','若いころは遠回りしやすい名。そのぶん、後から地力が出る。'],
  外格:['人に恵まれる名。紹介や縁から良い話が来る。','付き合いに堅さがあり、長い縁が続く名。','人との縁に波がある。合う人を見極めると楽になる。','人間関係で気苦労をしやすい名。距離のとり方を覚えると、ぐっと楽になる。'],
  総格:['晩年に向けて運が太くなる名。続けてきたことが大きく実る。','穏やかに実りを重ねる名。暮らしを整えるほど安定する。','後半生に変化が多い名。変わり目を怖がらずに乗ると良い。','後半生に試練が来やすい名。早めの備えと、頼れる人のつながりが守りになる。']};
-function chartOf(r){const K=['天格','人格','地格','外格','総格'],v={天格:r.ten,人格:r.jin,地格:r.chi,外格:r.gai,総格:r.sou},tiers={},texts={};K.forEach(k=>{tiers[k]=TN[tier(v[k])];texts[k]=KAKU[k]+KT[k][tier(v[k])];});return{sys:'seimei',ten:r.ten,jin:r.jin,chi:r.chi,gai:r.gai,sou:r.sou,tiers,texts};}
+function chartOf(r){const K=['天格','人格','地格','外格','総格'],v={天格:r.ten,人格:r.jin,地格:r.chi,外格:r.gai,総格:r.sou},tiers={},texts={};K.forEach(k=>{tiers[k]=TN[tier(v[k])];texts[k]=KAKU[k]+`${v[k]}画は「${su(v[k])[0]}」の数。`+su(v[k])[1];});return{sys:'seimei',ten:r.ten,jin:r.jin,chi:r.chi,gai:r.gai,sou:r.sou,tiers,texts};}
 function mk(title,n,w,basis){return{room:'姓名判断',face:'seimei',title:title.replace('姓名','').replace('相性',''),sys:'east',el:E10(n),worry:w,voice:{cat:{self:'決めたことは、自分の力で動かせる時期です。',help:'一人で考えこまず、まず人に相談してみなさい。',give:'人のために使った時間は、名の徳として返ってくる。',take:'迷っていたことに、一歩踏み出してよい時期です。',press:'今は守りの時期。大事な返事は、ひと晩おいてから。'},pre:'お尋ねの「{w}」について、名の数から読み解こう。この名の五行は「'+E10(n)+'」です。',close:'名は一生呼ばれ続けるもの。呼ばれるたびに、少しずつ運は整っていく。焦ることはない。'},basis};}
 const E10=x=>['水','木','木','火','火','土','土','金','金','水'][x%10];
 async function run(){
   await wait(1200);
   const mode=await ask('よう来られた。お名前を拝見しよう','名には、その人の運の筋が出る。どなたの名を見ましょうか',['ご自分のお名前','おふたりの相性','会社・お店の名前']);
-  let r=null,html='',worry=null,ctx=null;const lucky=LUCKY[rnd(LUCKY.length)];
+  let r=null,html='',worry=null,ctx=null;const today=new Date().toLocaleDateString('ja-JP'),hs=t=>[...t].reduce((h,c)=>(h*31+c.codePointAt(0))>>>0,7);
   if(mode===0)worry=await YOSUGA.askWorry('いま、何に心を砕いておられる','それに沿って、名の数を読み解こう');
   if(mode===0){const [s,m]=await getForm('お名前を、書いてくだされ','戸籍のとおりの字でお願いしたい',nameForm('あなた','a'),['as','am']);
     hideMsg();await playClip('write');shade(true);say('お名前を写して、画数を数えます','',null);r=await single(s,m);
     await btn(`人格は${r.jin}画、${TN[tier(r.jin)]}`,'五つの格から、お名前の運を読みます','鑑定書を受け取る');
     html=`<h1>姓名鑑定書</h1><p class="subt">${esc(s)} ${esc(m)}（${[...s+m].map(strokes).join('・')}画）</p>
-     <ul class="ul">${[['天格',r.ten],['人格',r.jin],['地格',r.chi],['外格',r.gai],['総格',r.sou]].map(([k,v])=>`<li><b>${k}　${v}画　<em>${TN[tier(v)]}</em></b>${esc(KAKU[k])}${esc(KT[k][tier(v)])}</li>`).join('')}</ul>
-     ${(ctx=Object.assign(mk('姓名鑑定書',r.jin,worry,[`お名前の画数：${[...s].map(c=>c+strokes(c)).join('・')}／${[...m].map(c=>c+strokes(c)).join('・')}`,`五格：天格${r.ten}・人格${r.jin}・地格${r.chi}・外格${r.gai}・総格${r.sou}（姓・名が一字のときは霊数1を加える）`,`あなたの五行：人格${r.jin}画の一の位から「${E10(r.jin)}」`]),{chart:chartOf(r)}),'')}
-     <h2>今日のあなたへ</h2><p class="msgp">大事なのは、中心を表す人格と、人生全体を表す総格です。${tier(r.jin)<=1?'人格が力強い数ですから、今日はご自分から一歩を踏み出してみてください。':'人格は試練で磨かれる数。今日は、信頼できる方に相談すると道が開けます。'}</p>`;}
+     <ul class="ul">${[['天格',r.ten],['人格',r.jin],['地格',r.chi],['外格',r.gai],['総格',r.sou]].map(([k,v])=>`<li><b>${k}　${v}画　<em>${TN[tier(v)]}</em>　「${su(v)[0]}」</b>${esc(KAKU[k])}${esc(su(v)[1])}</li>`).join('')}</ul>
+     ${(ctx=Object.assign({anchor:`人格${r.jin}画「${su(r.jin)[0]}」・総格${r.sou}画のあなたへ`,trait:`人づきあいでは、外格${r.gai}画の「${su(r.gai)[0]}」の面が出ます。${su(r.gai)[1]}`},mk('姓名鑑定書',r.jin,worry,[`お名前の画数：${[...s].map(c=>c+strokes(c)).join('・')}／${[...m].map(c=>c+strokes(c)).join('・')}`,`五格：天格${r.ten}・人格${r.jin}・地格${r.chi}・外格${r.gai}・総格${r.sou}（姓・名が一字のときは霊数1を加える）`,`あなたの五行：人格${r.jin}画の一の位から「${E10(r.jin)}」`]),{chart:chartOf(r)}),'')}
+     <h2>今日のあなたへ</h2><p class="msgp">いちばん大事なのは、中心を表す人格の${r.jin}画「${su(r.jin)[0]}」と、人生全体を表す総格の${r.sou}画「${su(r.sou)[0]}」です。${esc(su(r.jin)[1])}${r.jin===r.sou?'':'そして人生全体では、'+esc(su(r.sou)[1])}</p>`;}
   else if(mode===1){const v=await getForm('おふたりのお名前を','',nameForm('あなた','a')+nameForm('お相手','b'),['as','am','bs','bm']);
     hideMsg();await playClip('write');shade(true);say('おふたりのお名前を、並べて写します','',null);const p=await pair([v[0],v[1]],[v[2],v[3]]);r=p.rs[0];
     await btn(`おふたりの相性は${p.score}%`,['お名前の気が、互いを育てあう間柄です','同じ気をもつ、似た者どうしです','違いが刺激になる、学びあう間柄です'][p.kind],'鑑定書を受け取る');
+    const A=p.rs[0],B=p.rs[1],K5=[['天格','ten'],['人格','jin'],['地格','chi'],['外格','gai'],['総格','sou']],same=K5.filter(([,f])=>A[f]===B[f]).map(([k])=>k);
+    const sameNote=same.length===5?`<div class="note">おふたりのお名前は、五つの格がすべて同じ画数でした。姓名判断は画数で読むため、おひとりずつの読みはおふたり共通になります。違いが出るのは、お相手との組み合わせの読み（下の「おふたりへ」）です。</div>`
+      :same.includes('人格')?`<div class="note">おふたりとも人格が同じ${A.jin}画です。人格は画数で決まるため、人格の読みはおふたりで同じ言葉になります。違いは${K5.filter(([k])=>!same.includes(k)).map(([k])=>k).join('・')}に出ています。</div>`:'';
+    const row=(lab,R)=>`<tr><th>${lab}</th>${K5.map(([,f])=>`<td>${R[f]}<small>${TN[tier(R[f])]}</small></td>`).join('')}</tr>`;
     html=`<h1>相性鑑定書</h1><p class="subt">${esc(v[0]+v[1])} と ${esc(v[2]+v[3])}</p>
      <div class="lucky"><div class="t">相性</div><div class="n">${p.score}%</div><p>${['育てあう間柄','似た者どうし','学びあう間柄'][p.kind]}</p></div>
-     <ul class="ul"><li><b>あなたの人格　${p.rs[0].jin}画　<em>${TN[tier(p.rs[0].jin)]}</em></b>${esc(KT.人格[tier(p.rs[0].jin)])}</li><li><b>お相手の人格　${p.rs[1].jin}画　<em>${TN[tier(p.rs[1].jin)]}</em></b>${esc(KT.人格[tier(p.rs[1].jin)])}</li></ul>
-     ${(ctx=mk('相性鑑定書',p.rs[0].jin,'恋愛・結婚',[`あなたの人格${p.rs[0].jin}画（${E10(p.rs[0].jin)}）・お相手の人格${p.rs[1].jin}画（${E10(p.rs[1].jin)}）`,'相性：人格の五行が相生（育てあう）・比和（同じ）・相剋（学びあう）のどれかで見ています。%の数字は目安です']),'')}
-     <h2>おふたりへ</h2><p class="msgp">${['相手のよさを言葉にして伝えるほど、ご縁が深まります。','似ているからこそ、譲りあう順番を決めておくとうまくいきます。','違いを責めずに面白がると、お互い大きく伸びる組み合わせです。'][p.kind]}</p>`;}
+     ${sameNote}
+     <table class="mei"><tr><th></th>${K5.map(([k])=>`<th>${k}</th>`).join('')}</tr>${row('あなた',A)}${row('お相手',B)}</table>
+     <ul class="ul"><li><b>あなたの人格　${A.jin}画　<em>${TN[tier(A.jin)]}</em>　「${su(A.jin)[0]}」</b>${esc(su(A.jin)[1])}</li>${A.jin===B.jin?'':`<li><b>お相手の人格　${B.jin}画　<em>${TN[tier(B.jin)]}</em>　「${su(B.jin)[0]}」</b>${esc(su(B.jin)[1])}</li>`}
+     <li><b>暮らしの土台（地格 ${A.chi}画と${B.chi}画）</b>${['互いの生活の流儀が自然にかみ合う組み合わせ。家事や役割分担は、得意なほうに任せるとうまくいきます。','暮らしの好みが似ている組み合わせ。居心地が良いぶん、新しい刺激を二人で取り入れると長続きします。','暮らしの流儀が違う組み合わせ。違いを「決めごと」にして見える化すると、ぶつからずに済みます。'][p.k2]}</li></ul>
+     ${(ctx=Object.assign({anchor:`${esc(v[0]+v[1])}さん（人格${A.jin}画）と${esc(v[2]+v[3])}さん（人格${B.jin}画）へ`,pair:{name:esc(v[2]+v[3]),el:E10(B.jin)}},mk('相性鑑定書',A.jin,'恋愛・結婚',[`あなた：${[...v[0]+v[1]].map(c=>c+strokes(c)).join('・')}（天${A.ten}・人${A.jin}・地${A.chi}・外${A.gai}・総${A.sou}）`,`お相手：${[...v[2]+v[3]].map(c=>c+strokes(c)).join('・')}（天${B.ten}・人${B.jin}・地${B.chi}・外${B.gai}・総${B.sou}）`,'相性：人格どうし・地格どうしの五行の関係（相生＝育てあう、比和＝似た者、相剋＝学びあう）と、おふたりの総格の吉凶を合わせて見ています。%の数字は目安です'])),'')}
+     <h2>おふたりへ</h2><p class="msgp">${['あなたの「'+su(A.jin)[0]+'」と、お相手の「'+su(B.jin)[0]+'」が、互いを育てあう組み合わせです。相手のよさを言葉にして伝えるほど、ご縁が深まります。','あなたの「'+su(A.jin)[0]+'」と、お相手の「'+su(B.jin)[0]+'」は、同じ気をもつ似た者どうし。似ているからこそ、譲りあう順番を決めておくとうまくいきます。','あなたの「'+su(A.jin)[0]+'」と、お相手の「'+su(B.jin)[0]+'」は、違いが刺激になる組み合わせ。違いを責めずに面白がると、お互い大きく伸びます。'][p.kind]}${tier(A.sou)<=1&&tier(B.sou)<=1?'おふたりとも総格が吉数で、長く続くほど実りが増える縁です。':tier(A.sou)<=1||tier(B.sou)<=1?'総格はどちらか一方が吉数。吉数の側が先を見通す役を担うと安定します。':'総格はおふたりとも試練の数。困った時に早めに話しあう約束をしておくと、それが二人の守りになります。'}</p>`;}
   else{const [c]=await getForm('会社・お店の名前を','「株式会社」などは外して数えます',`<label>名前<input id="cn" maxlength="16" autocomplete="off"></label>`,['cn']);
     hideMsg();await playClip('write');shade(true);say('看板の字を写して、総画を数えます','',null);const k=await company(c);
     await btn(`総画は${k.tot}画、${TN[tier(k.tot)]}`,'この名に宿る、商いの運です','鑑定書を受け取る');
     html=`<h1>社名・店名 鑑定書</h1><p class="subt">${esc(k.clean)}（${[...k.clean].map(strokes).join('・')}画）</p>
      <ul class="ul"><li><b>総画　${k.tot}画　<em>${TN[tier(k.tot)]}</em></b>${esc(['人とお金が集まりやすい、伸びる名です。','堅実に信用を積み上げていく名です。','波はあっても、工夫しだいで大きく育つ名です。','逆風を跳ね返すほど強くなる名。看板やロゴの工夫で印象を補うのがおすすめです。'][tier(k.tot)])}</li></ul>
-     ${(ctx=mk('社名鑑定書',k.tot,'仕事・転職',[`画数：${[...k.clean].map(c=>c+strokes(c)).join('・')}　総画${k.tot}`,`この名の五行：総画の一の位から「${E10(k.tot)}」`]),'')}
+     ${(ctx=Object.assign({anchor:`総格${k.tot}画「${su(k.tot)[0]}」の「${esc(k.clean)}」へ`},mk('社名鑑定書',k.tot,'仕事・転職',[`画数：${[...k.clean].map(c=>c+strokes(c)).join('・')}　総画${k.tot}`,`この名の五行：総画の一の位から「${E10(k.tot)}」`])),'')}
      <h2>商いへのひと言</h2><p class="msgp">名は呼ばれるほど力を持ちます。名刺や看板で、名をはっきり見せることから始めてください。</p>`;}
   const miss=r?r.miss:[];
   html=html.replace(/(<p class="subt">.*?<\/p>)/,'$1'+YOSUGA.top(ctx));
   showRead(html+(miss.length?`<div class="note">「${esc(miss.join(''))}」の画数が字典に見つからなかったため、0画として数えています。</div>`:'')+
-   YOSUGA.body(ctx)+`<div class="lucky"><div class="t">開運のお品（お手元のもので）</div><div class="n">${esc(lucky)}</div><p>名を書くときに、そばに置いて</p></div>
+   YOSUGA.body(ctx)+`<div class="lucky"><div class="t">今日の開運のお品（お手元のもので）</div><div class="n">${esc(LUCKY[hs((html.match(/<p class="subt">(.*?)<\/p>/)||['',''])[1]+today)%LUCKY.length])}</div><p>お名前と今日の日付から選んでいます。明日はまた変わります</p></div>
     <p class="fine">漢字は新字体の画数（字典 KANJIDIC）で数えています。旧字体（康熙字典の字形）で数える流派とは、結果が変わることがあります。</p>
     <div style="text-align:center"><a class="back" href="index.html">館の入口へ戻る</a></div>`);YOSUGA.wire(ctx);
 }

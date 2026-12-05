@@ -91,3 +91,10 @@ button.back{font-family:inherit;cursor:pointer}
 .cons .mine{margin:14px 0 6px;padding:12px 14px;border:1px solid rgba(160,120,60,.35);border-radius:10px;background:rgba(160,120,60,.06)}
 .cons .mine h3{margin:0 0 6px;font-size:16px;letter-spacing:.06em;color:#7a3b1d}
 #read.night .cons .mine h3{color:#e7c78f}
+.tonight .anc{font-size:12.5px;opacity:.85;margin-top:5px;letter-spacing:.05em}
+.tonight .why1{font-size:11.5px;opacity:.72;margin-top:7px;line-height:1.6;font-weight:400}
+#act,#idle,#talkv,#still{pointer-events:none}
+.talk .qh{margin:18px 0 6px;font-size:13px;opacity:.8;text-align:center}
+.talk .qs{display:flex;flex-direction:column;gap:8px;margin-bottom:10px}
+.talk .q{display:block;padding:12px 14px;border:1.5px solid currentColor;border-radius:12px;text-decoration:none;color:inherit;font-size:14.5px;line-height:1.5;text-align:left}
+.talk .q::before{content:'💬 ';}

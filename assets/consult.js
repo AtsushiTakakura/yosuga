@@ -86,24 +86,40 @@ async function askWorry(h,p){const q=new URLSearchParams(location.search).get('w
 function worryHtml(ctx,w){const tm=timing(ctx.sys,ctx.el),e=EL[ctx.el];
   return`<div class="cons" id="cons" data-w="${w}"><h2>ご相談「${w}」について</h2>
    <p class="msgp">${ctx.voice.pre.replace('{w}',w)}</p>
-   <p class="msgp"><b>あなたの持ち味：</b>${e.s}。</p>
+   <p class="msgp"><b>あなたの持ち味：</b>${ctx.trait||e.s+'。'}</p>
    <div class="when"><div><span>この1か月（${mn(tm[0].d)}〜）</span><b>${KNAME[tm[0].k]}</b></div><div><span>来月（${mn(tm[1].d)}）</span><b>${KNAME[tm[1].k]}</b></div><div><span>3か月後（${mn(tm[2].d)}）</span><b>${KNAME[tm[2].k]}</b></div></div>
-   <p class="msgp"><b>この1か月：</b>${KIND[tm[0].k]}。${T[w][tm[0].k]}</p>
-   <p class="msgp"><b>3か月後に向けて：</b>${KIND[tm[2].k]}。${T[w][tm[2].k].split('。')[0]}。</p>
+   <p class="msgp"><b>この1か月</b><small>（${ctx.el}のあなた × ${mn(tm[0].d)}の巡り）</small><b>：</b>${KIND[tm[0].k]}。${T[w][tm[0].k]}</p>
+   <p class="msgp"><b>3か月後に向けて</b><small>（${ctx.el}のあなた × ${mn(tm[2].d)}の巡り）</small><b>：</b>${KIND[tm[2].k]}。${T[w][tm[2].k].split('。')[0]}。</p>
+   ${ctx.pair?(()=>{const pt=timing(ctx.sys,ctx.pair.el);return`<p class="msgp"><b>お相手（${ctx.pair.name}さん・五行は${ctx.pair.el}）</b>：この1か月は「${KNAME[pt[0].k]}」、来月は「${KNAME[pt[1].k]}」、3か月後は「${KNAME[pt[2].k]}」の巡り。お相手の持ち味は${EL[ctx.pair.el].s}。${pt[0].k===tm[0].k?'この1か月は、おふたりとも同じ巡りです。足並みをそろえやすい時期です。':'この1か月は、おふたりの巡りが違います。調子の違いを責めず、得意なほうが一歩先に動くとうまくいきます。'}</p>`;})():''}
    ${(()=>{const v=ctx.chart&&typeof READING!=='undefined'?READING.view(ctx.chart,w):null;
-     if(!v)return`<ul class="ul dd">${SITU[w].map(([h,t])=>`<li><b>${h}</b>${t}</li>`).join('')}</ul>`;
+     if(ctx.pair)return`<ul class="ul dd"><li><b>話し合いの順番</b>大事な話は、巡りが「追い風」「自力」のほうから切り出すと、受け止めてもらいやすくなります。</li><li><b>すれ違ったとき</b>相手の気持ちを当てようとするより、自分がどうしたいかを一つだけ、責めない言い方で伝えてください。</li></ul>`;if(!v)return`<ul class="ul dd">${SITU[w].map(([h,t])=>`<li><b>${h}</b>${t}</li>`).join('')}</ul>`;
      return`<div class="mine"><h3>${v.title}</h3><ul class="ul dd">${v.facts.map(x=>`<li>${x}</li>`).join('')}${v.keys.map(x=>`<li><b>見立て</b>${x}</li>`).join('')}${(()=>{const tt=v.timing.filter(x=>!/^鑑定書で/.test(x));return tt.length?`<li><b>時期の巡り</b>${tt.join('')}</li>`:'';})()}</ul></div>`;})()}
-   <ul class="ul dd"><li><b>意識すると良いこと</b>${DO[w]}。それから、${e.a}。</li><li><b>避けたほうが良いこと</b>${NG[w]}。そして、${e.p}。</li></ul></div>`;}
-function top(ctx){const tm=timing(ctx.sys,ctx.el);return`<div class="tonight"><div class="t">今宵のひと言</div><p>${(ctx.voice.cat||CATCH)[tm[0].k]}</p></div><p class="jump"><a href="#cons">▼ ご相談「${ctx.worry.replace('とくに決めずに全体を','全体の運')}」の見立てを先に読む</a></p>`;}
+   <ul class="ul dd"><li><b>意識すると良いこと</b>${DO[w]}。それから、${e.a}。</li><li><b>避けたほうが良いこと</b>${NG[w]}。そして、${e.p}。</li></ul><p class="fine">この二つは、ご相談「${w}」と、あなたの${ctx.sys==='east'?'五行':'元素'}「${ctx.el}」の組み合わせから選んだ助言です。同じ組み合わせの方には同じ助言が出ます。${ctx.pair?'おふたりだけの読みは、上の画数の表と「おふたりへ」にあります。':ctx.chart?'あなただけの読みは、上の「あなたの'+({shichu:'命式',palm:'手',seimei:'お名前',astro:'星の配置'}[ctx.chart.sys]||'')+'で見ると」の欄にあります。':''}</p></div>`;}
+/* 今日の巡り：東洋＝今日の日の干の五行、西洋＝今日の月の星座の元素。毎日変わり、同じ人でも明日は別のひと言になる */
+function dayEl(d){const y=d.getFullYear(),m=d.getMonth()+1,dd=d.getDate(),a=Math.floor((14-m)/12),yy=y+4800-a,mm=m+12*a-3;
+  const j=dd+Math.floor((153*mm+2)/5)+365*yy+Math.floor(yy/4)-Math.floor(yy/100)+Math.floor(yy/400)-32045,i=((j+49)%60+60)%60;
+  return{st:'甲乙丙丁戊己庚辛壬癸'[i%10],br:'子丑寅卯辰巳午未申酉戌亥'[i%12],el:['木','木','火','火','土','土','金','金','水','水'][i%10]};}
+const SGN=['牡羊座','牡牛座','双子座','蟹座','獅子座','乙女座','天秤座','蠍座','射手座','山羊座','水瓶座','魚座'];
+function moonSign(d){const jd=d.getTime()/86400000+2440587.5;let L;
+  if(typeof moonLon==='function')L=moonLon(jd);else{const T=(jd-2451545)/36525,r=Math.PI/180,D=(297.8502+445267.1115*T)*r,M=(357.5291+35999.0503*T)*r,Mp=(134.9634+477198.8676*T)*r,F=(93.2721+483202.0175*T)*r;
+    L=218.3165+481267.8813*T+6.289*Math.sin(Mp)+1.274*Math.sin(2*D-Mp)+0.658*Math.sin(2*D)+0.214*Math.sin(2*Mp)-0.186*Math.sin(M)-0.114*Math.sin(2*F);}
+  return Math.floor((((L%360)+360)%360)/30);}
+const BR='子丑寅卯辰巳午未申酉戌亥',HE={子:'丑',丑:'子',寅:'亥',亥:'寅',卯:'戌',戌:'卯',辰:'酉',酉:'辰',巳:'申',申:'巳',午:'未',未:'午'};
+function brNote(me,td){if(!me||!td)return'';if(me===td)return`今日の支「${td}」は、あなたの日柱の下の字と同じ。自分らしさが素直に出る日です。`;
+  if(HE[me]===td)return`今日の支「${td}」は、あなたの日柱の「${me}」と結びつく（支合）日。人と約束を交わすと実りやすい日です。`;
+  if((BR.indexOf(me)+6)%12===BR.indexOf(td))return`今日の支「${td}」は、あなたの日柱の「${me}」とぶつかる（冲）日。身近な人への言葉は、ひと呼吸おいてから。`;return'';}
+function today(ctx){const d=new Date();if(ctx.sys==='east'){const x=dayEl(d);const me=ctx.chart&&ctx.chart.day?ctx.chart.day[1]:null;return{k:relE(ctx.el,x.el),src:`今日は「${x.st}${x.br}」の日（五行は${x.el}）。${ctx.el}のあなたには`,ex:brNote(me,x.br)};}
+  const s=moonSign(d);return{k:relW(ctx.el,WEL[s%4]),src:`今日の月は${SGN[s]}（${WEL[s%4]}の星座）。${ctx.el}の元素をもつあなたには`};}
+function top(ctx){const td=today(ctx),dt=new Date();return`<div class="tonight"><div class="t">今宵のひと言　${dt.getMonth()+1}月${dt.getDate()}日</div>${ctx.anchor?`<div class="anc">${ctx.anchor}</div>`:''}<p>${(ctx.voice.cat||CATCH)[td.k]}</p><div class="why1">${td.src}「${KNAME[td.k]}」の巡り。${td.ex||''}ひと言は毎日変わります。</div></div><p class="jump"><a href="#cons">▼ ご相談「${ctx.worry.replace('とくに決めずに全体を','全体の運')}」の見立てを先に読む</a></p>`;}
 function body(ctx){const tm=timing(ctx.sys,ctx.el);
   return worryHtml(ctx,ctx.worry)+
   `<div class="more"><p>ほかのことも、聞いてみますか</p><div class="mbtn">${WORRY.filter(w=>w!==ctx.worry).slice(0,5).map(w=>`<button data-w="${w}">${w.replace('とくに決めずに全体を','全体の運')}</button>`).join('')}</div></div>
    <div class="voice">${ctx.face?`<img src="assets/face_${ctx.face}.jpg" alt="">`:''}<p>${ctx.voice.close}</p></div>
    <div class="more"><p>同じご相談を、別の部屋の先生にも見てもらう</p><div class="mbtn">${ROOMS.filter(r=>r[0]!==ctx.room).map(r=>`<a href="${r[1]}?w=${encodeURIComponent(ctx.worry)}">${r[0]}へ</a>`).join('')}</div></div>
-   <details class="basis"><summary>今回の鑑定の根拠</summary><ul>${ctx.basis.map(b=>`<li>${b}</li>`).join('')}
+   <details class="basis" open><summary>今回の鑑定の根拠</summary><ul>${ctx.basis.map(b=>`<li>${b}</li>`).join('')}
    <li>時期の読み：${ctx.sys==='east'?`あなたの五行「${ctx.el}」と、各月の十二支の五行との生剋（相生・相剋）で見ています。${tm[0].src}、${tm[2].src}。月の切り替わりは節入り（毎月5〜8日ごろ）の目安です`:`あなたの元素「${ctx.el}」と、各月に太陽が通る星座の元素との相性で見ています。${tm[0].src}、${tm[2].src}`}。</li>
    <li>入力したお名前や生年月日は、この端末の中だけで計算し、どこにも送っていません。</li></ul></details>
-   <div class="talk"><a class="chatgo" href="chat.html?room=${KEY[ctx.room]}">先生にチャットで相談する</a></div>
+   <div class="talk"><p class="qh">この鑑定の続きを、先生に聞いてみる</p><div class="qs">${[`${mn(tm[1].d)}が「${KNAME[tm[1].k]}」なのは、私の${({shichu:'命式',palm:'手',seimei:'名前',astro:'星'}[ctx.chart&&ctx.chart.sys]||'鑑定')}のどこから？`,`「${ctx.worry.replace('とくに決めずに全体を','全体の運')}」で、今月まず何をすればいい？`,`今の私が、いちばん気をつけることは？`].map(q=>`<a class="q" href="chat.html?room=${KEY[ctx.room]}&q=${encodeURIComponent(q)}">${q}</a>`).join('')}</div><a class="chatgo" href="chat.html?room=${KEY[ctx.room]}">自分の言葉で相談する</a><p class="fine">最初のご相談は無料です。</p></div>
    <div class="acts"><button class="save">この${ctx.title}を鑑定帖にしまう</button><button class="night">${nightOn()?'明るい紙で読む':'夜の紙（暗め）で読む'}</button></div>`;}
 const ROOMS=[['手相','palm.html'],['四柱推命','shichu.html'],['姓名判断','seimei.html'],['西洋占星術','astro.html']];
 const KEY={'手相':'palm','四柱推命':'shichu','姓名判断':'seimei','西洋占星術':'astro'};

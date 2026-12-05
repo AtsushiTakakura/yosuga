@@ -6,7 +6,7 @@
 <title>命の間 — 四柱推命（試作）</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@500;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/base.css?v=20261204f">
+<link rel="stylesheet" href="assets/base.css?v=20261205c">
 <style>
 /* 華やかな和室：黒漆・朱・金。語りは蒔絵の文箱のような枠 */
 :root{--font:"Shippori Mincho B1","Hiragino Mincho ProN","Yu Mincho",serif;--shade:linear-gradient(rgba(20,8,4,.05),rgba(20,8,4,.45) 45%,rgba(14,6,2,.72));--gold:#d9b26a;--shu:#c0352b}
@@ -83,10 +83,10 @@ table.mei th{font-size:12px;color:#7a5a32;font-weight:500;padding:4px}table.mei 
   <div id="read"></div>
 </div>
 <script>window.ROOM={still:'assets/shichu.jpg',idle:'assets/shichu_idle_pp.mp4',talk:'assets/shichu_talk.mp4',clips:{write:'assets/shichu_act.mp4'},fx:'gold',ambient:.03};</script>
-<script src="assets/stage.js?v=20261204f"></script>
-<script src="assets/reading.js?v=20261204f"></script>
-<script src="assets/consult.js?v=20261204f"></script>
-<script src="assets/bazi.js?v=20261204f"></script>
+<script src="assets/stage.js?v=20261205c"></script>
+<script src="assets/reading.js?v=20261205c"></script>
+<script src="assets/consult.js?v=20261205c"></script>
+<script src="assets/bazi.js?v=20261205c"></script>
 <script>
 {
 const EL=['木','火','土','金','水'],ELC={木:'#6f9a5b',火:'#d0603e',土:'#c8a04a',金:'#9a8350',水:'#4f86b8'},SE=['木','木','火','火','土','土','金','金','水','水'];
@@ -148,6 +148,8 @@ async function abacus(r){show('d3');const S=$('#soro');S.classList.add('in');
       await wait(30);l.classList.add('on');rod.querySelector('.c').textContent=k+1;await wait(240);burstAt(svg,120);}
     await wait(200);}
   const low=EL.reduce((a,e)=>r.elements[e]<r.elements[a]?e:a,'木');S.querySelector(`[data-e="${low}"]`).classList.add('low');return low;}
+/* 日支（日柱の下の字）：自分の内面と、身近なパートナーとの間柄を表す座 */
+const ZHI={子:'内側はよく考え、気持ちを表に出すまでに時間をかける方。身近な人には、言葉より行動で愛情を示されます。',丑:'粘り強く、一度決めたことを守り抜く方。身近な人には、時間をかけて信頼を積み上げられます。',寅:'内に前へ進む勢いを秘めた方。身近な人とは、目標を一緒に追うと絆が深まります。',卯:'内側が穏やかで、争いを好まない方。身近な人には、細やかな気配りで安らぎを与えられます。',辰:'内に大きな理想を抱える方。身近な人とは、将来の話を共有するほど心が通います。',巳:'内側に情熱と探究心を秘めた方。身近な人には、深く一途に向き合われます。',午:'内側にまっすぐな熱をもつ方。身近な人とは、隠しごとなく話すほどうまくいきます。',未:'内側がやさしく、人の世話を焼くのが自然な方。身近な人には、尽くしすぎに気をつけて。',申:'内側の切り替えが早く、器用な方。身近な人とは、一緒に新しいことを試すと楽しめます。',酉:'内側にこだわりと美意識をもつ方。身近な人とは、互いの「好き」を尊重しあうと長続きします。',戌:'内側に誠実さと責任感をもつ方。身近な人には、約束を守ることで深い信頼を得られます。',亥:'内側が柔らかく、相手を包みこむ方。身近な人には、甘えさせ上手でいられます。'};
 async function run(){
   await wait(1200);
   await btn('ようこそ、お越しくださいました','お生まれの瞬間の暦から、あなたさまの命式を立ててまいります','お願いいたします');
@@ -169,7 +171,7 @@ async function run(){
   const rk=ci>=0?REL[rel(ds0,L[ci].s)]:null;
   await btn(ci>=0?`いまは「${L[ci].text}」の十年`:'運の帯が並びました',rk?rk[0]:'','鑑定書を拝受する');
   const cols=[['時',r.hour],['日',r.day],['月',r.month],['年',r.year]],tot=Object.values(r.elements).reduce((a,b)=>a+b,0);
-  const ctx={chart:{sys:'shichu',year:r.year,month:r.month,day:r.day,hour:r.hour,male:inp.male,luck:ci>=0?L[ci].text:null},room:'四柱推命',face:'shichu',title:'鑑定書',sys:'east',el:SE[STEMS.indexOf(r.day[0])],worry,voice:{cat:{self:'今宵お決めになったことは、ご自分のお力で動かせます。',help:'お一人で抱えず、どなたかにお頼りなさいませ。',give:'人さまに尽くされた時間は、必ずあなたさまに返ってまいります。',take:'迷っておられたことに、一歩お進みになってよい頃合いでございます。',press:'今宵は守りの時。大切なお返事は、明朝になさいませ。'},pre:'ご相談の「{w}」について、命式から申し上げます。あなたさまの日の干は「'+r.day[0]+'」、五行では「'+SE[STEMS.indexOf(r.day[0])]+'」でございます。',close:'あなたさまの命式は、急がずとも整っております。どうぞ、ご自分の歩みを信じてお進みくださいませ。'},
+  const ctx={anchor:`日柱「${r.day}」・日主「${r.day[0]}」のあなたへ`,trait:`日柱の下の字は「${r.day[1]}」。${ZHI[r.day[1]]}`,chart:{sys:'shichu',year:r.year,month:r.month,day:r.day,hour:r.hour,male:inp.male,luck:ci>=0?L[ci].text:null},room:'四柱推命',face:'shichu',title:'鑑定書',sys:'east',el:SE[STEMS.indexOf(r.day[0])],worry,voice:{cat:{self:'今宵お決めになったことは、ご自分のお力で動かせます。',help:'お一人で抱えず、どなたかにお頼りなさいませ。',give:'人さまに尽くされた時間は、必ずあなたさまに返ってまいります。',take:'迷っておられたことに、一歩お進みになってよい頃合いでございます。',press:'今宵は守りの時。大切なお返事は、明朝になさいませ。'},pre:'ご相談の「{w}」について、命式から申し上げます。あなたさまの日の干は「'+r.day[0]+'」、五行では「'+SE[STEMS.indexOf(r.day[0])]+'」でございます。',close:'あなたさまの命式は、急がずとも整っております。どうぞ、ご自分の歩みを信じてお進みくださいませ。'},
    basis:[`命式：年柱「${r.year}」月柱「${r.month}」日柱「${r.day}」時柱「${r.hour||'不明'}」（日本標準時・節入りで月を区切る）`,`日主（あなたさま自身を表す干）：${r.day[0]}（${SE[STEMS.indexOf(r.day[0])]}）`,`五行の数：${EL.map(e=>e+r.elements[e]).join('・')}（天干と地支の本気で数えています）`]};
   showRead(`<h1>命式鑑定書</h1><p class="subt">${inp.y}年${inp.m}月${inp.d}日${inp.h===null?'（時刻不明）':` ${inp.h}時台`}のお生まれ</p>${YOSUGA.top(ctx)}
    <table class="mei"><tr>${cols.map(c=>`<th>${c[0]}</th>`).join('')}</tr><tr>${cols.map(c=>`<td>${c[1]?c[1][0]:'－'}<br>${c[1]?c[1][1]:'－'}</td>`).join('')}</tr></table>

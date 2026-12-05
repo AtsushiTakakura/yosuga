@@ -78,7 +78,7 @@ function palmMemo(c,t){
   const why={boss:'目上との関係は、感情線（気持ちの出し方）と頭脳線（考え方の型）で見る',work:'仕事は頭脳線（考え方・判断の型）と生命線（踏ん張りの力）で見る',money:'お金は頭脳線（判断の型）と生命線（行動力）で見る',love:'恋愛は感情線（愛情の出し方）で見る',family:'家族は感情線と生命線で見る',child:'子ども・部下は感情線で見る',friend:'人付き合いは感情線で見る',self:'全体の運は三大線で見る',health:'体のことは手相では判断しない'}[t];
   L.push(why+'。');
   for(const k of look)L.push(`${NAME[k]}は「${c.lines[k].t}」：${c.lines[k].m}。${c.lines[k].d}`);
-  return{facts:L,keys:[],timing:['手相は、時期よりもその人の性分と「今の手」の状態を見る占い。右手は今の運、左手は生まれ持った運。'],words:['手','線',...look.map(k=>NAME[k]),c.shape]};}
+  return{facts:L,keys:[],timing:['手相そのものは、時期より性分と「今の手」を見る占い。上の月ごとの巡りは、手の形の元素（'+c.shape+'）と各月の星座の元素の相性から見た目安です。'],words:['手','線',...look.map(k=>NAME[k]),c.shape]};}
 
 /* ---------- 姓名判断 ---------- */
 const E10=n=>['水','木','木','火','火','土','土','金','金','水'][n%10];
@@ -126,7 +126,7 @@ const NOUN={shichu:'命式',palm:'手',seimei:'お名前',astro:'星の配置'};
 function view(chart,worry){if(!chart)return null;const t=W2T[worry]||topic(worry);
   const m=chart.sys==='shichu'?shichuMemo(chart,t):chart.sys==='palm'?palmMemo(chart,t):chart.sys==='seimei'?seimeiMemo(chart,t):chart.sys==='astro'?astroMemo(chart,t):null;if(!m)return null;
   const clean=x=>String(x).replace(/（\d+点）/g,'').replace(/（この3つ以外の月の話はしない）/g,'').replace(/^この相談は「([^」]+)」で見る。/,'このご相談は「$1」で見ます。').replace(/この方の|この方に|この方は|この方/g,m=>({'この方の':'あなたの','この方に':'あなたに','この方は':'あなたは','この方':'あなた'})[m]);
-  const facts=m.facts.filter(x=>/^この相談は|は第\d+ハウス|で見る|線は|格（/.test(x)).map(clean);
+  const facts=m.facts.filter(x=>/^この相談は|は第\d+ハウス|で見る|線は|格（/.test(x)).map(clean).map(x=>chart.sys==='palm'?x.replace(/^(生命線|頭脳線|感情線)は「([^」]+)」：.*$/,'$1は「$2」。くわしい読みは上の$1の欄のとおりで、このご相談ではこの線を軸に見ます。'):x);
   return{title:`あなたの${NOUN[chart.sys]}で見ると`,facts,keys:m.keys.map(clean),timing:m.timing.map(clean)};}
 /* 返事がメモの根拠を使っているか（使っていなければ1回だけ書き直させる） */
 function grounded(ans,m){if(!m)return true;return m.words.filter(Boolean).some(w=>String(ans).includes(w));}

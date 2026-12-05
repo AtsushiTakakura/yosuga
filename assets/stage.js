@@ -11,8 +11,10 @@ const ROOM=window.ROOM||{};
 (function(){const st=$('#stage');
   const bg=document.createElement('div');bg.style.cssText=`position:fixed;inset:-40px;background:url(${ROOM.still}) center/cover;filter:blur(28px) brightness(.4);transform:scale(1.1);z-index:-1`;document.body.prepend(bg);
   const img=document.createElement('img');img.id='still';img.src=ROOM.still;img.alt='';st.prepend(img);
-  if(ROOM.idle){const v=document.createElement('video');v.id='idle';Object.assign(v,{muted:true,loop:true,autoplay:true,playsInline:true});v.setAttribute('playsinline','');v.src=ROOM.idle;
-    v.oncanplay=()=>{v.play().catch(()=>{});img.style.opacity=0;};img.after(v);}
+  if(ROOM.idle){const v=document.createElement('video');v.id='idle';Object.assign(v,{muted:true,loop:false,autoplay:true,playsInline:true});v.setAttribute('playsinline','');v.src=ROOM.idle;
+    /* 同じ動きを延々くり返すと作り物に見えるので、一度動いたら止まり、15〜35秒おきに時々だけ動く */
+    v.oncanplay=()=>{v.oncanplay=null;v.play().catch(()=>{});img.style.opacity=0;};
+    v.onended=()=>{setTimeout(()=>{if(document.hidden)return v.onended();v.currentTime=0;v.play().catch(()=>{});},15000+rnd(20000));};img.after(v);}
   if(ROOM.talk){const t=document.createElement('video');t.id='talkv';Object.assign(t,{muted:true,loop:true,autoplay:true,playsInline:true});t.setAttribute('playsinline','');t.src=ROOM.talk;
     t.oncanplay=()=>t.play().catch(()=>{});(st.querySelector('#idle')||img).after(t);}
   const a=document.createElement('video');a.id='act';Object.assign(a,{muted:true,playsInline:true});a.setAttribute('playsinline','');(st.querySelector('#idle')||img).after(a);})();

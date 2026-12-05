@@ -6,7 +6,7 @@
 <title>掌の間 — 橋の下の手相見（試作）</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Zen+Old+Mincho:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/base.css?v=20261204f">
+<link rel="stylesheet" href="assets/base.css?v=20261205c">
 <style>
 /* 橋の下：冷たい夜の青と、行灯の橙。語りは古い木札のような枠 */
 :root{--font:"Zen Old Mincho","Hiragino Mincho ProN","Yu Mincho",serif;--shade:linear-gradient(rgba(4,10,18,.15),rgba(4,10,18,.55) 45%,rgba(4,10,18,.78))}
@@ -69,11 +69,11 @@ label.cam{display:inline-flex;align-items:center;justify-content:center;min-widt
   <div id="read"></div>
 </div>
 <script>window.ROOM={still:'assets/palm.jpg',idle:'assets/palm_idle_pp.mp4',clips:{look:'assets/palm_act.mp4'},fx:'ember',ambient:.06};</script>
-<script src="assets/stage.js?v=20261204f"></script>
-<script src="assets/reading.js?v=20261204f"></script>
-<script src="assets/consult.js?v=20261204f"></script>
-<script src="assets/config.js?v=20261204f"></script>
-<script src="assets/ai.js?v=20261204f"></script>
+<script src="assets/stage.js?v=20261205c"></script>
+<script src="assets/reading.js?v=20261205c"></script>
+<script src="assets/consult.js?v=20261205c"></script>
+<script src="assets/config.js?v=20261205c"></script>
+<script src="assets/ai.js?v=20261205c"></script>
 <script>
 {
 const NS='http://www.w3.org/2000/svg';
@@ -177,7 +177,7 @@ async function run(){
   await wait(1700);
   await btn('あんたの手、なかなかいい手だよ','書き付けにしておいたから、持って帰りな','書き付けを受け取る');
   const lucky=LUCKY[(res.life*9+res.head*3+res.heart+sq*2+lf)%LUCKY.length];
-  const ctx={chart:{sys:'palm',hand:hd===0?'右手（今の運）':'左手（生まれ持った運）',shape:SHAPE[sh][0],shapeText:SHAPE[sh][1],lines:{life:TYPES.life[res.life],head:TYPES.head[res.head],heart:TYPES.heart[res.heart]}},room:'手相',face:'palm',title:'書き付け',sys:'west',el:sh,worry,voice:{cat:{self:'今夜決めたことは、あんたの手で動かせるよ。',help:'一人で抱え込むな。先に誰かを頼ってごらん。',give:'人に使った時間は、ちゃんとあんたに返ってくる。',take:'迷ってたことに、一歩だけ踏み出してみな。',press:'今夜は守りだ。大事な返事は、明日の朝でいい。'},pre:'さて、ここからはあんたの「{w}」の話だ。手の形と線から見ると、こうだね。',close:'まあ、そう気張りなさんな。手は正直だ。あんたは、ちゃんとやれる手をしてるよ。'},
+  const ctx={anchor:`${SHAPE[sh][0]}・生命線「${TYPES.life[res.life].t}」のあなたへ`,chart:{sys:'palm',hand:hd===0?'右手（今の運）':'左手（生まれ持った運）',shape:SHAPE[sh][0],shapeText:SHAPE[sh][1],lines:{life:TYPES.life[res.life],head:TYPES.head[res.head],heart:TYPES.heart[res.heart]}},room:'手相',face:'palm',title:'書き付け',sys:'west',el:sh,worry,voice:{cat:{self:'今夜決めたことは、あんたの手で動かせるよ。',help:'一人で抱え込むな。先に誰かを頼ってごらん。',give:'人に使った時間は、ちゃんとあんたに返ってくる。',take:'迷ってたことに、一歩だけ踏み出してみな。',press:'今夜は守りだ。大事な返事は、明日の朝でいい。'},pre:'さて、ここからはあんたの「{w}」の話だ。手の形と線から見ると、こうだね。',close:'まあ、そう気張りなさんな。手は正直だ。あんたは、ちゃんとやれる手をしてるよ。'},
    basis:[`見た手：${hd===0?'右手（利き手）':'左手'}`,`手の形：手のひらが${sq===0?'四角に近い':'縦に長い'}／指が${lf===0?'短め':'長め'} → ${SHAPE[sh][0]}（西洋手相の四分類）`,`${AIr?'手のひらの写真をAIが読み取り、ご自身で確認した結果':'ご自身で選んだ結果'}。線の形：生命線「${TYPES.life[res.life].t}」・頭脳線「${TYPES.head[res.head].t}」・感情線「${TYPES.heart[res.heart].t}」`]};
   showRead(`<span class="seal">手相<br>見料</span><h1>手相の書き付け</h1><p class="subt">${hd===0?'右手（利き手・今の運）':'左手（生まれ持った運）'}を拝見</p>${YOSUGA.top(ctx)}
    <ul class="ul"><li><b>手の形　${SHAPE[sh][0]}</b>${esc(SHAPE[sh][1])}</li>${LINES.map(L=>{const o=TYPES[L.k][res[L.k]];return`<li><b>${L.name}　${esc(o.m)}</b>${esc(o.d)}</li>`;}).join('')}</ul>

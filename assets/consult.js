@@ -103,6 +103,7 @@ function worryHtml(ctx,w){const tm=timing(ctx.sys,ctx.el),e=EL[ctx.el];
   return`<div class="cons" id="cons" data-w="${w}"><h2>ご相談「${w}」について</h2>
    <p class="msgp">${ctx.voice.pre.replace('{w}',w)}</p>
    <p class="msgp"><b>あなたの持ち味：</b>${ctx.trait||e.s+'。'}</p>
+   ${/^(恋愛・結婚|家族・人間関係)$/.test(w)&&!(ctx.chart&&/^(palm|seimei)$/.test(ctx.chart.sys))?`<p class="fine">下の月の巡りは、暮らし全般の目安です。お相手の気持ちを表すものではありません（お相手のことは、上の「あなたの${({shichu:'命式',astro:'星の配置'}[ctx.chart&&ctx.chart.sys]||'鑑定')}で見ると」で読みます）。</p>`:''}
    ${(ctx.chart&&/^(palm|seimei)$/.test(ctx.chart.sys))?`<p class="fine">${ctx.chart.sys==='palm'?'手相':'姓名判断'}そのものは、時期ではなく持ち味を見る占いです。下の月の巡りは、あなたの${ctx.sys==='east'?'五行':'元素'}「${ctx.el}」と暦の相性から見た、暮らしの目安として添えています。</p>`:''}
    <div class="when"><div><span>この1か月（${mn(tm[0].d)}〜）</span><b>${KNAME[tm[0].k]}</b></div><div><span>来月（${mn(tm[1].d)}）</span><b>${KNAME[tm[1].k]}</b></div><div><span>3か月後（${mn(tm[2].d)}）</span><b>${KNAME[tm[2].k]}</b></div></div>
    <p class="msgp"><b>この1か月</b><small>（${ctx.el}のあなた × ${mn(tm[0].d)}の巡り）</small><b>：</b>${KIND[tm[0].k]}。${T[w][tm[0].k]}</p>

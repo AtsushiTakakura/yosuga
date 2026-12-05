@@ -102,18 +102,21 @@ const SG=['牡羊座','牡牛座','双子座','蟹座','獅子座','乙女座','
 /* 土星・木星の在室（出典：土星の牡羊座入り 2026-02-13、木星の獅子座入り 2026-06-30） */
 const SAT=[['2023-03-07',11],['2026-02-13',0],['2028-04-13',1]],JUP=[['2025-06-09',3],['2026-06-30',4],['2027-07-26',5]];
 const at=(tbl,d)=>{let s=null;for(const [t,i] of tbl)if(d>=new Date(t))s=i;return s;};
-const ASP=d=>({0:'合（重なる）',1:'隣り合う',2:'セクスタイル（穏やかな後押し）',3:'スクエア（緊張・試練）',4:'トライン（追い風）',5:'インコンジャンクト（調整が要る）',6:'オポジション（向かい合う）'})[Math.min(d,12-d)];
+const ASP=d=>({0:'合（重なる）',1:'隣り合わせ',2:'セクスタイル（穏やかな後押し）',3:'スクエア（緊張・試練）',4:'トライン（追い風）',5:'インコンジャンクト（調整が要る）',6:'オポジション（向かい合う）'})[Math.min(d,12-d)];
+/* 角度の意味を「あなたにとって」の一文にする */
+const JM=d=>{const a=Math.min(d,12-d);return a===0?'だからあなたは今、自分から動くほど広がりやすい時期です。':a===4||a===2?'だからあなたは今、人の紹介や誘いに乗ると広がりやすい時期です。':a===3||a===6?'だからあなたは今、広げすぎて手が回らなくなりやすい時期です。数を絞ると実ります。':'だからあなたは今、広がりは小さめ。今あるものを育てる時期です。';};
+const SM=d=>{const a=Math.min(d,12-d);return a===0?'だからあなたは今、責任が増え、自分の土台を固め直す時期です。':a===3||a===6?'だからあなたは今、課題や締め切りの重さを感じやすい時期です。抱える量を決めて守ると乗り越えやすい。':a===4||a===2?'だからあなたは今、地道な積み重ねが評価されやすい時期です。':'だからあなたは今、試練は控えめ。決まりごとを整えるのに向く時期です。';};
 function astroMemo(c,t){
   const sun=c.sun,asc=c.asc,h10=asc==null?null:(asc+9)%12,h7=asc==null?null:(asc+6)%12,h2=asc==null?null:(asc+1)%12;
   const now=new Date(),sat=at(SAT,now),jup=at(JUP,now);
   const L=[`太陽は${SG[sun]}、月は${SG[c.moon]}${asc!=null?'、上昇点は'+SG[asc]:''}。`];
   const keys=[];
   if(t==='boss'||t==='work'){if(h10!=null)L.push(`仕事・目上・社会での立場は第10ハウスで見る。この方の第10ハウスは${SG[h10]}。`);else L.push('仕事・目上は第10ハウスで見るが、生まれた時刻が分からないため太陽の星座で代わりに見る。');
-    if(sat!=null){const base=h10!=null?h10:sun,d=((sat-base)%12+12)%12;keys.push(`土星（責任・上司・試練の星）は今${SG[sat]}にあり、この方の${h10!=null?'第10ハウス':'太陽'}の${SG[base]}と${ASP(d)}の関係。`);}}
+    if(sat!=null){const base=h10!=null?h10:sun,d=((sat-base)%12+12)%12;keys.push(`土星（責任・上司・試練の星）は今${SG[sat]}にあり、この方の${h10!=null?'第10ハウス':'太陽'}の${SG[base]}と${ASP(d)}の関係。${SM(d)}`);}}
   if(t==='love'){if(h7!=null)L.push(`恋愛・結婚の相手は第7ハウスで見る。この方の第7ハウスは${SG[h7]}。`);L.push(`気持ちの動きは月で見る。月は${SG[c.moon]}。`);}
   if(t==='money'&&h2!=null)L.push(`お金は第2ハウスで見る。この方の第2ハウスは${SG[h2]}。`);
-  if(jup!=null){const d=((jup-sun)%12+12)%12;keys.push(`木星（広がり・幸運の星）は今${SG[jup]}にあり、この方の太陽${SG[sun]}と${ASP(d)}の関係。`);}
-  if(sat!=null&&t!=='boss'&&t!=='work'){const d=((sat-sun)%12+12)%12;keys.push(`土星は今${SG[sat]}にあり、この方の太陽${SG[sun]}と${ASP(d)}の関係。`);}
+  if(jup!=null){const d=((jup-sun)%12+12)%12;keys.push(`木星（広がり・幸運の星）は今${SG[jup]}にあり、この方の太陽${SG[sun]}と${ASP(d)}の関係。${JM(d)}`);}
+  if(sat!=null&&t!=='boss'&&t!=='work'){const d=((sat-sun)%12+12)%12;keys.push(`土星は今${SG[sat]}にあり、この方の太陽${SG[sun]}と${ASP(d)}の関係。${SM(d)}`);}
   return{facts:L,keys,timing:[`今日の月は${c.todayMoon!=null?SG[c.todayMoon]:'—'}。`],words:['太陽',SG[sun],'土星','木星','ハウス','月']};}
 
 /* ---------- 入口 ---------- */

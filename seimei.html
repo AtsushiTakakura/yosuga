@@ -6,7 +6,7 @@
 <title>名の間 — 路地裏の姓名鑑定所（試作）</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Yuji+Boku&family=Zen+Old+Mincho:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/base.css?v=20261205i">
+<link rel="stylesheet" href="assets/base.css?v=20261205j">
 <style>
 /* 路地裏の鑑定所：裸電球の黄、半紙の白、墨の黒、朱鉛筆の赤。語りは半紙そのもの */
 :root{--font:"Zen Old Mincho","Hiragino Mincho ProN","Yu Mincho",serif;--brush:"Yuji Boku","Zen Old Mincho",serif;--shade:linear-gradient(rgba(30,20,6,.05),rgba(30,20,6,.42) 45%,rgba(20,14,4,.7));--shu:#c8321f}
@@ -67,10 +67,10 @@ button.sub{color:#4a4032}
   <div id="read"></div>
 </div>
 <script>window.ROOM={still:'assets/seimei.jpg',idle:null,clips:{write:'assets/seimei_act.mp4'},fx:'ink',ambient:0};</script>
-<script src="assets/stage.js?v=20261205i"></script>
-<script src="assets/reading.js?v=20261205i"></script>
-<script src="assets/consult.js?v=20261205i"></script>
-<script src="assets/seimei_core.js?v=20261205i"></script>
+<script src="assets/stage.js?v=20261205j"></script>
+<script src="assets/reading.js?v=20261205j"></script>
+<script src="assets/consult.js?v=20261205j"></script>
+<script src="assets/seimei_core.js?v=20261205j"></script>
 <script>
 {
 const desk=$('#desk'),svg=$('#lines');
@@ -137,7 +137,7 @@ async function run(){
     hideMsg();await playClip('write');shade(true);say('お名前を写して、画数を数えます','',null);r=await single(s,m);
     await btn(`人格は${r.jin}画、${TN[tier(r.jin)]}`,'五つの格から、お名前の運を読みます','鑑定書を受け取る');
     html=`<h1>姓名鑑定書</h1><p class="subt">${esc(s)} ${esc(m)}（${[...s+m].map(strokes).join('・')}画）</p>
-     <ul class="ul">${[['天格',r.ten],['人格',r.jin],['地格',r.chi],['外格',r.gai],['総格',r.sou]].map(([k,v])=>`<li><b>${k}　${v}画　<em>${TN[tier(v)]}</em>　「${su(v)[0]}」</b>${esc(KAKU[k])}${esc(su(v)[1])}</li>`).join('')}</ul>
+     <ul class="ul">${[['天格',r.ten],['人格',r.jin],['地格',r.chi],['外格',r.gai],['総格',r.sou]].map(([k,v])=>`<li><b>${k}　${v}画　<em>${TN[tier(v)]}</em>　「${su(v)[0]}」</b>${esc(KAKU[k])}${esc(su(v)[1])}</li>`).join('')}</ul><p class="fine">それぞれの格の説明は、画数ごとに決まった古典の読みです（同じ画数の方には同じ文が出ます。どの格に出るかで意味が変わります）。あなたの組み合わせの読みは、下の「ご相談」の欄にあります。</p>
      ${(ctx=Object.assign({anchor:`人格${r.jin}画「${su(r.jin)[0]}」・総格${r.sou}画のあなたへ`,trait:`人づきあいでは、外格${r.gai}画の「${su(r.gai)[0]}」の面が出ます。${su(r.gai)[1]}`},mk('姓名鑑定書',r.jin,worry,[`お名前の画数：${[...s].map(c=>c+strokes(c)).join('・')}／${[...m].map(c=>c+strokes(c)).join('・')}`,`五格：天格${r.ten}・人格${r.jin}・地格${r.chi}・外格${r.gai}・総格${r.sou}（姓・名が一字のときは霊数1を加える）`,`あなたの五行：人格${r.jin}画の一の位から「${E10(r.jin)}」`]),{chart:chartOf(r)}),'')}
      <h2>今日のあなたへ</h2><p class="msgp">いちばん大事なのは、中心を表す人格の${r.jin}画「${su(r.jin)[0]}」と、人生全体を表す総格の${r.sou}画「${su(r.sou)[0]}」です。${esc(su(r.jin)[1])}${r.jin===r.sou?'':'そして人生全体では、'+esc(su(r.sou)[1])}</p>`;}
   else if(mode===1){const v=await getForm('おふたりのお名前を','',nameForm('あなた','a')+nameForm('お相手','b'),['as','am','bs','bm']);

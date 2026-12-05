@@ -59,13 +59,13 @@ details.why{align-self:flex-start;max-width:86%;margin:-4px 0 6px 6px;font-size:
   <div id="bar"><textarea id="in" rows="1" placeholder="ここに書くか、マイクで話してください"></textarea><button id="mic" title="声で入力" aria-label="声で入力">🎙</button><button id="send" title="送る" aria-label="送る">➤</button></div>
   <div id="plans"></div>
 </div>
-<script src="assets/config.js?v=20261205g"></script>
-<script src="assets/ai.js?v=20261205g"></script>
-<script src="assets/pay.js?v=20261205g"></script>
-<script src="assets/bazi.js?v=20261205g"></script>
-<script src="assets/reading.js?v=20261205g"></script>
-<script src="assets/puppet.js?v=20261205g"></script>
-<script src="assets/faces.js?v=20261205g"></script>
+<script src="assets/config.js?v=20261205h"></script>
+<script src="assets/ai.js?v=20261205h"></script>
+<script src="assets/pay.js?v=20261205h"></script>
+<script src="assets/bazi.js?v=20261205h"></script>
+<script src="assets/reading.js?v=20261205h"></script>
+<script src="assets/puppet.js?v=20261205h"></script>
+<script src="assets/faces.js?v=20261205h"></script>
 <script>
 {
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -168,7 +168,7 @@ const bye=()=>({palm:'今夜はここまでだ。あったかくして寝な。�
 const RULES=`【答え方（必ず守る）】
 - あなたは占い師。答えは必ず下の「鑑定メモ」に基づく。メモはこの方の${({palm:'手',shichu:'命式',seimei:'名前',astro:'星の配置',tarot:'7枚のカード'})[room]||'鑑定'}から、占術の決まりで導いた見立てである。
 - 次の順で、話し言葉の4文以内（全体で220字以内。スマホの吹き出し1つに収まる長さ）。箇条書き・記号・見出しは使わない。
-  1. 最初の1文で、質問そのものに答える。「進める／待つ／いったん確かめる」「残る寄り／動く寄り」「脈はある／まだ読めない」のように、どちらに傾くかと、その条件を言い切る（断定はせず「〜寄り」「〜なら」で）。気持ちの受けとめは、この文の頭に短く添えるだけ。
+  1. 1文目は「結論から言うと、」で始め、質問そのものに答える（名前を呼ぶのはよいが、気持ちの受けとめや前置きはこの文の前に置かない）。「進めてよい寄り／いったん確かめる／待つ」「残る寄り／動く寄り」「大事に思っている／揺れている／まだ読めない」のように、どちらに傾くかと、その条件を言い切る（断定はせず「〜寄り」「〜なら」で）。相手の気持ちを聞かれたら、${({tarot:'「相手の気持ち」の位置のカード',palm:'感情線',shichu:'配偶者を表す星',seimei:'地格',astro:'第7ハウスと金星'})[room]||'鑑定'}から言う。
   2. その答えの根拠：メモにある占術の言葉を1つか2つ使い、すぐにやさしく言い換える。鑑定書に書いた文をそのまま言い直さず、メモの中でまだ使っていない要素（${({palm:'線の細部（向き・長さ・枝）',shichu:'日支・食神・大運など官星以外の星',seimei:'総格・地格など、まだ触れていない格',astro:'月星座・まだ触れていない天体やハウス',tarot:'位置どうしの組み合わせ（例：妨げと助言）'})[room]||'まだ使っていない要素'}）を優先する。
   3. この方だからこその一手：根拠から導いた行動を1つ。「いつ」「誰に／何に」「何をするか」まで具体的に。言葉で伝える行動なら、そのまま使える一言の例を「」で添える。相談者が話した事情（相手・家族・仕事など）に合わせる。
   4. 必要なときだけ、時期をひと言（メモの「時期」が質問に関係するときに限る）。時期を言わない答えでもよい。
@@ -179,6 +179,7 @@ const RULES=`【答え方（必ず守る）】
 - 占術の根拠と結びつかない一般論（「コミュニケーションを大切に」「相手の立場に立って」など）だけで答えない。一般的な助言を言うなら、必ず根拠から言い換える。
 - 質問が漠然としていて深められないときは、相手の状況を1つだけ尋ねてよい（例：上司はどんなときに厳しいか）。
 - 相談者の名前（{NAME}）を時々呼ぶ。
+- 相談者の家族は「ご主人」「お子さん」「お母さま」など自然な呼び方をする（「夫様」などは使わない）。
 【守ること】
 - 不安をあおらない。「必ず」「絶対」「不幸になる」「別れる運命」など断定・脅しの言葉は使わない。運勢は「〜の傾向」「〜しやすい時期」と言う。
 - 良いことも言い切らない。「運気が好転いたします」「うまくいきます」ではなく「〜しやすくなります」「〜の流れに乗りやすい」と言う。
@@ -206,7 +207,9 @@ async function send(){const t=$('#in').value.trim();if(!t||busy)return;$('#in').
     if(night+1>=WRAP||late&&night+1>=6)sy.text+=`\n【今夜の締めくくり】${night+1>=MAX-1?'これが今夜の最後の返事。':'そろそろ今夜のまとめに入る。'}質問に答えたうえで、今夜の話から「今夜の一手」を1つにまとめて伝え、続きは明日の夜にゆっくり聞くと、やさしく言って締める。${late?'夜も遅いので、休むことをすすめる。':''}`;
     let a=String(await AI.chat(sy.text,hist.slice(-12),turn)).trim();
     /* 鑑定メモの根拠を一言も使っていなければ、1回だけ書き直させる */
-    if(sy.m&&!READING.grounded(a,sy.m))a=String(await AI.chat(sy.text+'\n\n【書き直し】前の答えは鑑定メモの根拠を使っていなかった。メモの占術の言葉を必ず使い、質問への答え→根拠→一手の順で答え直す。',hist.slice(-12),turn)).trim();
+    /* 1文目で結論を言っていない、または鑑定メモの根拠を使っていなければ、1回だけ書き直させる */
+    const head=(a.match(/[^。！？!?]+[。！？!?]?/g)||[a]).slice(0,2).join('');
+    if(sy.m&&(!/結論/.test(head)||!READING.grounded(a,sy.m)))a=String(await AI.chat(sy.text+'\n\n【書き直し】前の答えは、1文目で結論を言っていないか、鑑定メモの根拠を使っていなかった。1文目を「結論から言うと、」で始めて質問に答え、メモの占術の言葉を使った根拠→一手の順で答え直す。',hist.slice(-12),turn)).trim();
     a=trim(a);ty.remove();hist.push({role:'assistant',content:a});teller(a);basis(sy.m);count();tonight(a);
     if(night>=MAX){keep(a);$('#bar').style.display='none';bubble('sys','今夜のお話は、ここまでです。「今夜の書き付け」を鑑定帖にしまいました。続きは、また明日の夜に。');}}
   catch(e){ty.remove();if(e&&e.error==='need_pass'){hist.pop();log.lastChild.remove();$('#in').value=t;member=false;if(e.why==='trial_used'||e.why==='trial_full')LS('yosuga_trial','1');busy=false;plans();return;}

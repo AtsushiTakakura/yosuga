@@ -251,6 +251,10 @@ async function fate(){
 }
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const img=i=>`assets/tarot/cards/${String(i).padStart(2,'0')}.jpg`;
+/* 同じ場面（既読の画面・温かい飲み物・スマホを伏せる）が何枚にも出ないよう、2枚目以降はその文を省く */
+const MOT=[/既読/,/温かい飲み物|温かいお茶/,/スマホを(伏せ|置)/];
+function dd(i){const t=text(dealt[i].idx,dealt[i].rev).d,prev=dealt.slice(0,i).map(x=>text(x.idx,x.rev).d).join('');
+  const out=t.split(/(?<=。)/).filter(x=>!MOT.some(r=>r.test(x)&&r.test(prev))).join('');return out.length>40?out:t;}
 function text(idx,rev){const o=READ[idx]?.[genre]?.[rev?'逆':'正'];const c=CARDS[idx];return o?o:{m:c.k,d:rev?c.r:c.u,s:c.s};}
 function openCard(d,i){if(d.el.classList.contains('open'))return;d.el.classList.remove('pick');d.el.classList.add('open');place(d.el,LAYOUT[i][0],LAYOUT[i][1],0,0,true);}
 
@@ -273,7 +277,7 @@ function cardBlock(d,i,big){const names=POS(genre),c=CARDS[d.idx],t=text(d.idx,d
   return `<div class="rc"><div class="pos">${esc(names[i])}</div>
    ${big?`<div class="big ${d.rev?'r':''}" style="background-image:url(${img(d.idx)})"></div>`:`<div class="spin ${d.rev?'r':''}"><div style="background-image:url(${img(d.idx)});animation-delay:${i*.12}s"></div></div>`}
    <h3>${esc(c.n)}</h3><div class="ori">${d.rev?'逆位置':'正位置'}</div>
-   <p class="m">${esc(t.m)}</p><p class="lead">${esc(LEAD[names[i]]||'')}</p><p class="d">${esc(t.d)}</p>
+   <p class="m">${esc(t.m)}</p><p class="lead">${esc(LEAD[names[i]]||'')}</p><p class="d">${esc(dealt[i]===d?dd(i):t.d)}</p>
    <div class="st">今日の一歩：${esc(t.s)}</div></div>`;}
 function showDetail(i){const el=$('#detail');
   el.innerHTML=`<button class="back" id="bk">← 卓に戻る</button>`+cardBlock(dealt[i],i,true);
@@ -317,7 +321,7 @@ async function result(){
   dealt.forEach((d,i)=>openCard(d,i));burst={x:.5,y:.55,w:.7,until:performance.now()+900};
   playClip('farewell');await wait(1300);
   const r=$('#read');
-  const names=POS(genre),cards=dealt.map((d,i)=>({pos:names[i],n:CARDS[d.idx].n,rev:d.rev,m:text(d.idx,d.rev).m,d:text(d.idx,d.rev).d,s:text(d.idx,d.rev).s}));
+  const names=POS(genre),cards=dealt.map((d,i)=>({pos:names[i],n:CARDS[d.idx].n,rev:d.rev,m:text(d.idx,d.rev).m,d:dd(i),s:text(d.idx,d.rev).s}));
   const ws={仕事:'仕事・転職',恋愛:'恋愛・結婚',全般:'これからの生き方'}[genre];
   const qs=[`「${cards[6].n}」が助言の位置に出たのは、どういう意味？`,`「${cards[3].pos}」の${cards[3].n}${cards[3].rev?'（逆）':''}を、どう乗り越えればいい？`,`${cards[5].pos}が「${cards[5].m.split(/[。、]/)[0]}」というのは、具体的には？`];
   r.innerHTML=overall()+dealt.map((d,i)=>cardBlock(d,i,false)).join('')+

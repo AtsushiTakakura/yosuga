@@ -42,10 +42,10 @@ function shichuMemo(c,t){
   /* 古典の組み合わせ（子平の基本的な見方） */
   const K=[];
   const kan=has('官星').reduce((a,x)=>a+x.w,0),inn=has('印星').length,shoko=has('食傷').some(x=>x.n==='傷官'),zai=has('財星').reduce((a,x)=>a+x.w,0);
-  if(want.includes('官星')){
-    if(!kan)K.push('官星が命式にない：上司や組織の「型」に縛られにくい自由な気質。相手の期待が見えにくく、すれ違いは「期待の読み違い」から起きやすい。期待を言葉で確かめると収まる。');
-    else if(!strong)K.push(`身弱で官星がある（${kan}点）：上司の圧を正面から受けて消耗しやすい。古典では「殺印相生」といい、間に印星（資料・学び・信頼できる別の目上・第三者）をはさむと、圧が自分を育てる力に変わる。${inn?'この方には印星がある＝その道具をすでに持っている。':'この方は印星が薄い＝意識して「学び・記録・味方の目上」を足すと良い。'}`);
-    else K.push(`身強で官星がある（${kan}点）：上司に負けない芯があり、そのぶん正面からぶつかりやすい。官星は本来この方を律して格を上げる星。先に筋（期限・ルール）を自分から示すと、上司は味方側に回る。`);
+  if(want.includes('官星')){const B=t==='love'?'夫（相手）':t==='child'?'学校や決まりごと':'上司';
+    if(!kan)K.push(`官星が命式にない：${B}の「型」に縛られにくい自由な気質。相手の期待が見えにくく、すれ違いは「期待の読み違い」から起きやすい。期待を言葉で確かめると収まる。`);
+    else if(!strong)K.push(`身弱で官星がある（${kan}点）：${B}からの圧を正面から受けて消耗しやすい。古典では「殺印相生」といい、間に印星（資料・学び・信頼できる別の目上・第三者）をはさむと、圧が自分を育てる力に変わる。${inn?'この方には印星がある＝その道具をすでに持っている。':'この方は印星が薄い＝意識して「学び・記録・味方の目上」を足すと良い。'}`);
+    else K.push(`身強で官星がある（${kan}点）：${B}に負けない芯があり、そのぶん正面からぶつかりやすい。官星は本来この方を律して格を上げる星。先に筋（期限・ルール）を自分から示すと、${B}は味方側に回る。`);
     if(shoko&&kan)K.push('傷官と官星が同じ命式にある（傷官見官）：正しいことを鋭く言いすぎて目上とこじれやすい形。言う前に一度紙に書き、相手の顔を立ててから伝えると、むしろ評価に変わる。');}
   if(want.includes('財星')){
     if(!zai)K.push('財星が命式にない：お金や成果を「追う」より、得意を磨くと後からついてくる型。');
@@ -78,7 +78,9 @@ function palmMemo(c,t){
   const why={boss:'目上との関係は、感情線（気持ちの出し方）と頭脳線（考え方の型）で見る',work:'仕事は頭脳線（考え方・判断の型）と生命線（踏ん張りの力）で見る',money:'お金は頭脳線（判断の型）と生命線（行動力）で見る',love:'恋愛は感情線（愛情の出し方）で見る',family:'家族は感情線と生命線で見る',child:'子ども・部下は感情線で見る',friend:'人付き合いは感情線で見る',self:'全体の運は三大線で見る',health:'体のことは手相では判断しない'}[t];
   L.push(why+'。');
   for(const k of look)L.push(`${NAME[k]}は「${c.lines[k].t}」：${c.lines[k].m}。${c.lines[k].d}`);
-  return{facts:L,keys:[],timing:['手相そのものは、時期より性分と「今の手」を見る占い。上の月ごとの巡りは、手の形の元素（'+c.shape+'）と各月の星座の元素の相性から見た目安です。'],words:['手','線',...look.map(k=>NAME[k]),c.shape]};}
+  const ROLE={boss:{heart:'目上への気持ちの出し方',head:'目上の言葉の受け止め方'},work:{head:'仕事の判断のしかた',life:'踏ん張りと回復のペース'},money:{head:'お金の使い道を決める判断の型',life:'稼ぐ・やりくりを続ける力'},love:{heart:'相手への気持ちの向け方'},family:{heart:'家族への気持ちの出し方',life:'家のことを支える体力'},child:{heart:'子どもへの気持ちの向け方'},friend:{heart:'人との距離のとり方'},self:{life:'暮らしの土台の強さ',head:'これからを考える型',heart:'人との関わり方'},health:{life:'体力の土台'}}[t]||{};
+  const keys=look.map(k=>`${NAME[k]}の「${c.lines[k].t}」を、このご相談では「${ROLE[k]||NAME[k]}」として読みます。${c.lines[k].m}。`);
+  return{facts:L,keys,timing:['手相そのものは、時期より性分と「今の手」を見る占い。上の月ごとの巡りは、手の形の元素（'+c.shape+'）と各月の星座の元素の相性から見た目安です。'],words:['手','線',...look.map(k=>NAME[k]),c.shape]};}
 
 /* ---------- 姓名判断 ---------- */
 const E10=n=>['水','木','木','火','火','土','土','金','金','水'][n%10];
@@ -119,7 +121,7 @@ function tarotMemo(c,t){
   const L=[`引いたテーマ：${c.genre}。7枚の六芒星展開（引くたびに変わる占い。この夜に引いたカードだけを根拠にする）`];
   c.cards.forEach(x=>L.push(`${x.pos}：${x.n}${x.rev?'（逆位置）':'（正位置）'}＝${x.m}。${x.d}`));
   const hard=c.cards.filter(x=>x.rev).map(x=>x.pos);
-  const K=[`助言の位置の「${c.cards[6].n}」が、この夜の答えの中心。今日の一歩：${c.cards[6].s}`];if(t==='love'||t==='friend'||t==='boss'||t==='family')K.unshift(`相手のことを聞かれたら「${c.cards[5].pos}」の「${c.cards[5].n}${c.cards[5].rev?'（逆）':''}」＝${c.cards[5].m} を先に読む`);if(hard.length)K.push(`逆位置は${hard.join('・')}。そこが今の引っかかり`);
+  const K=[`助言の位置の「${c.cards[6].n}」が、この夜の答えの中心。今日の一歩：${c.cards[6].s}`];if(t==='love'||t==='friend'||t==='boss'||t==='family')K.unshift(`${c.cards[5].pos}の位置：「${c.cards[5].n}${c.cards[5].rev?'（逆）':''}」＝${c.cards[5].m}（相手のことは、まずこのカードで読む）`);if(hard.length)K.push(`逆位置は${hard.join('・')}。そこが今の引っかかり`);
   return{facts:L,keys:K,timing:['タロットは時期を言い切らない。「このままの未来」の位置のカードを、近い先の流れとして扱う。月日の断定はしない'],words:['カード',...c.cards.map(x=>x.n)]};}
 function memo(chart,q){if(!chart)return null;const t=topic(q);
   const m=chart.sys==='shichu'?shichuMemo(chart,t):chart.sys==='palm'?palmMemo(chart,t):chart.sys==='seimei'?seimeiMemo(chart,t):chart.sys==='astro'?astroMemo(chart,t):chart.sys==='tarot'?tarotMemo(chart,t):null;

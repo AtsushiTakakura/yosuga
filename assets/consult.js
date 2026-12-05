@@ -45,6 +45,8 @@ const T={
   take:'動いたぶんだけ結果が返る時期です。先延ばしにしていた用事を一つ片づけて。',
   press:'無理がきかない時期です。予定を詰めず、早く寝る日を週に二度つくって。'}};
 /* 相談テーマごとの二つ目の助言（あなたの五行・元素で選ぶ。テーマからずれた助言を出さないため） */
+/* 2つ目の助言：1つ目と同じ文にならないよう、同じなら次の候補にする */
+function pick2(a,i,first){let x=a[i%a.length];if(x===first)x=a[(i+1)%a.length];return x;}
 const ORD={木:0,火:1,土:2,金:3,水:4,地:2,風:0};
 const DO2={'恋愛・結婚':['自分から、短い感謝の一言を送る','会う日の予定に、一つだけ新しい場所を入れる','相手の話を、最後までさえぎらずに聞く','言いにくいことは、昼間に短く伝える','気持ちを手紙やメモに一度書いてから話す'],
  '仕事・転職':['やってみたい仕事を一つ調べて、条件を書き出す','今週の成果を一行で書き、上司か同僚に共有する','任されたことの期限を、自分から確認する','やめたい作業を一つ決めて、手放す相談をする','気になる人に、仕事の話を一つだけ聞いてみる'],
@@ -107,8 +109,8 @@ function worryHtml(ctx,w){const tm=timing(ctx.sys,ctx.el),e=EL[ctx.el];
    ${ctx.pair?(()=>{const pt=timing(ctx.sys,ctx.pair.el);return`<p class="msgp"><b>お相手（${ctx.pair.name}さん・五行は${ctx.pair.el}）</b>：この1か月は「${KNAME[pt[0].k]}」、来月は「${KNAME[pt[1].k]}」、3か月後は「${KNAME[pt[2].k]}」の巡り。お相手の持ち味は${EL[ctx.pair.el].s}。${pt[0].k===tm[0].k?'この1か月は、おふたりとも同じ巡りです。足並みをそろえやすい時期です。':'この1か月は、おふたりの巡りが違います。調子の違いを責めず、得意なほうが一歩先に動くとうまくいきます。'}</p>`;})():''}
    ${(()=>{const v=ctx.chart&&typeof READING!=='undefined'?READING.view(ctx.chart,w):null;
      if(ctx.pair)return`<ul class="ul dd"><li><b>話し合いの順番</b>大事な話は、巡りが「追い風」「自力」のほうから切り出すと、受け止めてもらいやすくなります。</li><li><b>すれ違ったとき</b>相手の気持ちを当てようとするより、自分がどうしたいかを一つだけ、責めない言い方で伝えてください。</li></ul>`;if(!v)return`<ul class="ul dd">${SITU[w].map(([h,t])=>`<li><b>${h}</b>${t}</li>`).join('')}</ul>`;
-     return`<div class="mine"><h3>${v.title}</h3><ul class="ul dd">${v.facts.map(x=>`<li>${x}</li>`).join('')}${v.keys.map(x=>`<li><b>見立て</b>${x}</li>`).join('')}${(()=>{const tt=v.timing.filter(x=>!/^鑑定書で/.test(x));return tt.length?`<li><b>時期の巡り</b>${tt.join('')}</li>`:'';})()}</ul></div>`;})()}
-   <ul class="ul dd"><li><b>意識すると良いこと</b>${DO[w]}。それから、${(DO2[w]||DO2['とくに決めずに全体を'])[(ORD[ctx.el]??0)%5]}。</li><li><b>避けたほうが良いこと</b>${NG[w]}。そして、${(NG2[w]||NG2['とくに決めずに全体を'])[(ORD[ctx.el]??0)%5]}。</li></ul><p class="fine">この二つは、ご相談「${w}」と、あなたの${ctx.sys==='east'?'五行':'元素'}「${ctx.el}」の組み合わせから選んだ助言です。同じ組み合わせの方には同じ助言が出ます。${ctx.pair?'おふたりだけの読みは、上の画数の表と「おふたりへ」にあります。':ctx.chart?'あなただけの読みは、上の「あなたの'+({shichu:'命式',palm:'手',seimei:'お名前',astro:'星の配置'}[ctx.chart.sys]||'')+'で見ると」の欄にあります。':''}</p></div>`;}
+     return`<div class="mine"><h3>${v.title}</h3><ul class="ul dd">${v.facts.map(x=>`<li>${x}</li>`).join('')}${v.keys.map(x=>`<li><b>見立て</b>${x}</li>`).join('')}${v.keys.length?`<li class="fine">「見立て」は占術の古典の型（たとえば「身強で官星がある」「12画」など）ごとに決まった読みです。同じ型の方には同じ文が出ます。あなたの組み合わせは、上の行の${({shichu:'通変星と点数',palm:'線の形',seimei:'画数の並び',astro:'星座とハウス'}[ctx.chart&&ctx.chart.sys]||'内容')}に出ています。</li>`:''}${(()=>{const tt=v.timing.filter(x=>!/^鑑定書で/.test(x));return tt.length?`<li><b>時期の巡り</b>${tt.join('')}</li>`:'';})()}</ul></div>`;})()}
+   <ul class="ul dd"><li><b>意識すると良いこと</b>${DO[w]}。それから、${pick2(DO2[w]||DO2['とくに決めずに全体を'],ORD[ctx.el]??0,DO[w])}。</li><li><b>避けたほうが良いこと</b>${NG[w]}。そして、${pick2(NG2[w]||NG2['とくに決めずに全体を'],ORD[ctx.el]??0,NG[w])}。</li></ul><p class="fine">この二つは、ご相談「${w}」と、あなたの${ctx.sys==='east'?'五行':'元素'}「${ctx.el}」の組み合わせから選んだ助言です。同じ組み合わせの方には同じ助言が出ます。${ctx.pair?'おふたりだけの読みは、上の画数の表と「おふたりへ」にあります。':ctx.chart?'あなただけの読みは、上の「あなたの'+({shichu:'命式',palm:'手',seimei:'お名前',astro:'星の配置'}[ctx.chart.sys]||'')+'で見ると」の欄にあります。':''}</p></div>`;}
 /* 今日の巡り：東洋＝今日の日の干の五行、西洋＝今日の月の星座の元素。毎日変わり、同じ人でも明日は別のひと言になる */
 function dayEl(d){const y=d.getFullYear(),m=d.getMonth()+1,dd=d.getDate(),a=Math.floor((14-m)/12),yy=y+4800-a,mm=m+12*a-3;
   const j=dd+Math.floor((153*mm+2)/5)+365*yy+Math.floor(yy/4)-Math.floor(yy/100)+Math.floor(yy/400)-32045,i=((j+49)%60+60)%60;
@@ -124,10 +126,14 @@ function brNote(me,td){if(!me||!td)return'';if(me===td)return`今日の支「${t
   if((BR.indexOf(me)+6)%12===BR.indexOf(td))return`今日の支「${td}」は、あなたの日柱の「${me}」とぶつかる（冲）日。身近な人への言葉は、ひと呼吸おいてから。`;return'';}
 function today(ctx){const d=new Date();if(ctx.sys==='east'){const x=dayEl(d);const me=ctx.chart&&ctx.chart.day?ctx.chart.day[1]:null;return{k:relE(ctx.el,x.el),src:`今日は「${x.st}${x.br}」の日（五行は${x.el}）。${ctx.el}のあなたには`,ex:brNote(me,x.br)};}
   const s=moonSign(d);return{k:relW(ctx.el,WEL[s%4]),src:`今日の月は${SGN[s]}（${WEL[s%4]}の星座）。${ctx.el}の元素をもつあなたには`};}
-function remember(ctx,line){try{const a=JSON.parse(localStorage.getItem('yosuga_lines')||'[]'),d=new Date().toDateString(),key=KEY[ctx.room]||'';
-  const i=a.findIndex(x=>x.d===d&&x.r===key);const e={d,t:Date.now(),r:key,room:ctx.room,line};if(i>=0)a[i]=Object.assign(a[i],e);else a.unshift(e);
+function remember(ctx,line,tp){try{const a=JSON.parse(localStorage.getItem('yosuga_lines')||'[]'),d=new Date().toDateString(),key=KEY[ctx.room]||'';
+  const i=a.findIndex(x=>x.d===d&&x.r===key);const e={d,t:Date.now(),r:key,room:ctx.room,line,tip:tp||''};if(i>=0)a[i]=Object.assign(a[i],e);else a.unshift(e);
   localStorage.setItem('yosuga_lines',JSON.stringify(a.slice(0,30)));}catch(e){}}
-function top(ctx){const td=today(ctx),dt=new Date();remember(ctx,(ctx.voice.cat||CATCH)[td.k]);return`<div class="tonight"><div class="t">今宵のひと言　${dt.getMonth()+1}月${dt.getDate()}日</div>${ctx.anchor?`<div class="anc">${ctx.anchor}</div>`:''}<p>${(ctx.voice.cat||CATCH)[td.k]}</p><div class="why1">${td.src}「${KNAME[td.k]}」の巡り。${td.ex||''}ひと言は毎日変わります。</div></div><p class="jump"><a href="#cons">▼ ご相談「${ctx.worry.replace('とくに決めずに全体を','全体の運')}」の見立てを先に読む</a></p>`;}
+/* 今宵のひと言に、ご相談に合わせた「今日の一歩」を添える（同じ日でも、相談と五行・元素が違えば変わる） */
+function tip(ctx){const w=ctx.worry,a=DO2[w]||DO2['とくに決めずに全体を'],n=Math.floor(Date.now()/864e5);return a[(n+(ORD[ctx.el]??0))%a.length];}
+function yday(ctx){try{const a=JSON.parse(localStorage.getItem('yosuga_lines')||'[]'),key=KEY[ctx.room]||'',t=new Date().toDateString();const x=a.find(o=>o.r===key&&o.d!==t&&o.ans);if(!x)return'';
+  return x.ans==='hit'?'前回の一歩は「やってみた・当てはまった」とのこと。その続きとして読んでください。':'前回の一歩は「まだ・違った」とのこと。今日は無理のない一歩にしています。';}catch(e){return'';}}
+function top(ctx){const td=today(ctx),dt=new Date(),tp=tip(ctx),yd=yday(ctx);remember(ctx,(ctx.voice.cat||CATCH)[td.k],tp);return`<div class="tonight"><div class="t">今宵のひと言　${dt.getMonth()+1}月${dt.getDate()}日</div>${ctx.anchor?`<div class="anc">${ctx.anchor}</div>`:''}<p>${(ctx.voice.cat||CATCH)[td.k]}</p><p class="tip">ご相談「${ctx.worry.replace('とくに決めずに全体を','全体の運')}」に、今日できる一歩：${tp}。</p>${yd?`<div class="why1">${yd}</div>`:''}<div class="why1">${td.src}「${KNAME[td.k]}」の巡り。${td.ex||''}ひと言は毎日変わります。</div></div><p class="jump"><a href="#cons">▼ ご相談「${ctx.worry.replace('とくに決めずに全体を','全体の運')}」の見立てを先に読む</a></p>`;}
 function body(ctx){const tm=timing(ctx.sys,ctx.el);
   return worryHtml(ctx,ctx.worry)+
   `<div class="more"><p>ほかのことも、聞いてみますか</p><div class="mbtn">${WORRY.filter(w=>w!==ctx.worry).slice(0,5).map(w=>`<button data-w="${w}">${w.replace('とくに決めずに全体を','全体の運')}</button>`).join('')}</div></div>

@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>タロット占い（ウェイト版78枚）｜占い処 よすが</title>
-<!--og--><meta name="description" content="ウェイト版78枚・ケルト十字ほかで、恋愛・仕事・人間関係の悩みを占います。カードごとの一歩つき。"><link rel="canonical" href="https://atsushitakakura.github.io/yosuga/tarot.html"><meta property="og:type" content="website"><meta property="og:site_name" content="占い処 よすが"><meta property="og:title" content="タロット占い（ウェイト版78枚）｜占い処 よすが"><meta property="og:description" content="ウェイト版78枚・ケルト十字ほかで、恋愛・仕事・人間関係の悩みを占います。カードごとの一歩つき。"><meta property="og:url" content="https://atsushitakakura.github.io/yosuga/tarot.html"><meta property="og:image" content="https://atsushitakakura.github.io/yosuga/assets/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><!--/og-->
+<title>タロット占い（ウェイト版78枚）｜占い処 星月夜</title>
+<!--og--><meta name="description" content="ウェイト版78枚・ケルト十字ほかで、恋愛・仕事・人間関係の悩みを占います。カードごとの一歩つき。"><link rel="canonical" href="https://atsushitakakura.github.io/yosuga/tarot.html"><meta property="og:type" content="website"><meta property="og:site_name" content="占い処 星月夜"><meta property="og:title" content="タロット占い（ウェイト版78枚）｜占い処 星月夜"><meta property="og:description" content="ウェイト版78枚・ケルト十字ほかで、恋愛・仕事・人間関係の悩みを占います。カードごとの一歩つき。"><meta property="og:url" content="https://atsushitakakura.github.io/yosuga/tarot.html"><meta property="og:image" content="https://atsushitakakura.github.io/yosuga/assets/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><!--/og-->
 <style>
   /* VOICE: 夜の館で年配の魔女が静かに占う。IDEA: 蝋燭の卓。PICTURE: 魔女の動画と机の上のカード。
      COLOUR: 夜の紺と蝋燭の金。TYPE: 明朝。LAYOUT: 縦長1画面、下に語りの枠 */
@@ -326,19 +326,17 @@ async function result(){
   const r=$('#read');
   const names=POS(genre),cards=dealt.map((d,i)=>({pos:names[i],n:CARDS[d.idx].n,rev:d.rev,m:text(d.idx,d.rev).m,d:dd(i),s:text(d.idx,d.rev).s}));
   const ws={仕事:'仕事・転職',恋愛:'恋愛・結婚',全般:'これからの生き方'}[genre];
-  const qs=[`「${cards[6].n}」が助言の位置に出たのは、どういう意味？`,`「${cards[3].pos}」の${cards[3].n}${cards[3].rev?'（逆）':''}を、どう乗り越えればいい？`,`${cards[5].pos}が「${cards[5].m.split(/[。、]/)[0]}」というのは、具体的には？`];
   r.innerHTML=overall()+dealt.map((d,i)=>cardBlock(d,i,false)).join('')+
    `<div class="note2">タロットは、引くたびに結果が変わる占いです。生年月日や名前の占いと違い、その夜のあなたの気持ちと流れを映します。同じことを何度も引き直すより、一晩おいてからまた引いてみてください。</div>
-    <p class="qh">このカードの続きを、先生に聞いてみる</p><div class="qs">${qs.map(q=>`<a class="q" href="chat.html?room=tarot&q=${encodeURIComponent(q)}">${esc(q)}</a>`).join('')}</div>
-    <div class="acts"><a class="main" href="chat.html?room=tarot" style="display:inline-block;line-height:26px">自分の言葉で相談する</a><p class="end" style="margin:0"><span style="font-size:12px;color:#bfb390">最初の夜は3往復まで無料です</span></p>
-    <button class="sub2" id="savebk">この7枚を鑑定帖にしまう</button><a class="sub2" href="index.html">館の入口へ戻る</a></div>`;
+    <div class="acts">
+    <button class="sub2" id="savebk">この結果を残す</button><a class="sub2" href="index.html">館の入口へ戻る</a></div>`;
   try{const all=JSON.parse(localStorage.getItem('yosuga_last')||'{}');
     all.tarot={room:'タロット',worry:ws,el:null,chart:{sys:'tarot',genre:GN[genre],cards},t:Date.now(),text:cards.map(c=>`${c.pos}：${c.n}${c.rev?'（逆）':''}＝${c.m}`).join(' ／ ').slice(0,700)};
     localStorage.setItem('yosuga_last',JSON.stringify(all));
     const a=JSON.parse(localStorage.getItem('yosuga_lines')||'[]');a.unshift({d:new Date().toDateString(),t:Date.now(),r:'tarot',room:'タロット',line:`助言のカード「${cards[6].n}」：${cards[6].m}`,tip:String(cards[6].s||'').replace(/てごらんなさい。?$/,'').replace(/。$/,'')});localStorage.setItem('yosuga_lines',JSON.stringify(a.slice(0,30)));}catch(e){}
   $('#savebk').onclick=e=>{try{const book=JSON.parse(localStorage.getItem('yosuga_book')||'[]');
     book.unshift({t:Date.now(),room:'タロット',title:'タロットの読み解き',html:`<h2>タロット（${esc(GN[genre])}）</h2><ul>${cards.map(c=>`<li><b>${esc(c.pos)}｜${esc(c.n)}${c.rev?'（逆）':''}</b> ${esc(c.m)}</li>`).join('')}</ul>`});
-    localStorage.setItem('yosuga_book',JSON.stringify(book.slice(0,30)));e.target.textContent='鑑定帖にしまいました';e.target.disabled=true;}catch(x){}};
+    localStorage.setItem('yosuga_book',JSON.stringify(book.slice(0,30)));e.target.textContent='残しました（入口の「過去の結果を見る」から読めます）';e.target.disabled=true;}catch(x){}};
   msg.classList.add('hide');r.classList.add('show');r.scrollTop=0;
 }
 

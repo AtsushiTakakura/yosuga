@@ -1,11 +1,11 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="assets/icon180.png"><meta name="theme-color" content="#0b0907"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="よすが">
+<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="assets/icon180.png"><meta name="theme-color" content="#0b0907"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="星月夜">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>占い処 よすが｜手相・四柱推命・姓名判断・西洋占星術・タロット</title>
-<!--og--><meta name="description" content="五つの部屋で占い、先生に続きを相談できるスマホの占い処。毎晩「今宵のひと言」が変わります。最初の相談は無料。"><link rel="canonical" href="https://atsushitakakura.github.io/yosuga/"><meta property="og:type" content="website"><meta property="og:site_name" content="占い処 よすが"><meta property="og:title" content="占い処 よすが｜手相・四柱推命・姓名判断・西洋占星術・タロット"><meta property="og:description" content="五つの部屋で占い、先生に続きを相談できるスマホの占い処。毎晩「今宵のひと言」が変わります。最初の相談は無料。"><meta property="og:url" content="https://atsushitakakura.github.io/yosuga/"><meta property="og:image" content="https://atsushitakakura.github.io/yosuga/assets/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><!--/og-->
+<title>占い処 星月夜｜四柱推命・姓名判断・西洋占星術・タロット</title>
+<!--og--><meta name="description" content="四柱推命・姓名判断・西洋占星術・タロットの四つの部屋で、無料で占えるスマホの占い処。毎晩かわる「今宵のあなたへ」のひと言を、大切な人に送れます。"><link rel="canonical" href="https://atsushitakakura.github.io/yosuga/"><meta property="og:type" content="website"><meta property="og:site_name" content="占い処 星月夜"><meta property="og:title" content="占い処 星月夜｜四柱推命・姓名判断・西洋占星術・タロット"><meta property="og:description" content="四柱推命・姓名判断・西洋占星術・タロットの四つの部屋で、無料で占えるスマホの占い処。毎晩かわる「今宵のあなたへ」のひと言を、大切な人に送れます。"><meta property="og:url" content="https://atsushitakakura.github.io/yosuga/"><meta property="og:image" content="https://atsushitakakura.github.io/yosuga/assets/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><!--/og-->
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
@@ -18,9 +18,9 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b0907;font-family:"S
 #gate{position:absolute;inset:0;cursor:pointer;transition:opacity 1.2s ease-in-out}
 #gate img,#gate video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 #gate .ttl{position:absolute;left:0;right:0;top:75.5%;text-align:center;text-shadow:0 2px 12px #000,0 0 30px rgba(0,0,0,.8)}
-#gate .ttl small{display:block;font-size:14.5px;letter-spacing:.3em;color:#fbe7bd}
+#gate .ttl small{display:block;font-size:12px;letter-spacing:.5em;color:#fbe7bd;margin-top:4px;opacity:.85}
 #gate .ttl b{display:block;font-size:clamp(30px,9vw,42px);letter-spacing:.2em;font-weight:800;margin-top:4px}
-#gate .ttl span{display:block;font-size:15px;color:#f4e6c8;margin-top:6px;letter-spacing:.1em}
+#gate .ttl span{display:block;font-size:15px;color:#f4e6c8;letter-spacing:.3em}
 #touch{position:absolute;z-index:2;left:50%;bottom:2.2%;translate:-50% 0;font-family:inherit;cursor:pointer;padding:12px 30px;border-radius:999px;border:1px solid rgba(240,210,150,.7);background:rgba(20,12,6,.6);
   font-size:16px;letter-spacing:.2em;color:#ffe9b8;animation:breathe 2.4s ease-in-out infinite;white-space:nowrap}
 @keyframes breathe{0%,100%{box-shadow:0 0 0 0 rgba(255,210,140,.0);opacity:.85}50%{box-shadow:0 0 26px 6px rgba(255,210,140,.35);opacity:1}}
@@ -51,9 +51,11 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b0907;font-family:"S
   background:radial-gradient(ellipse at 50% -10%,rgba(255,214,150,.22),transparent 55%),linear-gradient(#1b130c,#0c0907)}
 #hall.on{opacity:1;pointer-events:auto}
 #hall h1{margin:0;text-align:center;font-size:clamp(18px,5.4vw,22px);letter-spacing:.25em;color:#f0d9a6}
-#hall .lead{display:block;width:100%;font-family:inherit;background:none;border-left:0;border-right:0;cursor:pointer;margin:6px 0 clamp(10px,1.8vh,14px);padding:8px 12px;text-align:center;font-size:14px;line-height:1.6;color:#f3e3bf;border-top:1px solid rgba(232,196,120,.35);border-bottom:1px solid rgba(232,196,120,.35)}
+#hall .lead{display:block;width:100%;box-sizing:border-box;font-family:inherit;background:none;border-left:0;border-right:0;margin:6px 0 clamp(10px,1.8vh,14px);padding:8px 12px;text-align:center;font-size:14px;line-height:1.6;color:#f3e3bf;border-top:1px solid rgba(232,196,120,.35);border-bottom:1px solid rgba(232,196,120,.35)}
 #hall .lead em{display:block;font-style:normal;font-size:12px;color:#f0c97a;margin-top:2px;letter-spacing:.1em}#hall .lead span{text-wrap:balance;word-break:keep-all;overflow-wrap:anywhere}#hall .lead small{display:block;font-size:11px;letter-spacing:.3em;color:#cdb688}
-#bookbtn{position:absolute;top:max(12px,2.4vh);right:12px;min-height:36px;padding:4px 12px;border-radius:999px;border:1px solid rgba(232,196,120,.6);background:rgba(30,20,10,.7);color:#f0d49a;font:13px "Shippori Mincho",serif}
+#share{display:block;margin:8px auto 2px;min-height:40px;padding:6px 18px;border-radius:999px;border:1px solid rgba(240,201,122,.75);background:rgba(120,70,20,.35);color:#ffe3a6;font:600 14px "Shippori Mincho",serif;letter-spacing:.08em;cursor:pointer}
+#sv{position:fixed;inset:0;z-index:60;background:rgba(5,4,3,.92);display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px;box-sizing:border-box}#sv.on{display:flex}#sv video{max-height:62vh;max-width:92vw;border-radius:12px;box-shadow:0 8px 30px #000}#sv .b{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}#sv a,#sv button{min-height:42px;padding:8px 16px;border-radius:999px;border:1px solid rgba(240,201,122,.7);background:rgba(60,40,15,.8);color:#ffe3a6;font:14px "Shippori Mincho",serif;text-decoration:none;display:inline-flex;align-items:center;cursor:pointer}#sv p{margin:0;color:#cdb688;font-size:12.5px;text-align:center;line-height:1.7}
+#bookbtn{display:block;margin:-4px 0 8px auto;min-height:36px;padding:4px 12px;border-radius:999px;border:1px solid rgba(232,196,120,.6);background:rgba(30,20,10,.7);color:#f0d49a;font:13px "Shippori Mincho",serif}
 #book{position:absolute;inset:0;z-index:5;display:none;overflow:auto;padding:16px 16px 30px;background:#1b1712;color:#e9dfcb;font-size:15px;line-height:1.85}
 #book.on{display:block}#book h2{text-align:center;color:#f0d9a6;letter-spacing:.2em;margin:6px 0 12px}
 #book .it{display:block;width:100%;text-align:left;margin:0 0 8px;padding:10px 12px;border-radius:10px;border:1px solid rgba(232,196,120,.4);background:#26201a;color:#e9dfcb;font:15px "Shippori Mincho",serif}
@@ -91,22 +93,20 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b0907;font-family:"S
   <div id="gate" role="button" tabindex="0" aria-label="扉を開けて中へ入る">
     <div id="door"><img class="bg" src="assets/door/bg.jpg" alt=""><div class="in"></div>
       <div class="lf" id="dl"><img src="assets/door/left.jpg" alt=""></div><div class="lf" id="dr"><img src="assets/door/right.jpg" alt=""></div></div>
-    <div class="ttl"><small>東と西の占い、ひとつ屋根の下</small><b>よすが</b><span>占い処</span></div>
+    <div class="ttl"><span>占い処</span><b>星月夜</b><small>ほしづきよ</small></div>
     <div id="flash"></div>
     <button id="touch" type="button">入ってみる</button>
   </div>
   <div id="hall" aria-live="polite">
     <h1 id="greet">ようこそ</h1>
-    <button id="bookbtn">鑑定帖</button>
-    <div id="check"></div><div id="rec"></div>
-    <button class="lead" id="daily"><small>今宵のよすが</small><span></span><em>今日のあなたを見る ›</em></button>
-    <a class="room" href="palm.html" style="animation-delay:0.05s"><span class="face"><img src="assets/face_palm.jpg" alt=""></span><b>手相</b><span class="go" aria-hidden="true">›</span></a>
+    <button id="bookbtn">過去の結果を見る</button>
+    <div id="check"></div>
+    <div class="lead" id="daily"><small>今宵のあなたへ</small><span></span><button id="share" type="button">この言葉を誰かに送る ›</button></div>
     <a class="room" href="shichu.html" style="animation-delay:0.15s"><span class="face"><img src="assets/face_shichu.jpg" alt=""></span><b>四柱推命</b><span class="go" aria-hidden="true">›</span></a>
     <a class="room" href="seimei.html" style="animation-delay:0.25s"><span class="face"><img src="assets/face_seimei.jpg" alt=""></span><b>姓名判断</b><span class="go" aria-hidden="true">›</span></a>
     <a class="room" href="astro.html" style="animation-delay:0.35s"><span class="face"><img src="assets/face_astro.jpg" alt=""></span><b>西洋占星術</b><span class="go" aria-hidden="true">›</span></a>
     <a class="room" href="tarot.html" style="animation-delay:0.45s"><span class="face"><img src="assets/face_tarot.jpg" alt=""></span><b>タロット占い</b><span class="go" aria-hidden="true">›</span></a>
-    <div class="room soon" style="animation-delay:.55s"><span class="face"><span>？</span></span><b>次の部屋を 支度中</b></div>
-    <p class="foot"><a href="kiyaku.html">ご利用にあたって</a>　<a href="privacy.html">プライバシー</a>　<a href="tokushoho.html">特定商取引法の表示</a><br><a href="cards/">タロット78枚の意味</a></p>
+    <p class="foot"><a href="kiyaku.html">ご利用にあたって</a>　<a href="privacy.html">プライバシー</a><br><a href="cards/">タロット78枚の意味</a></p>
   </div>
   <div id="book"></div>
   <canvas id="fx"></canvas>
@@ -122,55 +122,29 @@ const DAILY=['答えを急がなくていい夜です。明日の自分に、少
  '迷っているのは、どちらも大切だから。今夜は決めなくていいのです。','誰かに優しくできた日は、それだけで十分な一日です。','明日は、いつもより五分だけ早く起きて、窓を開けてみて。','言えなかった言葉は、手紙のつもりで書き留めておきましょう。',
  '疲れているときに見える景色は、本当より少し暗く見えるもの。','今のあなたに必要なのは、正解より、温かい飲み物かもしれません。','変わらない毎日も、少しずつ根を張っている時間です。','一人で抱えてきたものを、誰か一人にだけ話してみて。',
  '今夜の月は、あなたが思うより、ずっと近くにあります。','好きなことを一つ、明日の予定に書き足してみましょう。','頑張りすぎた日は、早く眠ることがいちばんの開運です。'];
-const TODAY_LINE=(()=>{const d=new Date(),k=(d.getFullYear()*372+d.getMonth()*31+d.getDate())%DAILY.length;return DAILY[k];})();$('#daily span').textContent=TODAY_LINE;
-/* 今日のあなた：各部屋で出た「あなたの要素」と、今日の日の気（日干支）・今日の月の星座から、毎日変わるひと言を出す */
-const GEN=['木','火','土','金','水'],relE=(me,mo)=>{const a=GEN.indexOf(me),b=GEN.indexOf(mo);if(a===b)return'self';if((b+1)%5===a)return'help';if((a+1)%5===b)return'give';if((a+2)%5===b)return'take';return'press';};
-const relW=(me,mo)=>{if(me===mo)return'self';const ok={火:'風',風:'火',地:'水',水:'地'},sq={火:'水',水:'火',地:'風',風:'地'};if(ok[me]===mo)return'help';if(sq[me]===mo)return'press';return me==='火'||me==='風'?'take':'give';};
-const KN={self:'自力',help:'追い風',give:'与える',take:'攻め',press:'守り'};
-const DK={self:['自分で決めたことが、そのまま通りやすい日。迷ったら、自分の気持ちを優先して。','いつもの段取りを、自分のペースで。ひとりの時間が力になる日です。'],
- help:['人の助けが入りやすい日。困りごとは、朝のうちに一言相談を。','うれしい知らせが届きやすい日。受け取った親切には、その日のうちにお礼を。'],
- give:['人のために使った時間が、あとで返ってくる日。聞き役に回ると吉。','誰かを手伝うと、自分の気持ちも軽くなる日。疲れたら早めに休んで。'],
- take:['動いた分だけ結果が出る日。先延ばしの用事を一つ片づけて。','気になっていた人や場所に、自分から一歩近づいてよい日。'],
- press:['外からの用事が増えやすい日。大事な返事は一晩おいてから。','守りの日。予定を詰めず、温かいものを飲んで早めに眠って。']};
-const SG=['牡羊座','牡牛座','双子座','蟹座','獅子座','乙女座','天秤座','蠍座','射手座','山羊座','水瓶座','魚座'];
-function moonLon(jd){const R=Math.PI/180,d=jd-2451545,L=218.316+13.176396*d,M=(134.963+13.064993*d)*R,F=(93.272+13.22935*d)*R,D=(297.85+12.190749*d)*R,Ms=(357.529+.98560028*d)*R;
-  return((L+6.289*Math.sin(M)+1.274*Math.sin(2*D-M)+.658*Math.sin(2*D)+.214*Math.sin(2*M)-.186*Math.sin(Ms)-.114*Math.sin(2*F))%360+360)%360;}
-function todayHtml(){const now=new Date(),y=now.getFullYear(),m=now.getMonth()+1,d=now.getDate(),dp=pillar(((jdn(y,m,d)+49)%60+60)%60),tEl=STEM_EL[dp.s];
-  const ms=Math.floor(moonLon(jdFromJst(y,m,d,now.getHours()+now.getMinutes()/60))/30),mEl=['火','地','風','水'][ms%4],v=d%2;
-  let L={};try{L=JSON.parse(localStorage.getItem('yosuga_last')||'{}');}catch(e){}
-  const rows=[];
-  if(L.shichu){const k=relE(L.shichu.el,tEl);rows.push(['四柱推命',`今日は「${dp.text}」の日。日の気「${tEl}」と、あなたの「${L.shichu.el}」は【${KN[k]}】`,DK[k][v]]);}
-  if(L.astro){const k=relW(L.astro.el,mEl);rows.push(['西洋占星術',`今日の月は${SG[ms]}（${mEl}）。あなたの「${L.astro.el}」とは【${KN[k]}】`,DK[k][1-v]]);}
-  if(L.seimei){const k=relE(L.seimei.el,tEl);rows.push(['姓名判断',`今日の日の気「${tEl}」と、あなたの名の五行「${L.seimei.el}」は【${KN[k]}】`,DK[k][v]]);}
-  if(L.palm){const k=relW(L.palm.el,mEl);rows.push(['手相',`今日の月は${SG[ms]}（${mEl}）。${L.palm.el}の手のあなたとは【${KN[k]}】`,DK[k][v]]);}
-  let visits=1;if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
-try{const vv=JSON.parse(localStorage.getItem('yosuga_visit')||'{}');visits=vv.n||1;}catch(e){}
-  return `<h2>今日のあなた</h2><p style="text-align:center;font-size:13px;color:#cdb688">${m}月${d}日・今日の日の干支「${dp.text}」・月は${SG[ms]}<br>この館に来てくださった日：${visits}日目</p>`+
-   (rows.length?rows.map(r=>`<div class="it" style="cursor:default"><small>${r[0]}</small>${r[1]}<br>${r[2]}</div>`).join('')+
-    `<p style="font-size:12.5px;text-align:center;color:#b9a985">あなたの要素は、各部屋の鑑定で出たものを使っています。ひと言は毎日かわります。<br>まだ受けていない部屋で鑑定すると、ここに増えていきます。</p>`
-   :'<p style="text-align:center">どれか一つの部屋で鑑定を受けると、<br>ここに毎日「今日のあなた」が届くようになります。</p>')+`<p style="text-align:center;margin:14px 0 0"><small style="color:#cdb688">今宵のよすが</small><br>「${TODAY_LINE}」</p><button class="x" id="share">このひと言を誰かに送る</button>`+(matchMedia('(display-mode: standalone)').matches||navigator.standalone?'':`<p style="font-size:12.5px;text-align:center;color:#b9a985;margin-top:14px">毎晩のひと言を開きやすくするには、ホーム画面に追加してください。<br>iPhone：共有ボタン → 「ホーム画面に追加」／Android：︙ → 「ホーム画面に追加」</p>`)+'<button class="x">閉じる</button>';}
+const TODAY_K=(()=>{const d=new Date();return (d.getFullYear()*372+d.getMonth()*31+d.getDate())%DAILY.length;})(),TODAY_LINE=DAILY[TODAY_K];$('#daily span').textContent=TODAY_LINE;
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 try{const vv=JSON.parse(localStorage.getItem('yosuga_visit')||'{}'),td=new Date().toDateString();if(vv.d!==td)localStorage.setItem('yosuga_visit',JSON.stringify({d:td,n:(vv.n||0)+1}));}catch(e){}
-$('#daily').onclick=()=>{book.innerHTML=todayHtml();book.classList.add('on');book.scrollTop=0;book.querySelector('.x:not(#share)').onclick=()=>book.classList.remove('on');book.querySelector('#share').onclick=shareLine;};
-/* ひと言を送る：スマホの共有メニュー（LINE・X・メッセージ等）。無い端末ではLINEの送る画面を開く。送るのは今日のひと言とURLだけ（鑑定内容や名前は送らない） */
-function shareLine(){const url='https://atsushitakakura.github.io/yosuga/',text=`今宵のよすが「${TODAY_LINE}」\n占い処 よすが`;if(navigator.share){navigator.share({title:'占い処 よすが',text,url}).catch(()=>{});}else{window.open('https://social-plugins.line.me/lineit/share?url='+encodeURIComponent(url)+'&text='+encodeURIComponent(text),'_blank','noopener');}}
-/* 答え合わせ：前の日に先生がくれた「今宵のひと言」が当たったかを聞く。外れた日こそ、先生に理由を聞ける */
+/* この言葉を誰かに送る：今日のひと言の動画（縦1画面・ピアノ曲つき）を、スマホの共有メニューで送る。
+   共有メニューに LINE・Instagram・TikTok・X などが並ぶ。送れない端末（PCなど）では、動画を見て保存できる画面を出す。
+   送るのは今日のひと言の動画とURLだけ（鑑定の内容・名前・生年月日は送らない） */
+const SITE='https://atsushitakakura.github.io/yosuga/',VID=`assets/share/${String(TODAY_K).padStart(2,'0')}.mp4`,CAP=`今日のひと言\n「${TODAY_LINE}」\n明日も皆さまにとって良い一日でありますように。\n#占い処星月夜`;
+let vfile=null;fetch(VID).then(r=>r.ok?r.blob():null).then(b=>{if(b)vfile=new File([b],'hoshizukiyo_'+(TODAY_K+1)+'.mp4',{type:'video/mp4'});}).catch(()=>{});
+function sharePanel(){let sv=$('#sv');if(!sv){sv=document.createElement('div');sv.id='sv';document.body.appendChild(sv);}
+  sv.innerHTML=`<video src="${VID}" controls playsinline autoplay></video><p>スマホで開くと、LINE・Instagram・TikTok・Xにそのまま送れます。<br>パソコンでは、動画を保存してから投稿してください。</p>
+  <div class="b"><a href="${VID}" download="hoshizukiyo_${TODAY_K+1}.mp4">動画を保存</a><a href="https://x.com/intent/post?text=${encodeURIComponent(CAP)}&url=${encodeURIComponent(SITE)}" target="_blank" rel="noopener">Xに書く</a><a href="https://social-plugins.line.me/lineit/share?url=${encodeURIComponent(SITE)}&text=${encodeURIComponent(CAP)}" target="_blank" rel="noopener">LINEで送る</a><button type="button" id="svx">閉じる</button></div>`;
+  sv.classList.add('on');$('#svx').onclick=()=>{sv.querySelector('video').pause();sv.classList.remove('on');};}
+$('#share').onclick=()=>{if(vfile&&navigator.canShare&&navigator.canShare({files:[vfile]})){navigator.share({files:[vfile],text:CAP+'\n'+SITE}).catch(e=>{if(e&&e.name!=='AbortError')sharePanel();});}else sharePanel();};
+/* 答え合わせ：前の日に先生がくれたひと言を、やってみたか聞く */
 (function(){const el=$('#check');let a=[];try{a=JSON.parse(localStorage.getItem('yosuga_lines')||'[]');}catch(e){}
   const today=new Date().toDateString(),x=a.find(o=>o.d!==today&&!o.ans&&Date.now()-o.t<7*864e5);if(!x)return;
   const dd=new Date(x.t),hit=a.filter(o=>o.ans==='hit').length,done=a.filter(o=>o.ans).length;
   el.innerHTML=`<div class="chk"><small>${dd.getMonth()+1}月${dd.getDate()}日、${x.room}の先生のひと言</small><p>「${x.line}」</p>${x.tip?`<p style="font-weight:400;font-size:13.5px">その日の一歩：${x.tip}</p>`:''}<b>どうでしたか？</b><div class="row2"><button data-a="hit">やってみた</button><button data-a="miss">まだ／違った</button></div>${done?`<small>これまでの答え合わせ：${done}回中${hit}回「やってみた」</small>`:''}</div>`;
-  el.querySelectorAll('button').forEach(b=>b.onclick=()=>{x.ans=b.dataset.a;try{localStorage.setItem('yosuga_lines',JSON.stringify(a));}catch(e){}if(typeof rec==='function')setTimeout(rec,0);
-    const q=encodeURIComponent(`${dd.getMonth()+1}月${dd.getDate()}日のひと言「${x.line}」が、${x.ans==='hit'?'やってみました（当てはまりました）。この続きは？':'まだできていない／違った気がします。どうしたらいい？'}`);
-    el.innerHTML=`<div class="chk"><p>${x.ans==='hit'?'よかった。次に来たとき、先生はこの続きから読みます。':'教えてくださって、ありがとうございます。次は無理のない一歩から読みます。'}</p><a class="go2" href="chat.html?room=${x.r}&q=${q}">${x.ans==='hit'?'この流れの続きを先生に聞く':'どうしたらいいか先生に聞く'}</a><small>最初の夜は3往復まで無料です</small></div>`;});})();
-/* あなたの記録：この7日の来た日（●）と、一歩をやってみた日（★）。数字が積み上がるのを見せる */
-function rec(){const el=$('#rec');let a=[];try{a=JSON.parse(localStorage.getItem('yosuga_lines')||'[]');}catch(e){}if(!a.length){el.innerHTML='';return;}
-  const days=[...new Set(a.map(o=>o.d))],hit=a.filter(o=>o.ans==='hit').length,W='日月火水木金土';
-  const dots=[6,5,4,3,2,1,0].map(k=>{const d=new Date(Date.now()-k*864e5),ds=d.toDateString(),v=a.some(o=>o.d===ds),h=a.some(o=>o.d===ds&&o.ans==='hit');return`<span class="dot${v?' v':''}${h?' h':''}"><i>${h?'★':v?'●':'・'}</i>${k?W[d.getDay()]:'今日'}</span>`;}).join('');
-  el.innerHTML=`<div class="r7"><b>あなたの記録</b><div class="dots">${dots}</div>来た日 ${days.length}日／一歩をやってみた ${hit}回<br><small>●来た日　★一歩をやってみた日</small></div>`;}
-rec();
-/* 鑑定帖：この端末にしまった鑑定書を読み返す */
+  el.querySelectorAll('button').forEach(b=>b.onclick=()=>{x.ans=b.dataset.a;try{localStorage.setItem('yosuga_lines',JSON.stringify(a));}catch(e){}
+    el.innerHTML=`<div class="chk"><p>${x.ans==='hit'?'よかった。その調子で、今日もご自分のペースで。':'教えてくださって、ありがとうございます。無理のないところから、また。'}</p></div>`;});})();/* 鑑定帖：この端末にしまった鑑定書を読み返す */
 const book=$('#book');
-function bookList(){let a=[];try{a=JSON.parse(localStorage.getItem('yosuga_book')||'[]');}catch(e){}
-  book.innerHTML='<h2>鑑定帖</h2>'+(a.length?a.map((x,i)=>{const d=new Date(x.t);return`<button class="it" data-i="${i}"><small>${d.getMonth()+1}月${d.getDate()}日　${x.room}</small>${x.title}</button>`;}).join(''):'<p style="text-align:center">まだ、しまった鑑定書はありません。<br>各部屋の鑑定書の下にある「鑑定帖にしまう」から残せます。</p>')+'<p style="font-size:12px;text-align:center;color:#b9a985">鑑定帖は、この端末のこのブラウザの中だけに保存されます。</p><button class="x">閉じる</button>';
+function bookList(){let a=[];try{a=JSON.parse(localStorage.getItem('yosuga_book')||'[]').filter(x=>/^(四柱推命|姓名判断|西洋占星術|タロット)$/.test(x.room));}catch(e){}
+  book.innerHTML='<h2>過去の結果</h2>'+(a.length?a.map((x,i)=>{const d=new Date(x.t);return`<button class="it" data-i="${i}"><small>${d.getMonth()+1}月${d.getDate()}日　${x.room}</small>${x.title}</button>`;}).join(''):'<p style="text-align:center">まだ、残した結果はありません。<br>各部屋の結果の下にある「残す」ボタンから、ここに残せます。</p>')+'<p style="font-size:12px;text-align:center;color:#b9a985">過去の結果は、この端末のこのブラウザの中だけに保存されます。</p><button class="x">閉じる</button>';
   book.querySelectorAll('.it').forEach(b=>b.onclick=()=>{const x=a[+b.dataset.i];book.innerHTML=`<div class="rd">${x.html}</div><button class="x">一覧へ戻る</button>`;book.scrollTop=0;book.querySelector('.x').onclick=bookList;
     book.querySelectorAll('details').forEach(dd=>dd.open=false);});
   book.querySelector('.x').onclick=()=>book.classList.remove('on');}

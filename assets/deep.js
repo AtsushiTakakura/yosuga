@@ -1,0 +1,86 @@
+/* 「このご相談を、もっと深く」— 4部屋共通の個別相談の欄
+   ・無料：占術の決まりだけで作る見立て（READING.view / ASK.answer）。AIは使わない。端末の外へ送らない。
+   ・会員／モニター（合言葉）：鑑定メモ（READING.memo＝占術の根拠）と相談文を中継（GAS）に送り、AIが相談に当てはめて書く。
+     AIは鑑定メモにない星・札・数字を作らない（中継側の指示で固定）。
+   使い方：DEEP.mount(親要素, {room:'タロット'|'四柱推命'|'西洋占星術'|'姓名判断', chart, q:最初の相談文, before:差し込み位置の要素}) */
+const DEEP=(()=>{
+const KEY={'四柱推命':'shichu','姓名判断':'seimei','西洋占星術':'astro','タロット':'tarot'};
+const EX={
+  'タロット':['この案件は受けた方がいい？','新しい取引先に、どんな条件で話を進めればいい？'],
+  '四柱推命':['今の仕事のやり方を変えるべき？','明日はじめて会うクライアントとどう付き合えばいい？'],
+  '西洋占星術':['今月、新しいことを始めてもいい？','気になる人とのお食事、どんなお店がいい？'],
+  '姓名判断':['この名前で事業を始めていい？','人前で話すとき、どんなことに気をつけるといい？']};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const get=k=>{try{return localStorage.getItem(k)||'';}catch(e){return'';}};
+const put=(k,v)=>{try{localStorage.setItem(k,v);}catch(e){}};
+function today(){const d=new Date(),y=d.getFullYear(),m=d.getMonth()+1,dd=d.getDate();
+  const jdn=Math.floor(Date.UTC(y,m-1,dd)/864e5)+2440588,i=(jdn+49)%60;
+  return `${y}年${m}月${dd}日（今日の日の干支は「${'甲乙丙丁戊己庚辛壬癸'[i%10]}${'子丑寅卯辰巳午未申酉戌亥'[i%12]}」）`;}
+function did(){let d=get('yosuga_did');if(!/^[0-9a-f]{32}$/.test(d)){const a=new Uint8Array(16);crypto.getRandomValues(a);d=[...a].map(x=>x.toString(16).padStart(2,'0')).join('');put('yosuga_did',d);}return d;}
+const CSS=`.deep{margin:18px 0 22px;padding:14px;border:1.5px solid rgba(216,184,120,.75);border-radius:14px;background:rgba(216,184,120,.06);text-align:left}
+.deep h3{margin:0 0 4px;font-size:18px;color:#ecd59c;text-align:center}.deep .dp{margin:0 0 8px;font-size:13px;color:#cfc6b4;line-height:1.7;text-align:center}
+.deep textarea{width:100%;box-sizing:border-box;padding:10px 12px;border-radius:12px;border:1.5px solid rgba(216,184,120,.8);background:#0c0905;color:#f3e6c4;font:16px/1.6 inherit;font-family:inherit;resize:vertical}
+.deep .row2{display:flex;gap:8px;margin-top:8px}.deep .row2 button{flex:1;min-height:46px;border-radius:999px;border:1.5px solid #d8b878;background:linear-gradient(#2a1d0c,#140d05);color:#f3dfa8;font:700 15px inherit;font-family:inherit;cursor:pointer}
+.deep .row2 .mic{flex:0 0 auto;padding:0 14px;font-weight:400}.deep .mic.on{background:#5a1d14}
+.deep .ex{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0}.deep .ex button{padding:5px 10px;border-radius:99px;border:1px solid rgba(216,184,120,.5);background:none;color:#e6d3a0;font:12.5px inherit;font-family:inherit;cursor:pointer}
+.deep .out{margin-top:12px}.deep .out p{font-size:15px;line-height:1.95;color:#ece6da;margin:0 0 10px}.deep .out h4{margin:14px 0 6px;font-size:15px;color:#f3dfa8}
+.deep .out .src{font-size:12px;color:#a99d80;border-top:1px dashed rgba(216,184,120,.4);padding-top:8px;margin-top:10px}
+.deep .wait{text-align:center;color:#cdbb92;font-size:14px;padding:14px 0}.deep .wait::after{content:'';display:inline-block;width:1em;animation:dots 1.4s steps(4) infinite;text-align:left}
+@keyframes dots{0%{content:''}25%{content:'.'}50%{content:'..'}75%{content:'...'}}
+.deep details{margin-top:12px;font-size:12.5px;color:#bfb390}.deep details input{width:60%;padding:6px 8px;border-radius:8px;border:1px solid rgba(216,184,120,.6);background:#0c0905;color:#f3e6c4;font:14px inherit}
+.deep details button{padding:6px 12px;border-radius:99px;border:1px solid rgba(216,184,120,.6);background:none;color:#ecd59c;font:13px inherit;font-family:inherit;margin-left:6px;cursor:pointer}
+.deep .note3{font-size:12.5px;color:#bfb390;line-height:1.7;margin-top:10px}
+.deep .sv{display:block;margin:10px auto 0;padding:8px 16px;border-radius:99px;border:1px solid rgba(216,184,120,.6);background:none;color:#ecd59c;font:14px inherit;font-family:inherit;cursor:pointer}`;
+function style(){if(document.getElementById('deepcss'))return;const s=document.createElement('style');s.id='deepcss';s.textContent=CSS;document.head.appendChild(s);}
+
+/* 無料の見立て（AIなし） */
+function freeHtml(o,q){
+  if(o.room==='タロット'){return `<p>カードの決まりによる答えは、この結果の一番上の「ご相談」の欄に出ています。</p>`;}
+  const v=window.READING&&READING.view(o.chart,q);if(!v)return'<p>このご相談の見立てを作れませんでした。</p>';
+  return `<h4>${esc(v.title)}</h4>${v.facts.map(x=>`<p>${esc(x)}</p>`).join('')}${v.keys.length?`<h4>占術の見立て</h4>${v.keys.map(x=>`<p>${esc(x)}</p>`).join('')}`:''}${v.timing.length?`<h4>時期</h4>${v.timing.map(x=>`<p>${esc(x)}</p>`).join('')}`:''}`;}
+function render(t){return String(t).split(/\n+/).map(x=>x.trim()).filter(Boolean).map(x=>/^【.+】$/.test(x)?`<h4>${esc(x.slice(1,-1))}</h4>`:`<p>${esc(x.replace(/^[#*\-・\s]+/,'').replace(/\*\*/g,''))}</p>`).join('');}
+
+async function call(o,q,memo){
+  const body={kind:'reading',tag:window.YOSUGA_TAG||'',code:get('yosuga_code'),room:KEY[o.room]||'tarot',q:q.slice(0,300),memo:String(memo||'').slice(0,5000),today:today(),did:did()};
+  const r=await fetch(window.YOSUGA_API,{method:'POST',body:JSON.stringify(body)});return await r.json();}
+
+function mount(parent,o){
+  if(!parent||parent.querySelector('.deep'))return;style();
+  const box=document.createElement('div');box.className='deep';
+  const hasMic=!!(window.SpeechRecognition||window.webkitSpeechRecognition);
+  box.innerHTML=`<h3>このご相談を、もっと深く</h3>
+   <p class="dp">聞きたいことを一つ、具体的に書いてください。${o.room==='タロット'?'いま引いたカード':'あなたの鑑定'}をもとに、そのご相談に答えます。</p>
+   <textarea rows="3" maxlength="300" placeholder="例）${esc(EX[o.room][0])}">${esc(o.q||'')}</textarea>
+   <div class="ex">${EX[o.room].map(t=>`<button>${esc(t)}</button>`).join('')}</div>
+   <div class="row2">${hasMic?'<button class="mic" aria-label="話して入力">🎤 話す</button>':''}<button class="go">読み解く</button></div>
+   <div class="out"></div>
+   <details><summary>会員・モニターの合言葉</summary><p style="margin:6px 0">合言葉を入れると、相談に合わせてAIが詳しく読み解きます（相談文と鑑定の内容を中継サーバー経由でAIに送ります）。</p>
+     <input class="code" value="${esc(get('yosuga_code'))}" autocomplete="off"><button class="cs">登録</button></details>`;
+  (o.before&&o.before.parentNode===parent)?parent.insertBefore(box,o.before):parent.appendChild(box);
+  const ta=box.querySelector('textarea'),out=box.querySelector('.out');
+  box.querySelectorAll('.ex button').forEach(b=>b.onclick=()=>{ta.value=b.textContent;ta.focus();});
+  box.querySelector('.cs').onclick=e=>{put('yosuga_code',box.querySelector('.code').value.trim());e.target.textContent='登録しました';};
+  if(hasMic){const mic=box.querySelector('.mic');let rec=null;
+    mic.onclick=()=>{if(rec){rec.stop();return;}const R=window.SpeechRecognition||window.webkitSpeechRecognition;rec=new R();rec.lang='ja-JP';rec.interimResults=true;
+      const base=ta.value;rec.onresult=ev=>{ta.value=base+[...ev.results].map(x=>x[0].transcript).join('');};
+      rec.onend=()=>{rec=null;mic.classList.remove('on');mic.textContent='🎤 話す';};rec.onerror=rec.onend;
+      mic.classList.add('on');mic.textContent='■ 止める';rec.start();};}
+  box.querySelector('.go').onclick=async()=>{
+    const q=ta.value.trim();if(!q){ta.focus();return;}
+    const info=window.ASK?ASK.classify(q):{type:'general'};
+    if(info.type==='stop'){out.innerHTML=`<p>${esc(info.stop.msg)}</p><p><a href="${info.stop.link}" target="_blank" rel="noopener" style="color:#f3dfa8">相談窓口を見る</a></p>`;return;}
+    const memo=window.READING&&READING.memo(o.chart,q);
+    if(!get('yosuga_code')||!window.YOSUGA_API){
+      out.innerHTML=freeHtml(o,q)+`<div class="note3">AIがご相談に合わせて詳しく読み解くのは、会員（月500円・準備中）とモニターの方の機能です。合言葉をお持ちの方は、下の「会員・モニターの合言葉」から登録してください。</div>`;return;}
+    out.innerHTML='<div class="wait">先生が読み解いています</div>';
+    try{const j=await call(o,q,memo&&memo.text);
+      if(j.error){const M={bad_code:'合言葉が違います。下の欄で入れ直してください。',code_limit:'今日の回数（この合言葉）を使い切りました。また明日どうぞ。',daily_limit:'今日は館の受付が混み合い、上限に達しました。また明日どうぞ。',not_configured:'ただいま準備中です。'};
+        out.innerHTML=`<p>${esc(M[j.error]||'うまく読み解けませんでした。少し時間をおいてもう一度どうぞ。')}</p>`+freeHtml(o,q);return;}
+      out.innerHTML=render(j.text)+`<div class="src">この読み解きは、${o.room==='タロット'?'いま引いたカード':'あなたの鑑定書'}の内容（館の決まりで出した根拠）をもとに、AIがご相談に合わせて言葉にしたものです。</div><button class="sv">この読み解きを残す</button>`;
+      out.querySelector('.sv').onclick=e=>{try{const b=JSON.parse(get('yosuga_book')||'[]');b.unshift({t:Date.now(),room:o.room,title:'ご相談の読み解き',html:`<h2>${esc(o.room)}：ご相談の読み解き</h2><p><b>ご相談：「${esc(q)}」</b></p>${render(j.text)}`});put('yosuga_book',JSON.stringify(b.slice(0,30)));e.target.textContent='残しました（入口の「過去の結果を見る」から読めます）';e.target.disabled=true;}catch(x){}};
+    }catch(e){out.innerHTML='<p>通信できませんでした。電波のよい所でもう一度どうぞ。</p>'+freeHtml(o,q);}
+  };
+}
+return{mount};
+})();
+window.DEEP=DEEP;

@@ -168,6 +168,7 @@ function wire(ctx){const r=$('#read');
     const wn=r.querySelector('.when');if(ctx.chart&&wn)ctx.chart.note=wn.innerText.replace(/\s+/g,' ').trim();
     all[KEY[ctx.room]]={room:ctx.room,worry:ctx.worry,el:ctx.el,chart:ctx.chart||null,t:Date.now(),text:((r.querySelector('.tonight p')||{}).textContent||'')+' '+(c?c.innerText.replace(/\s+/g,' ').slice(0,700):'')};
     localStorage.setItem('yosuga_last',JSON.stringify(all));}catch(e){}
+try{window.DEEP&&DEEP.mount(r,{room:ctx.room,chart:ctx.chart,before:r.querySelector('.acts')});}catch(e){}
 r.classList.toggle('night',nightOn());const jl=r.querySelector('.jump a');if(jl)jl.onclick=e=>{e.preventDefault();r.querySelector('#cons').scrollIntoView({behavior:'smooth',block:'start'});};
   r.querySelectorAll('.mbtn button[data-w]').forEach(b=>b.onclick=()=>{const c=r.querySelector('#cons'),w=b.dataset.w;c.outerHTML=worryHtml(ctx,w);r.querySelector('#cons').scrollIntoView({behavior:'smooth',block:'start'});});
   r.querySelector('.save').onclick=e=>{try{const book=JSON.parse(localStorage.getItem('yosuga_book')||'[]');

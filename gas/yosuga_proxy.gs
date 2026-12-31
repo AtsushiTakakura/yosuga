@@ -42,6 +42,8 @@ function doPost(e) {
     // お支払い（PayPay）。Gemini の回数上限には数えない
     const pay = payRoute_(p, req);
     if (pay) return out_(pay);
+    // 個別相談の読み解き（会員・モニター）。Claude のキーがあれば Claude、無ければ Gemini
+    if (req.kind === 'reading') return out_(reading_(p, req));
     const key = key_(p);
     if (!key) return out_({ error: 'not_configured' });
     // チャットの利用確認（PAY_ENFORCE='1' のときだけ。無料の夜・通行証・回数券をサーバーで確かめる）
@@ -129,4 +131,83 @@ function key_(p) {
   const raw = String(p.getProperty('Gemini API') || p.getProperty('GEMINI_API_KEY') || '');
   const m = raw.match(/AIza[0-9A-Za-z_\-]{20,}/);
   return m ? m[0] : raw.replace(/ここにAPIキーを貼り付け/g, '').trim();
+}
+
+/* ===== 個別相談の読み解き（星月夜：4部屋共通） =====
+ * スクリプトプロパティ
+ *   Claude API      : （任意）Anthropic の APIキー。入っていれば Claude（READING_CLAUDE_MODEL）で書く
+ *   READING_MODEL   : （任意）Claude のキーが無いときの Gemini のモデル名（既定 gemini-3.8-flash）
+ *   READING_CLAUDE_MODEL : （任意）既定 claude-sonnet-5-5
+ *   MONITOR_CODES   : 合言葉をカンマ区切りで（例 hoshi-kaneko）。ここに無い合言葉は断る
+ *   CODE_LIMIT      : 合言葉ごとの1日の回数（既定 30）
+ */
+const READING_RULES = [
+  'あなたは占い処「星月夜」の先生として、相談者の個別の相談に、渡された【鑑定メモ】だけを根拠に答える。',
+  '【鑑定メモ】にない星・カード・数字・干支を作らない。メモにあるカードや星の意味を変えない。メモの内容と食い違うことを言わない。',
+  '次の順で、見出し（【】で囲む）をつけて書く：',
+  '【ご相談の受けとめ】相談の要点を「〜ということで、お悩みなのですね。」と一文で言い直し、気持ちを一文受けとめる。',
+  '【占いに出ていること】根拠になったカード・星・命式・画数の名前を必ず挙げ、それが相談に対して何を示すかを書く。',
+  '【このご相談への答え】相談に正面から答える。決めかねている相談（〜すべきか、〜した方がいいか、〜したらどうなる）なら「進めてよい」「条件を整えてから進める」「いったん見送る」のどれかをはっきり言い、理由と、進める場合の条件を具体的に書く。選ぶ相談（どんな料理・どの日・何を）なら候補を具体的に2〜3挙げる。人との相性なら、付き合い方のコツを具体的に。',
+  '【今日からの一歩】すぐできる行動を一つ。',
+  '全体で600〜900字。丁寧な話し言葉（です・ます）。箇条書きにしすぎず、語りかける文章にする。',
+  '不安をあおらない。「必ず」「絶対」「不幸になる」など断定や脅しの言葉は使わない。運勢は「〜の傾向」「〜しやすい」と言う。',
+  '時期はメモの【時期】の決まりに従う。メモにない日付や月を言い切らない。',
+  '病気・妊娠・寿命の判断、法律上の結論、投資の売買の判断はしない。経営や仕事の方針の相談には、占いの見立てとして答えてよい。',
+  '「死にたい」「消えたい」など命に関わる言葉があれば、占いをやめ、身近な人や専門の窓口に相談するよう勧める。',
+  '物の購入や追加の課金をすすめない。'
+].join('\n');
+
+function reading_(p, req) {
+  const code = String(req.code || '').trim();
+  const codes = String(p.getProperty('MONITOR_CODES') || '').split(',').map(x => x.trim()).filter(Boolean);
+  if (!code || codes.indexOf(code) < 0) return { error: 'bad_code' };
+  const q = String(req.q || '').slice(0, 300).trim();
+  if (!q) return { error: 'bad_request' };
+  const today = Utilities.formatDate(new Date(), 'Asia/Tokyo', 'yyyyMMdd');
+  const lock = LockService.getScriptLock(); lock.waitLock(5000);
+  try {
+    const ck = 'rc_' + today + '_' + Utilities.base64EncodeWebSafe(code).slice(0, 40);
+    const cn = Number(p.getProperty(ck) || 0), clim = Number(p.getProperty('CODE_LIMIT') || 30);
+    if (cn >= clim) return { error: 'code_limit' };
+    const n = Number(p.getProperty('count_' + today) || 0), lim = Number(p.getProperty('DAILY_LIMIT') || 500);
+    if (n >= lim) return { error: 'daily_limit' };
+    p.setProperty(ck, String(cn + 1)); p.setProperty('count_' + today, String(n + 1));
+  } finally { lock.releaseLock(); }
+  const t = TELLERS[req.room] || TELLERS.tarot;
+  const system = t.who + '\n' + READING_RULES;
+  const user = '【今日】' + String(req.today || '').slice(0, 60) + '\n' + String(req.memo || '（鑑定メモなし）').slice(0, 5000) + '\n\n【ご相談】' + q;
+  const ck2 = claudeKey_(p);
+  if (ck2) {
+    const res = UrlFetchApp.fetch('https://api.anthropic.com/v1/messages', {
+      method: 'post', contentType: 'application/json', muteHttpExceptions: true,
+      headers: { 'x-api-key': ck2, 'anthropic-version': '2023-06-01' },
+      payload: JSON.stringify({ model: p.getProperty('READING_CLAUDE_MODEL') || 'claude-sonnet-5-5', max_tokens: 1800, system: system,
+        messages: [{ role: 'user', content: user }] }) });
+    if (res.getResponseCode() < 300) {
+      const j = JSON.parse(res.getContentText());
+      return { text: (j.content || []).map(x => x.text || '').join(''), by: 'claude' };
+    }
+    console.log('claude ' + res.getResponseCode() + ' ' + res.getContentText().slice(0, 200)); // 失敗したら Gemini で書く
+  }
+  const key = key_(p);
+  if (!key) return { error: 'not_configured' };
+  const text = gemini_(p.getProperty('READING_MODEL') || 'gemini-3.8-flash', {
+    systemInstruction: { parts: [{ text: system }] }, contents: [{ role: 'user', parts: [{ text: user }] }],
+    generationConfig: { maxOutputTokens: 2500, temperature: 0.7 } }, key);
+  return { text: text, by: 'gemini' };
+}
+
+/** スクリプトプロパティ「Claude API」から Anthropic のキーを読む（sk-ant- で始まる部分だけ取り出す） */
+function claudeKey_(p) {
+  const raw = String(p.getProperty('Claude API') || p.getProperty('ANTHROPIC_API_KEY') || '');
+  const m = raw.match(/sk-ant-[0-9A-Za-z_\-]{20,}/);
+  return m ? m[0] : '';
+}
+
+/** 動作確認：エディタからこの関数を実行すると、読み解きが1件ログに出る（合言葉は MONITOR_CODES の先頭を使う） */
+function testReading() {
+  const p = PropertiesService.getScriptProperties();
+  const code = String(p.getProperty('MONITOR_CODES') || '').split(',')[0];
+  Logger.log(JSON.stringify(reading_(p, { code: code, room: 'tarot', today: '2027年1月1日', q: 'この案件は受けた方がいい？',
+    memo: '【この質問の鑑定メモ】\n- 現在：ワンドの3（正位置）＝視野を広げると次の展開が見える\n- このままの未来：太陽（正位置）＝成功と明るさ\n- 原因・妨げ：ソードの5（逆位置）＝もめごとの後始末\n- 助言・最終結論：ペンタクルの8（正位置）＝地道な積み重ね' })));
 }

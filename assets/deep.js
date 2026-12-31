@@ -1,6 +1,6 @@
 /* 「このご相談を、もっと深く」— 4部屋共通の個別相談の欄
-   ・無料：占術の決まりだけで作る見立て（READING.view / ASK.answer）。AIは使わない。端末の外へ送らない。
-   ・会員／モニター（合言葉）：鑑定メモ（READING.memo＝占術の根拠）と相談文を中継（GAS）に送り、AIが相談に当てはめて書く。
+   ・「読み解く」：鑑定メモ（READING.memo＝占術の根拠）と相談文を中継（GAS）に送り、AIが相談に当てはめて書く。
+     AIが使えないとき（回数の上限・通信できない）は、決まりだけの見立てを出す。
      AIは鑑定メモにない星・札・数字を作らない（中継側の指示で固定）。
    使い方：DEEP.mount(親要素, {room:'タロット'|'四柱推命'|'西洋占星術'|'姓名判断', chart, q:最初の相談文, before:差し込み位置の要素}) */
 const DEEP=(()=>{
@@ -41,7 +41,7 @@ function freeHtml(o,q){
 function render(t){return String(t).split(/\n+/).map(x=>x.trim()).filter(Boolean).map(x=>/^【.+】$/.test(x)?`<h4>${esc(x.slice(1,-1))}</h4>`:`<p>${esc(x.replace(/^[#*\-・\s]+/,'').replace(/\*\*/g,''))}</p>`).join('');}
 
 async function call(o,q,memo){
-  const body={kind:'reading',tag:window.YOSUGA_TAG||'',code:get('yosuga_code'),room:KEY[o.room]||'tarot',q:q.slice(0,300),memo:String(memo||'').slice(0,5000),today:today(),did:did()};
+  const body={kind:'reading',tag:window.YOSUGA_TAG||'',room:KEY[o.room]||'tarot',q:q.slice(0,300),memo:String(memo||'').slice(0,5000),today:today(),did:did()};
   const r=await fetch(window.YOSUGA_API,{method:'POST',body:JSON.stringify(body)});return await r.json();}
 
 function mount(parent,o){
@@ -54,12 +54,10 @@ function mount(parent,o){
    <div class="ex">${EX[o.room].map(t=>`<button>${esc(t)}</button>`).join('')}</div>
    <div class="row2">${hasMic?'<button class="mic" aria-label="話して入力">🎤 話す</button>':''}<button class="go">読み解く</button></div>
    <div class="out"></div>
-   <details><summary>会員・モニターの合言葉</summary><p style="margin:6px 0">合言葉を入れると、相談に合わせてAIが詳しく読み解きます（相談文と鑑定の内容を中継サーバー経由でAIに送ります）。</p>
-     <input class="code" value="${esc(get('yosuga_code'))}" autocomplete="off"><button class="cs">登録</button></details>`;
+   <div class="note3">「読み解く」を押すと、相談文と鑑定の内容を中継サーバー経由でAIに送り、AIがご相談に合わせて書きます。</div>`;
   (o.before&&o.before.parentNode===parent)?parent.insertBefore(box,o.before):parent.appendChild(box);
   const ta=box.querySelector('textarea'),out=box.querySelector('.out');
   box.querySelectorAll('.ex button').forEach(b=>b.onclick=()=>{ta.value=b.textContent;ta.focus();});
-  box.querySelector('.cs').onclick=e=>{put('yosuga_code',box.querySelector('.code').value.trim());e.target.textContent='登録しました';};
   if(hasMic){const mic=box.querySelector('.mic');let rec=null;
     mic.onclick=()=>{if(rec){rec.stop();return;}const R=window.SpeechRecognition||window.webkitSpeechRecognition;rec=new R();rec.lang='ja-JP';rec.interimResults=true;
       const base=ta.value;rec.onresult=ev=>{ta.value=base+[...ev.results].map(x=>x[0].transcript).join('');};
@@ -70,11 +68,10 @@ function mount(parent,o){
     const info=window.ASK?ASK.classify(q):{type:'general'};
     if(info.type==='stop'){out.innerHTML=`<p>${esc(info.stop.msg)}</p><p><a href="${info.stop.link}" target="_blank" rel="noopener" style="color:#f3dfa8">相談窓口を見る</a></p>`;return;}
     const memo=window.READING&&READING.memo(o.chart,q);
-    if(!get('yosuga_code')||!window.YOSUGA_API){
-      out.innerHTML=freeHtml(o,q)+`<div class="note3">AIがご相談に合わせて詳しく読み解くのは、会員（月500円・準備中）とモニターの方の機能です。合言葉をお持ちの方は、下の「会員・モニターの合言葉」から登録してください。</div>`;return;}
+    if(!window.YOSUGA_API){out.innerHTML=freeHtml(o,q);return;}
     out.innerHTML='<div class="wait">先生が読み解いています</div>';
     try{const j=await call(o,q,memo&&memo.text);
-      if(j.error){const M={bad_code:'合言葉が違います。下の欄で入れ直してください。',code_limit:'今日の回数（この合言葉）を使い切りました。また明日どうぞ。',daily_limit:'今日は館の受付が混み合い、上限に達しました。また明日どうぞ。',not_configured:'ただいま準備中です。'};
+      if(j.error){const M={device_limit:'今日の読み解きの回数を使い切りました。また明日どうぞ。代わりに、占いの決まりによる見立てをお出しします。',daily_limit:'今日は館の受付が上限に達しました。また明日どうぞ。代わりに、占いの決まりによる見立てをお出しします。',not_configured:'ただいま準備中です。'};
         out.innerHTML=`<p>${esc(M[j.error]||'うまく読み解けませんでした。少し時間をおいてもう一度どうぞ。')}</p>`+freeHtml(o,q);return;}
       out.innerHTML=render(j.text)+`<div class="src">この読み解きは、${o.room==='タロット'?'いま引いたカード':'あなたの鑑定書'}の内容（館の決まりで出した根拠）をもとに、AIがご相談に合わせて言葉にしたものです。</div><button class="sv">この読み解きを残す</button>`;
       out.querySelector('.sv').onclick=e=>{try{const b=JSON.parse(get('yosuga_book')||'[]');b.unshift({t:Date.now(),room:o.room,title:'ご相談の読み解き',html:`<h2>${esc(o.room)}：ご相談の読み解き</h2><p><b>ご相談：「${esc(q)}」</b></p>${render(j.text)}`});put('yosuga_book',JSON.stringify(b.slice(0,30)));e.target.textContent='残しました（入口の「過去の結果を見る」から読めます）';e.target.disabled=true;}catch(x){}};

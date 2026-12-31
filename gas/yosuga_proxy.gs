@@ -134,12 +134,15 @@ function key_(p) {
 }
 
 /* ===== 個別相談の読み解き（星月夜：4部屋共通） =====
+ * 合言葉なしで誰でも使える。費用は次の3つで抑える。
+ *   1) 1台あたり1日の回数（DEVICE_LIMIT、既定10）
+ *   2) 読み解き全体の1日の回数（READING_DAILY_LIMIT、既定100）
+ *   3) 1日の推定費用が ALERT_YEN（既定300円）を超えたら、このスクリプトの持ち主のGmailへ1日1回知らせる
  * スクリプトプロパティ
- *   Claude API      : （任意）Anthropic の APIキー。入っていれば Claude（READING_CLAUDE_MODEL）で書く
- *   READING_MODEL   : （任意）Claude のキーが無いときの Gemini のモデル名（既定 gemini-3.8-flash）
- *   READING_CLAUDE_MODEL : （任意）既定 claude-sonnet-5-5
- *   MONITOR_CODES   : 合言葉をカンマ区切りで（例 hoshi-kaneko）。ここに無い合言葉は断る
- *   CODE_LIMIT      : 合言葉ごとの1日の回数（既定 30）
+ *   Claude API      : Anthropic の APIキー。入っていれば Claude（READING_CLAUDE_MODEL、既定 claude-sonnet-5-5）
+ *   READING_MODEL   : Claude が使えないときの Gemini のモデル（既定 gemini-3.8-flash）
+ *   YEN_PER_USD     : 円換算（既定 155）
+ *   ALERT_TO        : （任意）知らせる宛先。空なら持ち主のアドレス
  */
 const READING_RULES = [
   'あなたは占い処「星月夜」の先生として、相談者の個別の相談に、渡された【鑑定メモ】だけを根拠に答える。',
@@ -156,26 +159,27 @@ const READING_RULES = [
   '「死にたい」「消えたい」など命に関わる言葉があれば、占いをやめ、身近な人や専門の窓口に相談するよう勧める。',
   '物の購入や追加の課金をすすめない。'
 ].join('\n');
+/* 100万トークンあたりの料金（米ドル）。公式の料金表で変わったら直す */
+const PRICE = { claude: [2, 10], gemini: [1.5, 9] };
 
 function reading_(p, req) {
-  const code = String(req.code || '').trim();
-  const codes = String(p.getProperty('MONITOR_CODES') || '').split(',').map(x => x.trim()).filter(Boolean);
-  if (!code || codes.indexOf(code) < 0) return { error: 'bad_code' };
   const q = String(req.q || '').slice(0, 300).trim();
   if (!q) return { error: 'bad_request' };
+  const did = String(req.did || '').replace(/[^0-9a-f]/g, '').slice(0, 32) || 'none';
   const today = Utilities.formatDate(new Date(), 'Asia/Tokyo', 'yyyyMMdd');
   const lock = LockService.getScriptLock(); lock.waitLock(5000);
   try {
-    const ck = 'rc_' + today + '_' + Utilities.base64EncodeWebSafe(code).slice(0, 40);
-    const cn = Number(p.getProperty(ck) || 0), clim = Number(p.getProperty('CODE_LIMIT') || 30);
-    if (cn >= clim) return { error: 'code_limit' };
-    const n = Number(p.getProperty('count_' + today) || 0), lim = Number(p.getProperty('DAILY_LIMIT') || 500);
-    if (n >= lim) return { error: 'daily_limit' };
-    p.setProperty(ck, String(cn + 1)); p.setProperty('count_' + today, String(n + 1));
+    gcReading_(p, today);
+    const dk = 'rd_' + today + '_' + did, dn = Number(p.getProperty(dk) || 0);
+    if (dn >= Number(p.getProperty('DEVICE_LIMIT') || 10)) return { error: 'device_limit' };
+    const rk = 'rn_' + today, rn = Number(p.getProperty(rk) || 0);
+    if (rn >= Number(p.getProperty('READING_DAILY_LIMIT') || 100)) return { error: 'daily_limit' };
+    p.setProperty(dk, String(dn + 1)); p.setProperty(rk, String(rn + 1));
   } finally { lock.releaseLock(); }
   const t = TELLERS[req.room] || TELLERS.tarot;
   const system = t.who + '\n' + READING_RULES;
   const user = '【今日】' + String(req.today || '').slice(0, 60) + '\n' + String(req.memo || '（鑑定メモなし）').slice(0, 5000) + '\n\n【ご相談】' + q;
+  let out = null;
   const ck2 = claudeKey_(p);
   if (ck2) {
     const res = UrlFetchApp.fetch('https://api.anthropic.com/v1/messages', {
@@ -184,17 +188,55 @@ function reading_(p, req) {
       payload: JSON.stringify({ model: p.getProperty('READING_CLAUDE_MODEL') || 'claude-sonnet-5-5', max_tokens: 1800, system: system,
         messages: [{ role: 'user', content: user }] }) });
     if (res.getResponseCode() < 300) {
-      const j = JSON.parse(res.getContentText());
-      return { text: (j.content || []).map(x => x.text || '').join(''), by: 'claude' };
-    }
-    console.log('claude ' + res.getResponseCode() + ' ' + res.getContentText().slice(0, 200)); // 失敗したら Gemini で書く
+      const j = JSON.parse(res.getContentText()), u = j.usage || {};
+      out = { text: (j.content || []).map(x => x.text || '').join(''), by: 'claude',
+              usd: ((u.input_tokens || 0) * PRICE.claude[0] + (u.output_tokens || 0) * PRICE.claude[1]) / 1e6 };
+    } else console.log('claude ' + res.getResponseCode() + ' ' + res.getContentText().slice(0, 200));
   }
-  const key = key_(p);
-  if (!key) return { error: 'not_configured' };
-  const text = gemini_(p.getProperty('READING_MODEL') || 'gemini-3.8-flash', {
-    systemInstruction: { parts: [{ text: system }] }, contents: [{ role: 'user', parts: [{ text: user }] }],
-    generationConfig: { maxOutputTokens: 2500, temperature: 0.7 } }, key);
-  return { text: text, by: 'gemini' };
+  if (!out) {
+    const key = key_(p);
+    if (!key) return { error: 'not_configured' };
+    const res = UrlFetchApp.fetch('https://generativelanguage.googleapis.com/v1beta/models/' + (p.getProperty('READING_MODEL') || 'gemini-3.8-flash') + ':generateContent', {
+      method: 'post', contentType: 'application/json', muteHttpExceptions: true, headers: { 'x-goog-api-key': key },
+      payload: JSON.stringify({ systemInstruction: { parts: [{ text: system }] }, contents: [{ role: 'user', parts: [{ text: user }] }],
+        generationConfig: { maxOutputTokens: 2500, temperature: 0.7 } }) });
+    if (res.getResponseCode() >= 300) return { error: 'server', message: 'gemini ' + res.getResponseCode() };
+    const j = JSON.parse(res.getContentText()), u = j.usageMetadata || {};
+    out = { text: ((((j.candidates || [])[0] || {}).content || {}).parts || []).map(x => x.text || '').join(''), by: 'gemini',
+            usd: ((u.promptTokenCount || 0) * PRICE.gemini[0] + ((u.candidatesTokenCount || 0) + (u.thoughtsTokenCount || 0)) * PRICE.gemini[1]) / 1e6 };
+  }
+  addCost_(p, today, out.usd);
+  return { text: out.text, by: out.by };
+}
+
+/* 1日の推定費用を足し、ALERT_YEN を超えたらその日1回だけメールで知らせる */
+function addCost_(p, today, usd) {
+  const yen = usd * Number(p.getProperty('YEN_PER_USD') || 155);
+  const lock = LockService.getScriptLock(); lock.waitLock(5000);
+  let total, send = false;
+  try {
+    total = Number(p.getProperty('ry_' + today) || 0) + yen;
+    p.setProperty('ry_' + today, total.toFixed(2));
+    if (total >= Number(p.getProperty('ALERT_YEN') || 300) && !p.getProperty('ra_' + today)) { p.setProperty('ra_' + today, '1'); send = true; }
+  } finally { lock.releaseLock(); }
+  if (send) {
+    try {
+      const to = p.getProperty('ALERT_TO') || Session.getEffectiveUser().getEmail();
+      MailApp.sendEmail(to, '【星月夜】今日のAI利用料が' + Math.round(total) + '円を超えました',
+        '占い処 星月夜のAI読み解きの、今日（' + today + '）の推定利用料が ' + Math.round(total) + '円 になりました（通知の基準 ' + (p.getProperty('ALERT_YEN') || 300) + '円）。\n' +
+        '今日の読み解き回数：' + (p.getProperty('rn_' + today) || 0) + '回\n\n' +
+        '推定値です（トークン数×料金表）。実際の請求は Anthropic / Google AI Studio の管理画面で確かめてください。\n' +
+        '止めたいときは、スクリプトプロパティ READING_DAILY_LIMIT を 0 にすると読み解きが止まり、無料の見立てだけになります。');
+    } catch (e) { console.log('mail ' + e); }
+  }
+}
+
+/* 古い日の回数記録を消す（プロパティの数の上限対策） */
+function gcReading_(p, today) {
+  if (p.getProperty('rgc') === today) return;
+  const all = p.getProperties();
+  Object.keys(all).forEach(k => { const m = k.match(/^(rd|rn|ry|ra|rc)_(\d{8})/); if (m && m[2] !== today) p.deleteProperty(k); });
+  p.setProperty('rgc', today);
 }
 
 /** スクリプトプロパティ「Claude API」から Anthropic のキーを読む（sk-ant- で始まる部分だけ取り出す） */
@@ -204,10 +246,7 @@ function claudeKey_(p) {
   return m ? m[0] : '';
 }
 
-/** 動作確認：エディタからこの関数を実行すると、読み解きが1件ログに出る（合言葉は MONITOR_CODES の先頭を使う） */
-function testReading() {
-  const p = PropertiesService.getScriptProperties();
-  const code = String(p.getProperty('MONITOR_CODES') || '').split(',')[0];
-  Logger.log(JSON.stringify(reading_(p, { code: code, room: 'tarot', today: '2027年1月1日', q: 'この案件は受けた方がいい？',
-    memo: '【この質問の鑑定メモ】\n- 現在：ワンドの3（正位置）＝視野を広げると次の展開が見える\n- このままの未来：太陽（正位置）＝成功と明るさ\n- 原因・妨げ：ソードの5（逆位置）＝もめごとの後始末\n- 助言・最終結論：ペンタクルの8（正位置）＝地道な積み重ね' })));
+/** メール通知の確認：エディタからこの関数を1回実行すると、持ち主のGmailにテストのメールが届く（初回は許可の画面が出る） */
+function testAlertMail() {
+  MailApp.sendEmail(Session.getEffectiveUser().getEmail(), '【星月夜】利用料の通知テスト', 'AI読み解きの利用料が1日300円を超えたら、このアドレスに知らせます。');
 }

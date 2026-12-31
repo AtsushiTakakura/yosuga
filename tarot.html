@@ -95,6 +95,14 @@
   #read .sub2{background:transparent;border:1px solid rgba(216,184,120,.6);color:#ecd59c;border-radius:99px;padding:10px 16px;font:inherit;font-size:14px;cursor:pointer}
   #read a.main{display:inline-block;min-width:70%;padding:12px 18px;border-radius:999px;border:1.5px solid var(--gold);background:linear-gradient(#2a1d0c,#140d05);color:#f3dfa8;font-weight:700}
   #read .note2{font-size:12.5px;color:#bfb390;border:1px dashed rgba(216,184,120,.45);border-radius:10px;padding:8px 10px;margin:0 0 14px;line-height:1.7}
+#qbox textarea{width:100%;box-sizing:border-box;margin-top:10px;padding:10px 12px;border-radius:12px;border:1.5px solid rgba(216,184,120,.8);background:#0c0905;color:#f3e6c4;font:16px/1.5 inherit;font-family:inherit;resize:none}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:8px}
+  .chip{padding:6px 10px;border-radius:99px;border:1px solid rgba(216,184,120,.55);background:transparent;color:#e6d3a0;font:13px inherit;font-family:inherit;cursor:pointer}
+  .qnote{font-size:11.5px;color:#a99d80;margin-top:8px}
+  .qskip{display:block;margin:8px auto 0;background:none;border:none;color:#cdbb92;font:14px inherit;font-family:inherit;text-decoration:underline;cursor:pointer}
+  .ask{border:1.5px solid rgba(216,184,120,.7);border-radius:14px;padding:12px 14px 4px;margin:6px 0 16px;background:rgba(216,184,120,.06)}
+  .askq{font-size:14px;color:#f3dfa8;font-weight:700;margin-bottom:8px;line-height:1.6}
+  .askc{color:#e9c9a0!important;font-size:13.5px!important}
 .pz{display:block;margin-top:4px;font-size:12.5px;opacity:.85;font-style:normal}
 </style>
 </head>
@@ -112,12 +120,20 @@
     <div class="row" id="genres">
       <button class="genre" data-g="仕事">仕事</button><button class="genre" data-g="恋愛">恋愛</button><button class="genre" data-g="全般">人生</button>
     </div>
+    <div id="qbox" style="display:none">
+      <textarea id="qtext" maxlength="80" rows="2" placeholder="例）明日はじめて会うクライアントとの相性は？"></textarea>
+      <div class="chips" id="chips"></div>
+      <div class="qnote">書かなくても占えます。書いた言葉はこの端末の外へは送りません。</div>
+      <button class="main" id="qgo">この問いで占う</button>
+      <button class="qskip" id="qskip">書かずに占う</button>
+    </div>
     <button class="main" id="btn" style="display:none"></button>
   </div>
   <div id="read"></div>
   <div id="detail"></div>
 </div>
 <script src="assets/tarot/data.js"></script>
+<script src="assets/ask.js"></script>
 <script>
 {
 /* ===== 設定 ===== */
@@ -130,7 +146,8 @@ const CLIPS={ // 動画ごとの「光の粒を出す秒数と位置」[開始�
   farewell:{src:'assets/tarot/farewell.mp4',     sparks:[]},
 };
 // ヘキサグラム（占いの館_タロットの仕組み_現代版v1 2-2）。6番目はジャンルで呼び名を変える
-const POS=g=>['現在','原因となった過去','このままの未来','原因・妨げ','あなたの気持ち',g==='恋愛'?'相手の気持ち':g==='仕事'?'周囲の気持ち':'周りの人の気持ち','助言・最終結論'];
+let ASKI=null; // 個別の問い（assets/ask.js）
+const POS=g=>['現在','原因となった過去','このままの未来','原因・妨げ','あなたの気持ち',(g==='恋愛'||ASKI?.other)?'相手の気持ち':g==='仕事'?'周囲の気持ち':'周りの人の気持ち','助言・最終結論'];
 const LEAD={
   '現在':'いまのあなたの状況を映す場所に出たカードです。',
   '原因となった過去':'ここまでの流れを作った、少し前の出来事を表します。',
@@ -144,7 +161,7 @@ const LEAD={
 // 六芒星の配置（机の上の％）
 // 並べ方：上向きの三角形を一番上から（1上→2右下→3左下）、次に下向きの三角形を一番下から（4下→5左上→6右上）、最後に中央（7）
 const LAYOUT=[[42,2],[78,50],[6,50],[42,72],[6,18],[78,18],[42,37]];
-const SHORT=g=>['現在','過去','未来','妨げ','本心',g==='恋愛'?'相手':g==='仕事'?'周囲':'周り','助言'];
+const SHORT=g=>['現在','過去','未来','妨げ','本心',(g==='恋愛'||ASKI?.other)?'相手':g==='仕事'?'周囲':'周り','助言'];
 const GN={全般:'人生',仕事:'仕事',恋愛:'恋愛'};
 const REV_RATE=0.5; // 混ぜる途中で約半分が天地逆になる（現代版v1 2-1 ④）
 
@@ -314,8 +331,8 @@ function overall(){const names=POS(genre),sh=SHORT(genre);
   const cnt={};dealt.forEach(d=>{const s=suitOf(d.idx);cnt[s]=(cnt[s]||0)+1;});
   const top=Object.entries(cnt).sort((a,b)=>b[1]-a[1])[0][0];const L=LUCKY[top][dealt.reduce((a,d)=>a+d.idx,0)%3];
   const majors=dealt.filter(d=>d.idx<22).length;
-  return `<div class="ov"><h1>総合結果</h1><p class="sub">${esc(GN[genre])}についての読み解き</p>
-   <h2>7枚のカードが告げること</h2><ul>${dealt.map((d,i)=>`<li><img src="${img(d.idx)}" class="${d.rev?'r':''}" alt=""><div><b>${esc(names[i])}｜${esc(CARDS[d.idx].n)}${d.rev?'（逆）':''}</b>${/相手/.test(names[i])?esc(`お相手の心に映っているのは「${kw(d)}」。`):esc(text(d.idx,d.rev).m)}${i===3&&!tough(d)?'<em class="pz">妨げの位置に出た明るいカードは、「この良さが行き過ぎること・頼りすぎること」がつまずきの元、と読みます。</em>':''}</div></li>`).join('')}</ul>
+  return `<div class="ov"><h1>総合結果</h1><p class="sub">${esc(GN[genre])}についての読み解き</p>${ASKI&&ASKI.q?ASK.answer(ASKI,dealt,{tough,kw,esc,name:d=>CARDS[d.idx].n+(d.rev?'（逆位置）':''),s:d=>String(text(d.idx,d.rev).s||'').replace(/てごらんなさい。?$/,'してみること').replace(/。$/,'')}):''}
+   <h2>${ASKI&&ASKI.q?'7枚のカードの全体':'7枚のカードが告げること'}</h2><ul>${dealt.map((d,i)=>`<li><img src="${img(d.idx)}" class="${d.rev?'r':''}" alt=""><div><b>${esc(names[i])}｜${esc(CARDS[d.idx].n)}${d.rev?'（逆）':''}</b>${/相手/.test(names[i])?esc(`お相手の心に映っているのは「${kw(d)}」。`):esc(text(d.idx,d.rev).m)}${i===3&&!tough(d)?'<em class="pz">妨げの位置に出た明るいカードは、「この良さが行き過ぎること・頼りすぎること」がつまずきの元、と読みます。</em>':''}</div></li>`).join('')}</ul>
    <h2>今日のあなたへ</h2>${majors>=4?`<p class="msgp">大アルカナが${majors}枚。今回のことは、あなたの暮らしの大きな節目に関わっていますよ。</p>`:''}
    <p class="msgp">${esc(p0)}</p><p class="msgp">${esc(p1)}</p><p class="msgp">${esc(p2)}</p><p class="msgp">${esc(p3)}</p>
    <div class="lucky"><div class="t">今日の開運アイテム</div><div class="n">${esc(L[0])}</div><p>${esc(L[1])}</p></div>
@@ -331,20 +348,34 @@ async function result(){
     <div class="acts">
     <button class="sub2" id="savebk">この結果を残す</button><a class="sub2" href="index.html">館の入口へ戻る</a></div>`;
   try{const all=JSON.parse(localStorage.getItem('yosuga_last')||'{}');
-    all.tarot={room:'タロット',worry:ws,el:null,chart:{sys:'tarot',genre:GN[genre],cards},t:Date.now(),text:cards.map(c=>`${c.pos}：${c.n}${c.rev?'（逆）':''}＝${c.m}`).join(' ／ ').slice(0,700)};
+    all.tarot={room:'タロット',worry:ASKI?.q||ws,q:ASKI?.q||'',el:null,chart:{sys:'tarot',genre:GN[genre],cards},t:Date.now(),text:cards.map(c=>`${c.pos}：${c.n}${c.rev?'（逆）':''}＝${c.m}`).join(' ／ ').slice(0,700)};
     localStorage.setItem('yosuga_last',JSON.stringify(all));
     const a=JSON.parse(localStorage.getItem('yosuga_lines')||'[]');a.unshift({d:new Date().toDateString(),t:Date.now(),r:'tarot',room:'タロット',line:`助言のカード「${cards[6].n}」：${cards[6].m}`,tip:String(cards[6].s||'').replace(/てごらんなさい。?$/,'').replace(/。$/,'')});localStorage.setItem('yosuga_lines',JSON.stringify(a.slice(0,30)));}catch(e){}
   $('#savebk').onclick=e=>{try{const book=JSON.parse(localStorage.getItem('yosuga_book')||'[]');
-    book.unshift({t:Date.now(),room:'タロット',title:'タロットの読み解き',html:`<h2>タロット（${esc(GN[genre])}）</h2><ul>${cards.map(c=>`<li><b>${esc(c.pos)}｜${esc(c.n)}${c.rev?'（逆）':''}</b> ${esc(c.m)}</li>`).join('')}</ul>`});
+    book.unshift({t:Date.now(),room:'タロット',title:'タロットの読み解き',html:`<h2>タロット（${esc(GN[genre])}）</h2>${ASKI?.q?`<p>ご相談：「${esc(ASKI.q)}」</p>`:''}<ul>${cards.map(c=>`<li><b>${esc(c.pos)}｜${esc(c.n)}${c.rev?'（逆）':''}</b> ${esc(c.m)}</li>`).join('')}</ul>`});
     localStorage.setItem('yosuga_book',JSON.stringify(book.slice(0,30)));e.target.textContent='残しました（入口の「過去の結果を見る」から読めます）';e.target.disabled=true;}catch(x){}};
   msg.classList.add('hide');r.classList.add('show');r.scrollTop=0;
 }
 
 /* ===== 流れ ===== */
 let step=0;
+const EX={仕事:['明日はじめて会うクライアントとの相性は？','この企画はうまくいく？','上司にどう伝えればいい？'],
+  恋愛:['気になる人とのお食事、どんな料理がいい？','あの人は私をどう思っている？','告白するならいつがいい？'],
+  全般:['引っ越しはいつがいい？','家族とうまくやっていくには？','今年の自分はどう動けばいい？']};
+const qbox=$('#qbox'),qtext=$('#qtext');
 genresEl.addEventListener('click',e=>{const g=e.target.closest('.genre');if(!g)return;genre=g.dataset.g;genresEl.style.display='none';
-  step=0;
-  say('さあ、カードを混ぜていきましょう','不安なことや叶えたい未来を、心に強く念じながら','シャッフルを始める');});
+  say('ご相談があれば、ひと言どうぞ','聞きたいことを一つだけ。具体的なほど、カードは答えやすくなりますよ',null);
+  $('#chips').innerHTML=EX[genre].map(t=>`<button class="chip">${esc(t)}</button>`).join('');
+  qbox.style.display='';});
+$('#chips').addEventListener('click',e=>{const c=e.target.closest('.chip');if(c){qtext.value=c.textContent;qtext.focus();}});
+function startShuffle(q){
+  ASKI=ASK.classify(q);
+  if(ASKI.type==='stop'){say('このご相談は、占いでは扱いません',ASKI.stop.msg,null);
+    qbox.innerHTML=`<a class="main" style="display:inline-block;text-decoration:none;padding-top:14px" href="${ASKI.stop.link}" target="_blank" rel="noopener">相談窓口を見る</a><a class="qskip" style="display:block" href="index.html">館の入口へ戻る</a>`;return;}
+  qbox.style.display='none';step=0;
+  say('さあ、カードを混ぜていきましょう',ASKI.q?`「${ASKI.q}」……心の中で、この問いを一度となえてください`:'不安なことや叶えたい未来を、心に強く念じながら','シャッフルを始める');}
+$('#qgo').onclick=()=>startShuffle(qtext.value);
+$('#qskip').onclick=()=>startShuffle('');
 btn.onclick=async()=>{
   if(step===0){step=1;say('願いを強く思い描いてください','思い描けたら、もう一度押してください','ここで止める');startSwirl();playClip('hover');}
   else if(step===1){step=2;stopSwirl();say('カードを3つに分けます','',null);

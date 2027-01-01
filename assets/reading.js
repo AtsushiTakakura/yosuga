@@ -126,7 +126,7 @@ function astroMemo(c,t){
   if(t==='money'&&h2!=null)L.push(`お金は第2ハウスで見る。この方の第2ハウスは${SG[h2]}。`);
   if(jup!=null){const d=((jup-sun)%12+12)%12;keys.push(`木星（広がり・幸運の星）は今${SG[jup]}にあり、この方の太陽${SG[sun]}と${ASP(d)}の関係。${JM(d)}`);}
   if(sat!=null&&t!=='boss'&&t!=='work'){const d=((sat-sun)%12+12)%12;keys.push(`土星は今${SG[sat]}にあり、この方の太陽${SG[sun]}と${ASP(d)}の関係。${SM(d)}`);}
-  return{facts:L,keys,timing:[`今日の月は${c.todayMoon!=null?SG[c.todayMoon]:'—'}。`],words:['太陽',SG[sun],'土星','木星','ハウス','月']};}
+  return{facts:L,keys,timing:[],words:['太陽',SG[sun],'土星','木星','ハウス','月']};}
 
 /* ---------- 入口 ---------- */
 function tarotMemo(c,t){

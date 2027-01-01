@@ -46,7 +46,7 @@ function style(){if(document.getElementById('deepcss'))return;const s=document.c
 function freeHtml(o,q){
   if(o.fallback)return o.fallback;
   if(o.room==='タロット'){return `<p>カードの決まりによる答えは、この結果の一番上の「ご相談」の欄に出ています。</p>`;}
-  const v=window.READING&&READING.view(o.chart,q);if(!v)return'<p>このご相談の見立てを作れませんでした。</p>';
+  const v=(typeof READING!=='undefined')&&READING.view(o.chart,q);if(!v)return'<p>このご相談の見立てを作れませんでした。</p>';
   return `<h4>${esc(v.title)}</h4>${v.facts.map(x=>`<p>${esc(x)}</p>`).join('')}${v.keys.length?`<h4>占術の見立て</h4>${v.keys.map(x=>`<p>${esc(x)}</p>`).join('')}`:''}${v.timing.length?`<h4>時期</h4>${v.timing.map(x=>`<p>${esc(x)}</p>`).join('')}`:''}`;}
 function render(t){return String(t).split(/\n+/).map(x=>x.trim()).filter(Boolean).map(x=>/^【.+】$/.test(x)?`<h4>${esc(x.slice(1,-1))}</h4>`:`<p>${esc(x.replace(/^[#*\-・\s]+/,'').replace(/\*\*/g,''))}</p>`).join('');}
 
@@ -80,7 +80,7 @@ function mount(parent,o){
     const q=(ta.value.trim()||(asked&&!box.dataset.done?o.q:''));if(!q){ta.focus();return;}box.dataset.done='1';if(aq)aq.textContent=`ご相談：「${q}」`;
     const info=window.ASK?ASK.classify(q):{type:'general'};
     if(info.type==='stop'){out.innerHTML=`<p>${esc(info.stop.msg)}</p><p><a href="${info.stop.link}" target="_blank" rel="noopener" style="color:#f3dfa8">相談窓口を見る</a></p>`;return;}
-    const memo=window.READING&&READING.memo(o.chart,q);
+    const memo=(typeof READING!=='undefined')&&READING.memo(o.chart,q);
     if(!window.YOSUGA_API){out.innerHTML=freeHtml(o,q);return;}
     out.innerHTML='<div class="wait">先生が読み解いています</div>';
     try{const j=await call(o,q,memo&&memo.text);

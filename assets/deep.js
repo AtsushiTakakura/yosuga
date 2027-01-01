@@ -81,7 +81,7 @@ function follow(o,box,base){
       let add='';
       if(o.more){const cs=o.more(3);if(cs&&cs.length){const P=['今の状況','相手・まわりの気持ち','助言'];
         st.querySelector('.aq').insertAdjacentHTML('afterend',`<div class="tc">${cs.map((c,i)=>`<figure class="${c.rev?'rv':''}"><img src="${esc(c.img)}" alt=""><b>${esc(P[i])}</b><br>${esc(c.n)}${c.rev?'（逆）':''}</figure>`).join('')}</div>`);
-        add='【この問いのために山札の続きから新しく引いたカード（今回の答えの中心にする）】\n'+cs.map((c,i)=>`- ${P[i]}：${c.n}（${c.rev?'逆':'正'}位置）＝${c.m}。${c.d||''}`).join('\n');}}
+        add='【この問いのために山札の続きから新しく引いたカード（今回の答えの中心にする）】\n'+cs.map((c,i)=>`- ${P[i]}：${c.n}（${c.rev?'逆':'正'}位置）＝${String(c.m).replace(/。+$/,'')}。${c.d||''}`).join('\n');}}
       else{const m=(typeof READING!=='undefined')&&READING.memo(o.chart,q);const t=m&&m.text||'';const k=t.indexOf('◆占術の見立て');if(k>=0)add='【この問いで見るところ】\n'+t.slice(k);}
       o2.innerHTML='<div class="wait">先生が読み解いています</div>';f.querySelector('.go').disabled=true;
       try{const j=await call(o,q,base.memo,{q0:base.q0,a0:base.a0,steps:steps.map(x=>({q:x.q,a:x.s}))},add);

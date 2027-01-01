@@ -37,11 +37,14 @@ const CSS=`.deep{margin:18px 0 22px;padding:14px;border:1.5px solid rgba(216,184
 #read:not(.night) .deep.paper .ex button{color:#6b4a1c;border-color:#c9a66b}#read:not(.night) .deep.paper .wait{color:#6b4a1c}
 #read:not(.night) .deep.paper .row2 button{background:#7a1f14;border-color:#7a1f14;color:#fff7e6}
 #read:not(.night) .deep.paper .sv{color:#7a1f14;border-color:#b98a3e}
+.deep .aq{font-size:14px;font-weight:700;color:#f3dfa8;text-align:center;margin:0 0 8px;line-height:1.6}#read:not(.night) .deep.paper .aq{color:#5a1a10}
+.deep .more2{display:block;margin:10px auto 0;padding:8px 16px;border-radius:99px;border:1px solid rgba(216,184,120,.6);background:none;color:#ecd59c;font:14px inherit;font-family:inherit;cursor:pointer}#read:not(.night) .deep.paper .more2{color:#7a1f14;border-color:#b98a3e}
 .deep .sv{display:block;margin:10px auto 0;padding:8px 16px;border-radius:99px;border:1px solid rgba(216,184,120,.6);background:none;color:#ecd59c;font:14px inherit;font-family:inherit;cursor:pointer}`;
 function style(){if(document.getElementById('deepcss'))return;const s=document.createElement('style');s.id='deepcss';s.textContent=CSS;document.head.appendChild(s);}
 
 /* 無料の見立て（AIなし） */
 function freeHtml(o,q){
+  if(o.fallback)return o.fallback;
   if(o.room==='タロット'){return `<p>カードの決まりによる答えは、この結果の一番上の「ご相談」の欄に出ています。</p>`;}
   const v=window.READING&&READING.view(o.chart,q);if(!v)return'<p>このご相談の見立てを作れませんでした。</p>';
   return `<h4>${esc(v.title)}</h4>${v.facts.map(x=>`<p>${esc(x)}</p>`).join('')}${v.keys.length?`<h4>占術の見立て</h4>${v.keys.map(x=>`<p>${esc(x)}</p>`).join('')}`:''}${v.timing.length?`<h4>時期</h4>${v.timing.map(x=>`<p>${esc(x)}</p>`).join('')}`:''}`;}
@@ -55,15 +58,17 @@ function mount(parent,o){
   if(!parent||parent.querySelector('.deep'))return;style();
   const box=document.createElement('div');box.className='deep'+(o.paper?' paper':'');
   const hasMic=!!(window.SpeechRecognition||window.webkitSpeechRecognition);
-  box.innerHTML=`<h3>このご相談を、もっと深く</h3>
+  const asked=!!(o.auto&&o.q);
+  box.innerHTML=`${asked?`<h3>ご相談への答え</h3><div class="aq">ご相談：「${esc(o.q)}」</div><div class="out"></div><button class="more2">別のご相談をする</button>`:''}
+   <div class="inp"${asked?' hidden':''}><h3>${asked?'別のご相談':'このご相談を、もっと深く'}</h3>
    <p class="dp">聞きたいことを一つ、具体的に書いてください。${o.room==='タロット'?'いま引いたカード':'あなたの鑑定'}をもとに、そのご相談に答えます。</p>
-   <textarea rows="3" maxlength="300" placeholder="例）${esc(EX[o.room][0])}">${esc(o.q||'')}</textarea>
+   <textarea rows="3" maxlength="300" placeholder="例）${esc(EX[o.room][0])}">${asked?'':esc(o.q||'')}</textarea>
    <div class="ex">${EX[o.room].map(t=>`<button>${esc(t)}</button>`).join('')}</div>
-   <div class="row2">${hasMic?'<button class="mic" aria-label="話して入力">🎤 話す</button>':''}<button class="go">読み解く</button></div>
-   <div class="out"></div>
-   <div class="note3">「読み解く」を押すと、相談文と鑑定の内容を中継サーバー経由でAIに送り、AIがご相談に合わせて書きます。</div>`;
+   <div class="row2">${hasMic?'<button class="mic" aria-label="話して入力">🎤 話す</button>':''}<button class="go">読み解く</button></div></div>
+   ${asked?'':'<div class="out"></div>'}`;
   (o.before&&o.before.parentNode===parent)?parent.insertBefore(box,o.before):parent.appendChild(box);
-  const ta=box.querySelector('textarea'),out=box.querySelector('.out');
+  const ta=box.querySelector('textarea'),out=box.querySelector('.out'),inp=box.querySelector('.inp'),aq=box.querySelector('.aq');
+  if(asked){box.querySelector('.more2').onclick=e=>{inp.hidden=false;e.target.remove();ta.focus();};}
   box.querySelectorAll('.ex button').forEach(b=>b.onclick=()=>{ta.value=b.textContent;ta.focus();});
   if(hasMic){const mic=box.querySelector('.mic');let rec=null;
     mic.onclick=()=>{if(rec){rec.stop();return;}const R=window.SpeechRecognition||window.webkitSpeechRecognition;rec=new R();rec.lang='ja-JP';rec.interimResults=true;
@@ -72,7 +77,7 @@ function mount(parent,o){
       mic.classList.add('on');mic.textContent='■ 止める';rec.start();};}
   const go=box.querySelector('.go');
   go.onclick=async()=>{
-    const q=ta.value.trim();if(!q){ta.focus();return;}
+    const q=(ta.value.trim()||(asked&&!box.dataset.done?o.q:''));if(!q){ta.focus();return;}box.dataset.done='1';if(aq)aq.textContent=`ご相談：「${q}」`;
     const info=window.ASK?ASK.classify(q):{type:'general'};
     if(info.type==='stop'){out.innerHTML=`<p>${esc(info.stop.msg)}</p><p><a href="${info.stop.link}" target="_blank" rel="noopener" style="color:#f3dfa8">相談窓口を見る</a></p>`;return;}
     const memo=window.READING&&READING.memo(o.chart,q);
@@ -81,8 +86,7 @@ function mount(parent,o){
     try{const j=await call(o,q,memo&&memo.text);
       if(j.error){const M={device_limit:'今日の読み解きの回数を使い切りました。また明日どうぞ。代わりに、占いの決まりによる見立てをお出しします。',daily_limit:'今日は館の受付が上限に達しました。また明日どうぞ。代わりに、占いの決まりによる見立てをお出しします。',not_configured:'ただいま準備中です。'};
         out.innerHTML=`<p>${esc(M[j.error]||'うまく読み解けませんでした。少し時間をおいてもう一度どうぞ。')}</p>`+freeHtml(o,q);return;}
-      out.innerHTML=render(j.text)+`<div class="src">この読み解きは、${o.room==='タロット'?'いま引いたカード':'あなたの鑑定書'}の内容（館の決まりで出した根拠）をもとに、AIがご相談に合わせて言葉にしたものです。</div><button class="sv">この読み解きを残す</button>`;
-      out.querySelector('.sv').onclick=e=>{try{const b=JSON.parse(get('yosuga_book')||'[]');b.unshift({t:Date.now(),room:o.room,title:'ご相談の読み解き',html:`<h2>${esc(o.room)}：ご相談の読み解き</h2><p><b>ご相談：「${esc(q)}」</b></p>${render(j.text)}`});put('yosuga_book',JSON.stringify(b.slice(0,30)));e.target.textContent='残しました（入口の「過去の結果を見る」から読めます）';e.target.disabled=true;}catch(x){}};
+      out.innerHTML=render(j.text);if(asked)out.scrollIntoView({behavior:'smooth',block:'start'});
     }catch(e){out.innerHTML='<p>通信できませんでした。電波のよい所でもう一度どうぞ。</p>'+freeHtml(o,q);}
   };
   if(o.auto&&o.q)setTimeout(()=>go.click(),300);

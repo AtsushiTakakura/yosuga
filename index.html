@@ -55,7 +55,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b0907;font-family:"S
 #hall .lead em{display:block;font-style:normal;font-size:12px;color:#f0c97a;margin-top:2px;letter-spacing:.1em}#hall .lead span{text-wrap:balance;word-break:keep-all;overflow-wrap:anywhere}#hall .lead small{display:block;font-size:11px;letter-spacing:.3em;color:#cdb688}
 #share{display:block;margin:8px auto 2px;min-height:40px;padding:6px 18px;border-radius:999px;border:1px solid rgba(240,201,122,.75);background:rgba(120,70,20,.35);color:#ffe3a6;font:600 14px "Shippori Mincho",serif;letter-spacing:.08em;cursor:pointer}
 #sv{position:fixed;inset:0;z-index:60;background:rgba(5,4,3,.92);display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px;box-sizing:border-box}#sv.on{display:flex}#sv video{max-height:62vh;max-width:92vw;border-radius:12px;box-shadow:0 8px 30px #000}#sv .b{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}#sv a,#sv button{min-height:42px;padding:8px 16px;border-radius:999px;border:1px solid rgba(240,201,122,.7);background:rgba(60,40,15,.8);color:#ffe3a6;font:14px "Shippori Mincho",serif;text-decoration:none;display:inline-flex;align-items:center;cursor:pointer}#sv p{margin:0;color:#cdb688;font-size:12.5px;text-align:center;line-height:1.7}
-#bookbtn{display:block;margin:-4px 0 8px auto;min-height:36px;padding:4px 12px;border-radius:999px;border:1px solid rgba(232,196,120,.6);background:rgba(30,20,10,.7);color:#f0d49a;font:13px "Shippori Mincho",serif}
+#bookbtn{display:block;margin:8px 0 8px auto;min-height:36px;padding:4px 12px;border-radius:999px;border:1px solid rgba(232,196,120,.6);background:rgba(30,20,10,.7);color:#f0d49a;font:13px "Shippori Mincho",serif}
 #book{position:absolute;inset:0;z-index:5;display:none;overflow:auto;padding:16px 16px 30px;background:#1b1712;color:#e9dfcb;font-size:15px;line-height:1.85}
 #book.on{display:block}#book h2{text-align:center;color:#f0d9a6;letter-spacing:.2em;margin:6px 0 12px}
 #book .it{display:block;width:100%;text-align:left;margin:0 0 8px;padding:10px 12px;border-radius:10px;border:1px solid rgba(232,196,120,.4);background:#26201a;color:#e9dfcb;font:15px "Shippori Mincho",serif}
@@ -98,14 +98,14 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b0907;font-family:"S
     <button id="touch" type="button">入ってみる</button>
   </div>
   <div id="hall" aria-live="polite">
-    <h1 id="greet">ようこそ</h1>
+    <h1 id="greet">ようこそ 占いの館へ</h1>
     <button id="bookbtn">過去の結果を見る</button>
-    <div class="lead" id="daily"><small>今宵のあなたへ</small><span></span><button id="share" type="button">この言葉を誰かに送る ›</button></div>
+    <div class="lead" id="daily"><small>今宵のあなたへ</small><span></span></div>
     <a class="room" href="shichu.html" style="animation-delay:0.15s"><span class="face"><img src="assets/face_shichu.jpg" alt=""></span><b>四柱推命</b><span class="go" aria-hidden="true">›</span></a>
     <a class="room" href="seimei.html" style="animation-delay:0.25s"><span class="face"><img src="assets/face_seimei.jpg" alt=""></span><b>姓名判断</b><span class="go" aria-hidden="true">›</span></a>
     <a class="room" href="astro.html" style="animation-delay:0.35s"><span class="face"><img src="assets/face_astro.jpg" alt=""></span><b>西洋占星術</b><span class="go" aria-hidden="true">›</span></a>
     <a class="room" href="tarot.html" style="animation-delay:0.45s"><span class="face"><img src="assets/face_tarot.jpg" alt=""></span><b>タロット占い</b><span class="go" aria-hidden="true">›</span></a>
-    <p class="foot"><a href="kiyaku.html">ご利用にあたって</a>　<a href="privacy.html">プライバシー</a><br><a href="2027/">2027年の運勢（四柱推命・日干別）</a>　<a href="cards/">タロット78枚の意味</a></p>
+    <p class="foot"><a href="kiyaku.html">ご利用にあたって</a>　<a href="privacy.html">プライバシー</a><br><a href="2027/">2027年の運勢（四柱推命・日干別）</a></p>
   </div>
   <div id="book"></div>
   <canvas id="fx"></canvas>
@@ -115,7 +115,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b0907;font-family:"S
 {
 const $=s=>document.querySelector(s),gate=$('#gate'),hall=$('#hall');
 /* 時刻に合わせた挨拶 */
-const h=new Date().getHours();$('#greet').textContent=h<5?'ようこそ、夜更けに':h<11?'おはようございます':h<17?'ようこそ':'ようこそ、今宵';
+const h=new Date().getHours();
 /* 今宵のよすが：日替わりのひと言（日付で決まる。同じ日なら同じ言葉） */
 const DAILY=['答えを急がなくていい夜です。明日の自分に、少し余白を残しましょう。','今日うまくいかなかったことは、今日のうちに手放して大丈夫。','あなたが気にかけている人も、きっとあなたを気にかけています。','小さな「できた」を一つ思い出してから、目を閉じてみて。',
  '迷っているのは、どちらも大切だから。今夜は決めなくていいのです。','誰かに優しくできた日は、それだけで十分な一日です。','明日は、いつもより五分だけ早く起きて、窓を開けてみて。','言えなかった言葉は、手紙のつもりで書き留めておきましょう。',
@@ -133,7 +133,7 @@ function sharePanel(){let sv=$('#sv');if(!sv){sv=document.createElement('div');s
   sv.innerHTML=`<video src="${VID}" controls playsinline autoplay></video><p>スマホで開くと、LINE・Instagram・TikTok・Xにそのまま送れます。<br>パソコンでは、動画を保存してから投稿してください。</p>
   <div class="b"><a href="${VID}" download="hoshizukiyo_${TODAY_K+1}.mp4">動画を保存</a><a href="https://x.com/intent/post?text=${encodeURIComponent(CAP)}&url=${encodeURIComponent(SITE)}" target="_blank" rel="noopener">Xに書く</a><a href="https://social-plugins.line.me/lineit/share?url=${encodeURIComponent(SITE)}&text=${encodeURIComponent(CAP)}" target="_blank" rel="noopener">LINEで送る</a><button type="button" id="svx">閉じる</button></div>`;
   sv.classList.add('on');$('#svx').onclick=()=>{sv.querySelector('video').pause();sv.classList.remove('on');};}
-$('#share').onclick=()=>{if(vfile&&navigator.canShare&&navigator.canShare({files:[vfile]})){navigator.share({files:[vfile],text:CAP+'\n'+SITE}).catch(e=>{if(e&&e.name!=='AbortError')sharePanel();});}else sharePanel();};
+if($('#share'))$('#share').onclick=()=>{if(vfile&&navigator.canShare&&navigator.canShare({files:[vfile]})){navigator.share({files:[vfile],text:CAP+'\n'+SITE}).catch(e=>{if(e&&e.name!=='AbortError')sharePanel();});}else sharePanel();};
 /* 鑑定帖：この端末にしまった鑑定書を読み返す */
 const book=$('#book');
 function bookList(){let a=[];try{a=JSON.parse(localStorage.getItem('yosuga_book')||'[]').filter(x=>/^(四柱推命|姓名判断|西洋占星術|タロット)$/.test(x.room));}catch(e){}

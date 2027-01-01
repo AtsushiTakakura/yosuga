@@ -133,10 +133,10 @@
   <div id="detail"></div>
 </div>
 <script src="assets/tarot/data.js"></script>
-<script src="assets/config.js?v=20270101f"></script>
-<script src="assets/reading.js?v=20270101f"></script>
-<script src="assets/ask.js?v=20270101f"></script>
-<script src="assets/deep.js?v=20270101f"></script>
+<script src="assets/config.js?v=20270101g"></script>
+<script src="assets/reading.js?v=20270101g"></script>
+<script src="assets/ask.js?v=20270101g"></script>
+<script src="assets/deep.js?v=20270101g"></script>
 <script>
 {
 /* ===== 設定 ===== */
@@ -349,7 +349,7 @@ async function result(){
   r.innerHTML=overall()+dealt.map((d,i)=>cardBlock(d,i,false)).join('')+
    `<div class="note2">タロットは、引くたびに結果が変わる占いです。生年月日や名前の占いと違い、その夜のあなたの気持ちと流れを映します。同じことを何度も引き直すより、一晩おいてからまた引いてみてください。</div>
     <div class="acts">
-    <button class="sub2" id="savebk">この結果を残す</button><a class="sub2" href="index.html">館の入口へ戻る</a></div>`;
+    <button class="sub2" id="savebk">この結果を残す</button><a class="sub2" href="index.html">館の入口へ戻る</a><a class="sub2" href="cards/">タロット78枚の意味を見る</a></div>`;
   try{const all=JSON.parse(localStorage.getItem('yosuga_last')||'{}');
     all.tarot={room:'タロット',worry:ASKI?.q||ws,q:ASKI?.q||'',el:null,chart:{sys:'tarot',genre:GN[genre],cards},t:Date.now(),text:cards.map(c=>`${c.pos}：${c.n}${c.rev?'（逆）':''}＝${c.m}`).join(' ／ ').slice(0,700)};
     localStorage.setItem('yosuga_last',JSON.stringify(all));

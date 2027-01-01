@@ -9,7 +9,7 @@ const READING=(()=>{
 const TOPICS=[
   ['boss',/上司|部長|課長|社長|店長|先輩|上の人|パワハラ|怒られ|叱られ|評価され|監督|師匠|先生に/],
   ['work',/仕事|職場|会社|転職|退職|辞め|昇進|異動|就職|働|キャリア|独立|起業|副業|業務|残業|案件|クライアント|取引先|顧客|お客様|商談|打ち合わせ|契約|事業|企画|プロジェクト|営業|受注|提案|面接/],
-  ['money',/お金|金運|収入|給料|借金|貯金|節約|投資|副収入|稼|ローン|支払/],
+  ['money',/お金|金運|マンション|住宅|家を買|持ち家|購入|大きな買い物|収入|給料|借金|貯金|節約|投資|副収入|稼|ローン|支払/],
   ['love',/恋|好きな人|気になる人|気になっている人|お食事|食事に|片思い|彼氏|彼女|彼は|彼が|彼の|彼と|彼に|両思い|脈|元彼|元カノ|復縁|出会い|告白|デート|浮気|婚活|結婚|夫|妻|旦那|嫁|パートナー|離婚/],
   ['family',/母|父|親|家族|実家|兄|姉|弟|妹|義理|姑|舅|介護/],
   ['child',/子ども|子供|息子|娘|部下|後輩|生徒/],
@@ -60,8 +60,8 @@ function shichuMemo(c,t){
   const now=new Date(),cy=now.getFullYear(),cm=now.getMonth()+1,cur=ymAt(cy,cm,now.getDate(),12);
   const yg=tenGod(me,cur.yP.s),mg=tenGod(me,cur.mP.s);
   const T=[];
-  if(c.luck)T.push(`今の十年（大運）は「${c.luck}」＝${tenGod(me,ST.indexOf(c.luck[0])).n}（${tenGod(me,ST.indexOf(c.luck[0])).g}）の十年。`);
-  T.push(`今年は「${cur.yP.text}」＝${yg.n}（${yg.g}）の年。`);
+  if(c.luck){const lg=tenGod(me,ST.indexOf(c.luck[0]));T.push(`今の十年（大運）は「${c.luck}」＝${lg.n}（${lg.g}）の十年。${lg.g}は${GMEAN[lg.g]}が強まる巡り。${(strong?['食傷','財星','官星']:['印星','比劫']).includes(lg.g)?'この方（'+(strong?'身強':'身弱')+'）にとっては助けになる巡り。':'この方（'+(strong?'身強':'身弱')+'）にとっては負担も増えやすい巡り。'}`);}
+  T.push(`今年は「${cur.yP.text}」＝${yg.n}（${yg.g}）の年。${yg.g}は${GMEAN[yg.g]}が表に出やすい年。${(strong?['食傷','財星','官星']:['印星','比劫']).includes(yg.g)?'この方にとっては助けになる年。':'この方にとっては負担も増えやすい年。'}`);
   if(want.length&&yg.g===want[0])T.push(`今年は「${want[0]}」が巡っている＝この相談のテーマが表に出やすい年。`);
   const good=strong?['食傷','財星','官星']:['印星','比劫'];
   const mon=i=>{const d=i?new Date(cy,cm-1+i,15):now,p=ymAt(d.getFullYear(),d.getMonth()+1,i?15:d.getDate(),12).mP,g=tenGod(me,MAINQI[p.b]);return{m:d.getMonth()+1,p,g,ok:good.includes(g.g)};};
@@ -88,13 +88,13 @@ const SEI={木:'火',火:'土',土:'金',金:'水',水:'木'},KOKU={木:'土',�
 function relE(a,b){return a===b?'比和（同じ気で支え合う）':SEI[a]===b?`相生（${a}が${b}を育てる）`:SEI[b]===a?`相生（${b}が${a}を育てる）`:KOKU[a]===b?`相剋（${a}が${b}を抑える）`:`相剋（${b}が${a}を抑える）`;}
 function seimeiMemo(c,t){
   const K={天格:'家系・受け継いだもの',人格:'その人の中心・性格',地格:'若い頃・家庭・恋愛',外格:'対人関係・職場・社会での顔',総格:'人生全体・晩年'};
-  const look={boss:['外格','人格'],work:['人格','総格','外格'],money:['総格','人格'],love:['地格','人格'],family:['地格','天格'],child:['地格'],friend:['外格'],self:['人格','総格'],health:[]}[t];
+  const look={boss:['外格','人格'],work:['人格','総格','外格'],money:['総格','人格'],love:['地格','人格'],family:['地格','人格','天格'],child:['人格','外格','地格'],friend:['外格','人格'],self:['人格','総格'],health:[]}[t];
   const L=[`五格：天格${c.ten}・人格${c.jin}・地格${c.chi}・外格${c.gai}・総格${c.sou}。`];
   for(const k of look)L.push(`${k}（${K[k]}）は${c[{天格:'ten',人格:'jin',地格:'chi',外格:'gai',総格:'sou'}[k]]}画＝${c.tiers[k]}。${c.texts[k]||''}`);
   const pj=E10(c.jin),pg=E10(c.gai),pc=E10(c.chi);
   const keys=[];
-  if(look.includes('外格'))keys.push(`人格の五行「${pj}」と外格の五行「${pg}」の関係は${relE(pj,pg)}。この方の名前の中で、自分の中心（人格）と外との窓口（外格）の気がどう流れるかを見ている。相手の名前との相性ではない。`);
-  if(look.includes('地格'))keys.push(`人格の五行「${pj}」と地格の五行「${pc}」の関係は${relE(pj,pc)}。この方の名前の中で、自分の中心と身近な世界（家庭・恋愛）の気がどう流れるかを見ている。相手の名前との相性ではない。`);
+  if(look.includes('外格'))keys.push(`人格の五行「${pj}」と外格の五行「${pg}」の関係は${relE(pj,pg)}。自分の中心（人格）と、人との窓口（外格）の気の流れを表す。`);
+  if(look.includes('地格'))keys.push(`人格の五行「${pj}」と地格の五行「${pc}」の関係は${relE(pj,pc)}。自分の中心（人格）と、身近な世界・土台（地格）の気の流れを表す。`);
   return{facts:L,keys,timing:['姓名判断は、名前が呼ばれるたびに働く「常にある運」を見る。時期は年齢で見る（地格＝若年、人格＝中年、総格＝晩年）。'],words:['画',...look,'五行']};}
 
 /* ---------- 西洋占星術 ---------- */
@@ -109,7 +109,9 @@ const SM=d=>{const a=Math.min(d,12-d);return a===0?'だからあなたは今、�
 function astroMemo(c,t){
   const sun=c.sun,asc=c.asc,h10=asc==null?null:(asc+9)%12,h7=asc==null?null:(asc+6)%12,h2=asc==null?null:(asc+1)%12;
   const now=new Date(),sat=at(SAT,now),jup=at(JUP,now);
-  const L=[`太陽は${SG[sun]}、月は${SG[c.moon]}${asc!=null?'、上昇点は'+SG[asc]:''}。`];
+  const SUNM=['まっすぐ挑み、先頭を切る力','ゆっくり確かに育て、五感で味わう力','好奇心と言葉で、軽やかにつなぐ力','身内を守り、気持ちに寄り添う力','自分らしさを堂々と表す力','細やかに整え、役に立つ力','調和を取り、人と釣り合いを保つ力','深く一つに打ち込み、絆を結ぶ力','遠くを目指し、自由に広げる力','目標に向けて着実に積み上げる力','枠にとらわれず、仲間と新しくする力','人の心に共感し、境目なく包む力'];
+  const MOONM=['思い立ったらすぐ動くと心が満ちる','慣れた安心に包まれると心が落ち着く','話して考えを巡らせると心が軽くなる','身近な人と気持ちを分け合うと安らぐ','認められ、大事にされると心が満ちる','段取りが整うと心が落ち着く','空気が和やかで釣り合っていると安らぐ','信じられる相手と深くつながると安らぐ','先の楽しみや自由があると心が弾む','自分で決めた形を守れると落ち着く','一人の時間と気の合う仲間の両方で心が整う','優しさに触れ、ゆっくり浸ると回復する'];
+  const L=[`太陽は${SG[sun]}${asc!=null?'':''}＝本質は「${SUNM[sun]}」。月は${SG[c.moon]}＝心の動きは「${MOONM[c.moon]}」${asc!=null?'。上昇点は'+SG[asc]:''}。`];
   const keys=[];
   if(t==='boss'||t==='work'){if(h10!=null)L.push(`仕事・目上・社会での立場は第10ハウスで見る。この方の第10ハウスは${SG[h10]}。`);else L.push('仕事・目上は第10ハウスで見るが、生まれた時刻が分からないため太陽の星座で代わりに見る。');
     if(sat!=null){const base=h10!=null?h10:sun,d=((sat-base)%12+12)%12;keys.push(`土星（責任・上司・試練の星）は今${SG[sat]}にあり、この方の${h10!=null?'第10ハウス':'太陽'}の${SG[base]}と${ASP(d)}の関係。${SM(d)}`);}}
@@ -122,13 +124,13 @@ function astroMemo(c,t){
 /* ---------- 入口 ---------- */
 function tarotMemo(c,t){
   const L=[`引いたテーマ：${c.genre}。7枚の六芒星展開（引くたびに変わる占い。この夜に引いたカードだけを根拠にする）`];
-  c.cards.forEach(x=>L.push(`${x.pos}：${x.n}${x.rev?'（逆位置）':'（正位置）'}＝${x.m}。${x.d}`));
+  c.cards.forEach(x=>L.push(`${x.pos}：${x.n}${x.rev?'（逆位置）':'（正位置）'}＝${String(x.m).replace(/。$/,'')}。${x.d}`));
   const hard=c.cards.filter(x=>x.rev).map(x=>x.pos);
   const K=[`助言の位置の「${c.cards[6].n}」が、この夜の答えの中心。今日の一歩：${c.cards[6].s}`];if(t==='love'||t==='friend'||t==='boss'||t==='family')K.unshift(`${c.cards[5].pos}の位置：「${c.cards[5].n}${c.cards[5].rev?'（逆）':''}」＝${c.cards[5].m}（相手のことは、まずこのカードで読む）`);if(hard.length)K.push(`逆位置は${hard.join('・')}。そこが今の引っかかり`);
   return{facts:L,keys:K,timing:['タロットは時期を言い切らない。「このままの未来」の位置のカードを、近い先の流れとして扱う。月日の断定はしない'],words:['カード',...c.cards.map(x=>x.n)]};}
 function memo(chart,q){if(!chart)return null;const t=topic(q);
   const m=chart.sys==='shichu'?shichuMemo(chart,t):chart.sys==='palm'?palmMemo(chart,t):chart.sys==='seimei'?seimeiMemo(chart,t):chart.sys==='astro'?astroMemo(chart,t):chart.sys==='tarot'?tarotMemo(chart,t):null;
-  if(!m)return null;const rel=/^(love|family|child|friend)$/.test(t);if(rel)m.timing=m.timing.filter(x=>!/月ごとの巡り|追い風|攻め|守り|自力|与える/.test(x));if(chart.note&&!rel&&!/^(palm|seimei)$/.test(chart.sys))m.timing.push('鑑定書でお伝えした流れ：'+chart.note+'（これと食い違うことは言わない）');if(rel&&!/^(palm|seimei|tarot)$/.test(chart.sys))m.timing.push('この相談（人との関係）では、月の巡り（追い風・攻め・守りなど）を言わない。月の巡りは暮らし全般の目安で、相手の気持ちは表さないため。');if(/^(palm|seimei)$/.test(chart.sys))m.timing.push('この占術では、月や時期の話をしない。答えは持ち味と「今の'+(chart.sys==='palm'?'手':'名前')+'の性質」から言う。');m.topic=t;m.tname=TNAME[t];
+  if(!m)return null;const rel=/^(love|family|child|friend)$/.test(t);if(rel)m.timing=m.timing.filter(x=>!/月ごとの巡り|追い風|攻め|守り|自力|与える/.test(x));if(chart.note&&!rel&&!/^(palm|seimei)$/.test(chart.sys)){m.timing=m.timing.filter(x=>!/^月ごとの巡り/.test(x));}if(chart.note&&!rel&&!/^(palm|seimei)$/.test(chart.sys))m.timing.push('鑑定書でお伝えした流れ：'+chart.note+'（これと食い違うことは言わない）');if(rel&&!/^(palm|seimei|tarot)$/.test(chart.sys))m.timing.push('この相談（人との関係）では、月の巡り（追い風・攻め・守りなど）を言わない。月の巡りは暮らし全般の目安で、相手の気持ちは表さないため。');if(/^(palm|seimei)$/.test(chart.sys))m.timing.push('この占術では、月や時期の話をしない。答えは持ち味と「今の'+(chart.sys==='palm'?'手':'名前')+'の性質」から言う。');m.topic=t;m.tname=TNAME[t];
   m.text=`【この質問の鑑定メモ（${TNAME[t]}）】\n◆この方の${chart.sys==='shichu'?'命式':chart.sys==='palm'?'手':chart.sys==='seimei'?'名前':chart.sys==='tarot'?'引いたカード':'星の配置'}\n- ${m.facts.join('\n- ')}${m.keys.length?'\n◆占術の見立て\n- '+m.keys.join('\n- '):''}\n◆時期\n- ${m.timing.join('\n- ')}`;
   return m;}
 /* 鑑定書に載せる「この方の〇〇で見ると」（相談の種類ごと、AIを使わず決まりだけで作る） */

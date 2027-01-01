@@ -185,7 +185,7 @@ try{const yq=window.YOSUGA_Q||'';window.DEEP&&DEEP.mount(r,{room:ctx.room,chart:
 r.classList.toggle('night',nightOn());const jl=r.querySelector('.jump a');if(jl)jl.onclick=e=>{e.preventDefault();r.querySelector('#cons').scrollIntoView({behavior:'smooth',block:'start'});};
   r.querySelectorAll('.mbtn button[data-w]').forEach(b=>b.onclick=()=>{const c=r.querySelector('#cons'),w=b.dataset.w;c.outerHTML=worryHtml(ctx,w);r.querySelector('#cons').scrollIntoView({behavior:'smooth',block:'start'});});
   r.querySelector('.save').onclick=e=>{try{const book=JSON.parse(localStorage.getItem('yosuga_book')||'[]');
-      const clone=r.cloneNode(true);clone.querySelectorAll('.acts,.more,a.back,.deep .inp,.deep .more2').forEach(x=>x.remove());
+      const clone=r.cloneNode(true);clone.querySelectorAll('.acts,.more,a.back,.deep .inp,.deep .more2,.deep .fol').forEach(x=>x.remove());
       book.unshift({t:Date.now(),room:ctx.room,title:ctx.title,html:clone.innerHTML});localStorage.setItem('yosuga_book',JSON.stringify(book.slice(0,30)));
       e.target.textContent='残しました（入口の「過去の結果を見る」から読めます）';e.target.disabled=true;}catch(err){e.target.textContent='この端末では保存できませんでした';}};
   r.querySelector('.night').onclick=e=>{const on=!r.classList.contains('night');r.classList.toggle('night',on);try{localStorage.setItem('yosuga_night',on?'1':'0');}catch(err){}

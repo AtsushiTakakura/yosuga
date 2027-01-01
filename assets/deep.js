@@ -39,6 +39,11 @@ const CSS=`.deep{margin:18px 0 22px;padding:14px;border:1.5px solid rgba(216,184
 #read:not(.night) .deep.paper .sv{color:#7a1f14;border-color:#b98a3e}
 .deep .aq{font-size:14px;font-weight:700;color:#f3dfa8;text-align:center;margin:0 0 8px;line-height:1.6}#read:not(.night) .deep.paper .aq{color:#5a1a10}
 .deep .more2{display:block;margin:10px auto 0;padding:8px 16px;border-radius:99px;border:1px solid rgba(216,184,120,.6);background:none;color:#ecd59c;font:14px inherit;font-family:inherit;cursor:pointer}#read:not(.night) .deep.paper .more2{color:#7a1f14;border-color:#b98a3e}
+.deep .fol{margin-top:16px;padding-top:12px;border-top:1px dashed rgba(216,184,120,.5)}.deep .fol h3{font-size:16px}
+.deep .step{margin-top:16px;padding-top:12px;border-top:1px dashed rgba(216,184,120,.5)}.deep .step .out2 p{font-size:15px;line-height:1.95;color:#ece6da;margin:0 0 10px}
+.deep .tc{display:flex;gap:8px;justify-content:center;margin:6px 0 10px}.deep .tc figure{margin:0;width:30%;max-width:96px;text-align:center;font-size:11.5px;color:#d9c79a;line-height:1.4}
+.deep .tc img{width:100%;border-radius:6px;display:block;margin-bottom:4px}.deep .tc .rv img{transform:rotate(180deg)}
+#read:not(.night) .deep.paper .step .out2 p{color:#2a1c10}#read:not(.night) .deep.paper .tc figure{color:#5a4a36}
 .deep .sv{display:block;margin:10px auto 0;padding:8px 16px;border-radius:99px;border:1px solid rgba(216,184,120,.6);background:none;color:#ecd59c;font:14px inherit;font-family:inherit;cursor:pointer}`;
 function style(){if(document.getElementById('deepcss'))return;const s=document.createElement('style');s.id='deepcss';s.textContent=CSS;document.head.appendChild(s);}
 
@@ -50,16 +55,48 @@ function freeHtml(o,q){
   return `<h4>${esc(v.title)}</h4>${v.facts.map(x=>`<p>${esc(x)}</p>`).join('')}${v.keys.length?`<h4>占術の見立て</h4>${v.keys.map(x=>`<p>${esc(x)}</p>`).join('')}`:''}${v.timing.length?`<h4>時期</h4>${v.timing.map(x=>`<p>${esc(x)}</p>`).join('')}`:''}`;}
 function render(t){return String(t).split(/\n+/).map(x=>x.trim()).filter(Boolean).map(x=>/^【.+】$/.test(x)?`<h4>${esc(x.slice(1,-1))}</h4>`:`<p>${esc(x.replace(/^[#*\-・\s]+/,'').replace(/\*\*/g,''))}</p>`).join('');}
 
-async function call(o,q,memo){
+async function call(o,q,memo,prev,add){
   const body={kind:'reading',tag:window.YOSUGA_TAG||'',room:KEY[o.room]||'tarot',q:q.slice(0,300),memo:String(memo||'').slice(0,5000),today:today(),did:did()};
+  if(prev){body.prev=prev;body.add=String(add||'').slice(0,2500);}
   const r=await fetch(window.YOSUGA_API,{method:'POST',body:JSON.stringify(body)});return await r.json();}
+
+/* 続きを占う：最初の鑑定（メモ・相談・答え）を土台に、あと4回まで続けて聞ける。
+   AIには毎回「最初の鑑定メモ（全文）＋最初の相談と答え（全文）＋それまでの続きの要点＋今回の問い」を送る。
+   タロットは、この問いのために山札の続きから3枚引く（o.more が山札を渡す）。 */
+const MAXF=4,SUMM=t=>{const ss=String(t).replace(/\s+/g,'').split(/(?<=。)/);let r='';for(const x of ss){if((r+x).length>180)break;r+=x;if(r.length>80)break;}return r||String(t).slice(0,180);};
+function follow(o,box,base){
+  const steps=[];const hasMic=!!(window.SpeechRecognition||window.webkitSpeechRecognition);
+  const f=document.createElement('div');f.className='fol';box.appendChild(f);
+  const draw=()=>{f.innerHTML=steps.length>=MAXF?`<p class="dp">続けて聞けるのは${MAXF}回までです。ほかのことを占うときは、もう一度はじめから引いてください。</p>`:
+    `<h3>この続きを占う（あと${MAXF-steps.length}回）</h3><p class="dp">いまの鑑定をふまえて、続けて聞けます。${o.more?'この問いのために、山札の続きから3枚引きます。':''}</p>
+     <textarea rows="3" maxlength="300" placeholder="例）${esc(o.room==='タロット'||o.room==='西洋占星術'?'その人と、この先うまくいきますか？':'そのとき、何に気をつければいい？')}"></textarea>
+     <div class="row2">${hasMic?'<button class="mic" aria-label="話して入力">🎤 話す</button>':''}<button class="go">続きを読み解く</button></div>`;
+    const ta=f.querySelector('textarea');if(!ta)return;
+    if(hasMic){const mic=f.querySelector('.mic');let rec=null;mic.onclick=()=>{if(rec){rec.stop();return;}const R=window.SpeechRecognition||window.webkitSpeechRecognition;rec=new R();rec.lang='ja-JP';rec.interimResults=true;
+      const b0=ta.value;rec.onresult=ev=>{ta.value=b0+[...ev.results].map(x=>x[0].transcript).join('');};rec.onend=()=>{rec=null;mic.classList.remove('on');mic.textContent='🎤 話す';};rec.onerror=rec.onend;mic.classList.add('on');mic.textContent='■ 止める';rec.start();};}
+    f.querySelector('.go').onclick=async()=>{const q=ta.value.trim();if(!q){ta.focus();return;}
+      const info=window.ASK?ASK.classify(q):{type:'general'};
+      const st=document.createElement('div');st.className='step';st.innerHTML=`<div class="aq">続きのご相談：「${esc(q)}」</div><div class="out2"></div>`;f.before(st);const o2=st.querySelector('.out2');
+      if(info.type==='stop'){o2.innerHTML=`<p>${esc(info.stop.msg)}</p><p><a href="${info.stop.link}" target="_blank" rel="noopener" style="color:#f3dfa8">相談窓口を見る</a></p>`;ta.value='';return;}
+      let add='';
+      if(o.more){const cs=o.more(3);if(cs&&cs.length){const P=['今の状況','相手・まわりの気持ち','助言'];
+        st.querySelector('.aq').insertAdjacentHTML('afterend',`<div class="tc">${cs.map((c,i)=>`<figure class="${c.rev?'rv':''}"><img src="${esc(c.img)}" alt=""><b>${esc(P[i])}</b><br>${esc(c.n)}${c.rev?'（逆）':''}</figure>`).join('')}</div>`);
+        add='【この問いのために山札の続きから新しく引いたカード（今回の答えの中心にする）】\n'+cs.map((c,i)=>`- ${P[i]}：${c.n}（${c.rev?'逆':'正'}位置）＝${c.m}。${c.d||''}`).join('\n');}}
+      else{const m=(typeof READING!=='undefined')&&READING.memo(o.chart,q);const t=m&&m.text||'';const k=t.indexOf('◆占術の見立て');if(k>=0)add='【この問いで見るところ】\n'+t.slice(k);}
+      o2.innerHTML='<div class="wait">先生が読み解いています</div>';f.querySelector('.go').disabled=true;
+      try{const j=await call(o,q,base.memo,{q0:base.q0,a0:base.a0,steps:steps.map(x=>({q:x.q,a:x.s}))},add);
+        if(j.error){const M={device_limit:'今日の読み解きの回数を使い切りました。また明日どうぞ。',daily_limit:'今日は館の受付が上限に達しました。また明日どうぞ。'};
+          o2.innerHTML=`<p>${esc(M[j.error]||'うまく読み解けませんでした。少し時間をおいてもう一度どうぞ。')}</p>`;f.querySelector('.go').disabled=false;return;}
+        o2.innerHTML=render(j.text);steps.push({q,s:SUMM(j.text)});draw();st.scrollIntoView({behavior:'smooth',block:'start'});
+      }catch(e){o2.innerHTML='<p>通信できませんでした。電波のよい所でもう一度どうぞ。</p>';f.querySelector('.go').disabled=false;}};};
+  draw();}
 
 function mount(parent,o){
   if(!parent||parent.querySelector('.deep'))return;style();
   const box=document.createElement('div');box.className='deep'+(o.paper?' paper':'');
   const hasMic=!!(window.SpeechRecognition||window.webkitSpeechRecognition);
   const asked=!!(o.auto&&o.q);
-  box.innerHTML=`${asked?`<h3>ご相談への答え</h3><div class="aq">ご相談：「${esc(o.q)}」</div><div class="out"></div><button class="more2">別のご相談をする</button>`:''}
+  box.innerHTML=`${asked?`<h3>ご相談への答え</h3><div class="aq">ご相談：「${esc(o.q)}」</div><div class="out"></div>`:''}
    <div class="inp"${asked?' hidden':''}><h3>${asked?'別のご相談':'このご相談を、もっと深く'}</h3>
    <p class="dp">聞きたいことを一つ、具体的に書いてください。${o.room==='タロット'?'いま引いたカード':'あなたの鑑定'}をもとに、そのご相談に答えます。</p>
    <textarea rows="3" maxlength="300" placeholder="例）${esc(EX[o.room][0])}">${asked?'':esc(o.q||'')}</textarea>
@@ -68,7 +105,6 @@ function mount(parent,o){
    ${asked?'':'<div class="out"></div>'}`;
   (o.before&&o.before.parentNode===parent)?parent.insertBefore(box,o.before):parent.appendChild(box);
   const ta=box.querySelector('textarea'),out=box.querySelector('.out'),inp=box.querySelector('.inp'),aq=box.querySelector('.aq');
-  if(asked){box.querySelector('.more2').onclick=e=>{inp.hidden=false;e.target.remove();ta.focus();};}
   box.querySelectorAll('.ex button').forEach(b=>b.onclick=()=>{ta.value=b.textContent;ta.focus();});
   if(hasMic){const mic=box.querySelector('.mic');let rec=null;
     mic.onclick=()=>{if(rec){rec.stop();return;}const R=window.SpeechRecognition||window.webkitSpeechRecognition;rec=new R();rec.lang='ja-JP';rec.interimResults=true;
@@ -87,6 +123,8 @@ function mount(parent,o){
       if(j.error){const M={device_limit:'今日の読み解きの回数を使い切りました。また明日どうぞ。代わりに、占いの決まりによる見立てをお出しします。',daily_limit:'今日は館の受付が上限に達しました。また明日どうぞ。代わりに、占いの決まりによる見立てをお出しします。',not_configured:'ただいま準備中です。'};
         out.innerHTML=`<p>${esc(M[j.error]||'うまく読み解けませんでした。少し時間をおいてもう一度どうぞ。')}</p>`+freeHtml(o,q);return;}
       out.innerHTML=render(j.text);if(asked)out.scrollIntoView({behavior:'smooth',block:'start'});
+      if(!asked&&aq==null){const h=document.createElement('div');h.className='aq';h.textContent=`ご相談：「${q}」`;out.before(h);}
+      inp.hidden=true;follow(o,box,{q0:q,a0:String(j.text).slice(0,1800),memo:(memo&&memo.text)||''});
     }catch(e){out.innerHTML='<p>通信できませんでした。電波のよい所でもう一度どうぞ。</p>'+freeHtml(o,q);}
   };
   if(o.auto&&o.q)setTimeout(()=>go.click(),300);

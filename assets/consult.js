@@ -98,7 +98,20 @@ const mn=d=>`${d.getMonth()+1}月`;
 function timing(sys,el){const f=sys==='east'?(d=>relE(el,monthEl(d))):(d=>relW(el,sunEl(d)));const a=at(0),b=at(1),c=at(3);
   return[{d:a,k:f(a),src:sys==='east'?`${mn(a)}の月の気は「${monthEl(a)}」`:`${mn(a)}半ばの太陽は「${sunEl(a)}」の星座`},{d:b,k:f(b)},{d:c,k:f(c),src:sys==='east'?`${mn(c)}の月の気は「${monthEl(c)}」`:`${mn(c)}半ばの太陽は「${sunEl(c)}」の星座`}];}
 /* 悩みを聞く（各部屋の口調で） */
-async function askWorry(h,p){const q=new URLSearchParams(location.search).get('w');if(q&&WORRY.includes(q)){await btn(h.replace(/[？?]$/,''),`「${q}」のことですね。承りました`,'お願いします');return q;}const i=await ask(h,p,WORRY.map((w,k)=>k===5?`<span style="font-size:13px">${w}</span>`:w));return WORRY[i];}
+async function askWorry(h,p){const q=new URLSearchParams(location.search).get('w');let w;if(q&&WORRY.includes(q)){await btn(h.replace(/[？?]$/,''),`「${q}」のことですね。承りました`,'お願いします');w=q;}else{const i=await ask(h,p,WORRY.map((w,k)=>k===5?`<span style="font-size:13px">${w}</span>`:w));w=WORRY[i];}
+  window.YOSUGA_Q=await askQ(w);return w;}
+/* 分野を選んだあとに、具体的な相談をひと言（任意）。書いた相談は、鑑定書のいちばん上でAIが読み解く */
+const QEX={'恋愛・結婚':['気になる人とのお食事、どんなお店がいい？','あの人は私をどう思っている？'],'仕事・転職':['この案件は受けた方がいい？','明日はじめて会うクライアントとどう話を進めればいい？'],
+ 'お金・暮らし':['今年、大きな買い物をしてもいい？','引っ越しはいつがいい？'],'家族・人間関係':['母とうまく話すにはどうしたらいい？','同僚との関係をよくするには？'],
+ 'これからの生き方':['新しいことを始めるなら何がいい？','今年の自分はどう動けばいい？'],'とくに決めずに全体を':['今年の自分はどう動けばいい？','いま一番気をつけることは？']};
+function askQ(w){return new Promise(res=>{const ex=QEX[w]||QEX['とくに決めずに全体を'];const S='width:100%;box-sizing:border-box;margin-top:10px;padding:10px 12px;border-radius:12px;border:1.5px solid rgba(216,184,120,.8);background:#0c0905;color:#f3e6c4;font:16px/1.5 inherit;font-family:inherit;resize:none';
+  const C='padding:6px 10px;margin:3px;border-radius:99px;border:1px solid rgba(216,184,120,.55);background:transparent;color:#e6d3a0;font:13px inherit;font-family:inherit;cursor:pointer';
+  const mic=(window.SpeechRecognition||window.webkitSpeechRecognition)?`<button id="yqm" style="${C}">🎤 話して入力</button>`:'';
+  say('具体的に聞きたいことは、ございますか','ひと言どうぞ。書かなくても占えます',`<textarea id="yq" rows="2" maxlength="300" style="${S}" placeholder="例）${esc(ex[0])}"></textarea><div style="text-align:center;margin-top:6px">${ex.map(t=>`<button class="yqc" style="${C}">${esc(t)}</button>`).join('')}${mic}</div><button class="main" id="yqg">この相談で占う</button><button id="yqs" style="display:block;margin:8px auto 0;background:none;border:none;color:#cdbb92;font:14px inherit;font-family:inherit;text-decoration:underline;cursor:pointer">書かずに占う</button>`);
+  const ta=$('#yq');msg.querySelectorAll('.yqc').forEach(b=>b.onclick=()=>{ta.value=b.textContent;});
+  if(mic){let rec=null;$('#yqm').onclick=()=>{const m=$('#yqm');if(rec){rec.stop();return;}const R=window.SpeechRecognition||window.webkitSpeechRecognition;rec=new R();rec.lang='ja-JP';rec.interimResults=true;const base=ta.value;
+    rec.onresult=ev=>{ta.value=base+[...ev.results].map(x=>x[0].transcript).join('');};rec.onend=()=>{rec=null;m.textContent='🎤 話して入力';};rec.onerror=rec.onend;m.textContent='■ 止める';rec.start();};}
+  $('#yqg').onclick=()=>res(ta.value.trim());$('#yqs').onclick=()=>res('');});}
 function worryHtml(ctx,w){const tm=timing(ctx.sys,ctx.el),e=EL[ctx.el];
   return`<div class="cons" id="cons" data-w="${w}"><h2>ご相談「${w}」について</h2>
    <p class="msgp">${ctx.voice.pre.replace('{w}',w)}</p>
@@ -168,7 +181,7 @@ function wire(ctx){const r=$('#read');
     const wn=r.querySelector('.when');if(ctx.chart&&wn)ctx.chart.note=wn.innerText.replace(/\s+/g,' ').trim();
     all[KEY[ctx.room]]={room:ctx.room,worry:ctx.worry,el:ctx.el,chart:ctx.chart||null,t:Date.now(),text:((r.querySelector('.tonight p')||{}).textContent||'')+' '+(c?c.innerText.replace(/\s+/g,' ').slice(0,700):'')};
     localStorage.setItem('yosuga_last',JSON.stringify(all));}catch(e){}
-try{window.DEEP&&DEEP.mount(r,{room:ctx.room,chart:ctx.chart,before:r.querySelector('.acts')});}catch(e){}
+try{const yq=window.YOSUGA_Q||'';window.DEEP&&DEEP.mount(r,{room:ctx.room,chart:ctx.chart,paper:true,q:yq,auto:!!yq,before:yq?(r.querySelector('.tonight')||{}).nextElementSibling||r.querySelector('.acts'):r.querySelector('.acts')});}catch(e){}
 r.classList.toggle('night',nightOn());const jl=r.querySelector('.jump a');if(jl)jl.onclick=e=>{e.preventDefault();r.querySelector('#cons').scrollIntoView({behavior:'smooth',block:'start'});};
   r.querySelectorAll('.mbtn button[data-w]').forEach(b=>b.onclick=()=>{const c=r.querySelector('#cons'),w=b.dataset.w;c.outerHTML=worryHtml(ctx,w);r.querySelector('#cons').scrollIntoView({behavior:'smooth',block:'start'});});
   r.querySelector('.save').onclick=e=>{try{const book=JSON.parse(localStorage.getItem('yosuga_book')||'[]');

@@ -100,7 +100,6 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b0907;font-family:"S
   <div id="hall" aria-live="polite">
     <h1 id="greet">ようこそ</h1>
     <button id="bookbtn">過去の結果を見る</button>
-    <div id="check"></div>
     <div class="lead" id="daily"><small>今宵のあなたへ</small><span></span><button id="share" type="button">この言葉を誰かに送る ›</button></div>
     <a class="room" href="shichu.html" style="animation-delay:0.15s"><span class="face"><img src="assets/face_shichu.jpg" alt=""></span><b>四柱推命</b><span class="go" aria-hidden="true">›</span></a>
     <a class="room" href="seimei.html" style="animation-delay:0.25s"><span class="face"><img src="assets/face_seimei.jpg" alt=""></span><b>姓名判断</b><span class="go" aria-hidden="true">›</span></a>
@@ -135,13 +134,7 @@ function sharePanel(){let sv=$('#sv');if(!sv){sv=document.createElement('div');s
   <div class="b"><a href="${VID}" download="hoshizukiyo_${TODAY_K+1}.mp4">動画を保存</a><a href="https://x.com/intent/post?text=${encodeURIComponent(CAP)}&url=${encodeURIComponent(SITE)}" target="_blank" rel="noopener">Xに書く</a><a href="https://social-plugins.line.me/lineit/share?url=${encodeURIComponent(SITE)}&text=${encodeURIComponent(CAP)}" target="_blank" rel="noopener">LINEで送る</a><button type="button" id="svx">閉じる</button></div>`;
   sv.classList.add('on');$('#svx').onclick=()=>{sv.querySelector('video').pause();sv.classList.remove('on');};}
 $('#share').onclick=()=>{if(vfile&&navigator.canShare&&navigator.canShare({files:[vfile]})){navigator.share({files:[vfile],text:CAP+'\n'+SITE}).catch(e=>{if(e&&e.name!=='AbortError')sharePanel();});}else sharePanel();};
-/* 答え合わせ：前の日に先生がくれたひと言を、やってみたか聞く */
-(function(){const el=$('#check');let a=[];try{a=JSON.parse(localStorage.getItem('yosuga_lines')||'[]');}catch(e){}
-  const today=new Date().toDateString(),x=a.find(o=>o.d!==today&&!o.ans&&Date.now()-o.t<7*864e5);if(!x)return;
-  const dd=new Date(x.t),hit=a.filter(o=>o.ans==='hit').length,done=a.filter(o=>o.ans).length;
-  el.innerHTML=`<div class="chk"><small>${dd.getMonth()+1}月${dd.getDate()}日、${x.room}の先生のひと言</small><p>「${x.line}」</p>${x.tip?`<p style="font-weight:400;font-size:13.5px">その日の一歩：${x.tip}</p>`:''}<b>どうでしたか？</b><div class="row2"><button data-a="hit">やってみた</button><button data-a="miss">まだ／違った</button></div>${done?`<small>これまでの答え合わせ：${done}回中${hit}回「やってみた」</small>`:''}</div>`;
-  el.querySelectorAll('button').forEach(b=>b.onclick=()=>{x.ans=b.dataset.a;try{localStorage.setItem('yosuga_lines',JSON.stringify(a));}catch(e){}
-    el.innerHTML=`<div class="chk"><p>${x.ans==='hit'?'よかった。その調子で、今日もご自分のペースで。':'教えてくださって、ありがとうございます。無理のないところから、また。'}</p></div>`;});})();/* 鑑定帖：この端末にしまった鑑定書を読み返す */
+/* 鑑定帖：この端末にしまった鑑定書を読み返す */
 const book=$('#book');
 function bookList(){let a=[];try{a=JSON.parse(localStorage.getItem('yosuga_book')||'[]').filter(x=>/^(四柱推命|姓名判断|西洋占星術|タロット)$/.test(x.room));}catch(e){}
   book.innerHTML='<h2>過去の結果</h2>'+(a.length?a.map((x,i)=>{const d=new Date(x.t);return`<button class="it" data-i="${i}"><small>${d.getMonth()+1}月${d.getDate()}日　${x.room}</small>${x.title}</button>`;}).join(''):'<p style="text-align:center">まだ、残した結果はありません。<br>各部屋の結果の下にある「残す」ボタンから、ここに残せます。</p>')+'<p style="font-size:12px;text-align:center;color:#b9a985">過去の結果は、この端末のこのブラウザの中だけに保存されます。</p><button class="x">閉じる</button>';

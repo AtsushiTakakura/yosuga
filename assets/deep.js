@@ -30,6 +30,13 @@ const CSS=`.deep{margin:18px 0 22px;padding:14px;border:1.5px solid rgba(216,184
 .deep details{margin-top:12px;font-size:12.5px;color:#bfb390}.deep details input{width:60%;padding:6px 8px;border-radius:8px;border:1px solid rgba(216,184,120,.6);background:#0c0905;color:#f3e6c4;font:14px inherit}
 .deep details button{padding:6px 12px;border-radius:99px;border:1px solid rgba(216,184,120,.6);background:none;color:#ecd59c;font:13px inherit;font-family:inherit;margin-left:6px;cursor:pointer}
 .deep .note3{font-size:12.5px;color:#bfb390;line-height:1.7;margin-top:10px}
+#read:not(.night) .deep.paper{background:#fffaf0;border-color:#b98a3e}#read:not(.night) .deep.paper h3{color:#7a1f14}
+#read:not(.night) .deep.paper .dp,#read:not(.night) .deep.paper .note3,#read:not(.night) .deep.paper .out .src{color:#5a4a36}
+#read:not(.night) .deep.paper .out p{color:#2a1c10}#read:not(.night) .deep.paper .out h4{color:#7a1f14}
+#read:not(.night) .deep.paper textarea{background:#fff;color:#2a1c10;border-color:#b98a3e}
+#read:not(.night) .deep.paper .ex button{color:#6b4a1c;border-color:#c9a66b}#read:not(.night) .deep.paper .wait{color:#6b4a1c}
+#read:not(.night) .deep.paper .row2 button{background:#7a1f14;border-color:#7a1f14;color:#fff7e6}
+#read:not(.night) .deep.paper .sv{color:#7a1f14;border-color:#b98a3e}
 .deep .sv{display:block;margin:10px auto 0;padding:8px 16px;border-radius:99px;border:1px solid rgba(216,184,120,.6);background:none;color:#ecd59c;font:14px inherit;font-family:inherit;cursor:pointer}`;
 function style(){if(document.getElementById('deepcss'))return;const s=document.createElement('style');s.id='deepcss';s.textContent=CSS;document.head.appendChild(s);}
 
@@ -46,7 +53,7 @@ async function call(o,q,memo){
 
 function mount(parent,o){
   if(!parent||parent.querySelector('.deep'))return;style();
-  const box=document.createElement('div');box.className='deep';
+  const box=document.createElement('div');box.className='deep'+(o.paper?' paper':'');
   const hasMic=!!(window.SpeechRecognition||window.webkitSpeechRecognition);
   box.innerHTML=`<h3>このご相談を、もっと深く</h3>
    <p class="dp">聞きたいことを一つ、具体的に書いてください。${o.room==='タロット'?'いま引いたカード':'あなたの鑑定'}をもとに、そのご相談に答えます。</p>
@@ -63,7 +70,8 @@ function mount(parent,o){
       const base=ta.value;rec.onresult=ev=>{ta.value=base+[...ev.results].map(x=>x[0].transcript).join('');};
       rec.onend=()=>{rec=null;mic.classList.remove('on');mic.textContent='🎤 話す';};rec.onerror=rec.onend;
       mic.classList.add('on');mic.textContent='■ 止める';rec.start();};}
-  box.querySelector('.go').onclick=async()=>{
+  const go=box.querySelector('.go');
+  go.onclick=async()=>{
     const q=ta.value.trim();if(!q){ta.focus();return;}
     const info=window.ASK?ASK.classify(q):{type:'general'};
     if(info.type==='stop'){out.innerHTML=`<p>${esc(info.stop.msg)}</p><p><a href="${info.stop.link}" target="_blank" rel="noopener" style="color:#f3dfa8">相談窓口を見る</a></p>`;return;}
@@ -77,6 +85,7 @@ function mount(parent,o){
       out.querySelector('.sv').onclick=e=>{try{const b=JSON.parse(get('yosuga_book')||'[]');b.unshift({t:Date.now(),room:o.room,title:'ご相談の読み解き',html:`<h2>${esc(o.room)}：ご相談の読み解き</h2><p><b>ご相談：「${esc(q)}」</b></p>${render(j.text)}`});put('yosuga_book',JSON.stringify(b.slice(0,30)));e.target.textContent='残しました（入口の「過去の結果を見る」から読めます）';e.target.disabled=true;}catch(x){}};
     }catch(e){out.innerHTML='<p>通信できませんでした。電波のよい所でもう一度どうぞ。</p>'+freeHtml(o,q);}
   };
+  if(o.auto&&o.q)setTimeout(()=>go.click(),300);
 }
 return{mount};
 })();

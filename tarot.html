@@ -133,10 +133,10 @@
   <div id="detail"></div>
 </div>
 <script src="assets/tarot/data.js"></script>
-<script src="assets/config.js?v=20261231b"></script>
-<script src="assets/reading.js?v=20261231b"></script>
-<script src="assets/ask.js?v=20261231b"></script>
-<script src="assets/deep.js?v=20261231b"></script>
+<script src="assets/config.js?v=20270101a"></script>
+<script src="assets/reading.js?v=20270101a"></script>
+<script src="assets/ask.js?v=20270101a"></script>
+<script src="assets/deep.js?v=20270101a"></script>
 <script>
 {
 /* ===== 設定 ===== */
@@ -357,7 +357,7 @@ async function result(){
   $('#savebk').onclick=e=>{try{const book=JSON.parse(localStorage.getItem('yosuga_book')||'[]');
     book.unshift({t:Date.now(),room:'タロット',title:'タロットの読み解き',html:`<h2>タロット（${esc(GN[genre])}）</h2>${ASKI?.q?`<p>ご相談：「${esc(ASKI.q)}」</p>`:''}<ul>${cards.map(c=>`<li><b>${esc(c.pos)}｜${esc(c.n)}${c.rev?'（逆）':''}</b> ${esc(c.m)}</li>`).join('')}</ul>`});
     localStorage.setItem('yosuga_book',JSON.stringify(book.slice(0,30)));e.target.textContent='残しました（入口の「過去の結果を見る」から読めます）';e.target.disabled=true;}catch(x){}};
-  try{DEEP.mount(r,{room:'タロット',chart:{sys:'tarot',genre:GN[genre],cards},q:ASKI?.q||'',before:r.querySelector('.acts')});}catch(e){}
+  try{const aq=ASKI?.q||'',ab=r.querySelector('.ask');DEEP.mount(ab?ab.parentNode:r,{room:'タロット',chart:{sys:'tarot',genre:GN[genre],cards},q:aq,auto:!!aq,before:aq&&ab?ab.nextElementSibling:r.querySelector('.acts')});}catch(e){}
   msg.classList.add('hide');r.classList.add('show');r.scrollTop=0;
 }
 
